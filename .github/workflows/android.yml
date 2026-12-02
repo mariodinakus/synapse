@@ -1,0 +1,56 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Create Android project
+        working-directory: mobile
+        run: |
+          npm install
+          npx cap add android
+
+      - name: App icons
+        working-directory: mobile
+        continue-on-error: true
+        run: npx --yes @capacitor/assets@3.0.5 generate --android --iconBackgroundColor '#16181d' --iconBackgroundColorDark '#16181d'
+
+      - name: Build APK
+        working-directory: mobile
+        run: |
+          npx cap sync android
+          cd android && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SYNAPSE.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SYNAPSE-apk
+          path: SYNAPSE.apk
+
+      - name: Publish as release "android-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest SYNAPSE.apk \
+            --target "${{ github.sha }}" \
+            --title "SYNAPSE για Android" \
+            --notes "Κατέβασε το SYNAPSE.apk στο κινητό και άνοιξέ το για εγκατάσταση. Download SYNAPSE.apk on your phone and open it to install."

@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SYNAPSE</title>
 <meta name="description" content="Live feed of new research papers: the question, what they found, and what they didn't — with a daily brief per science.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet">
@@ -157,6 +162,11 @@ main{min-width:0;padding-bottom:40px}
 .tbox{margin-top:8px;background:var(--acc-soft);border-radius:10px;padding:12px 14px;font-size:14px}
 .tbox b{display:block;font-weight:600;margin-bottom:2px}.tbox p{margin:0 0 6px;color:var(--ink2)}
 .tbox a{font-size:12.5px;color:var(--acc);text-decoration:none}
+.tbox.ai{background:color-mix(in srgb,var(--ok) 8%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 25%,transparent)}
+.tbox h5{margin:10px 0 2px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ok)}
+.tbox h5:first-child{margin-top:0}.tbox.ai p{color:var(--ink);font-size:14.5px}
+.aiby{display:block;margin-top:8px;color:var(--mute);font-size:11.5px}
+.act.ex{color:var(--ok);font-weight:500}.act.ex.on{background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .bh .say{display:flex;align-items:center;gap:6px}.bh .say svg{width:16px;height:16px}.bh .say.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bh .say+.go{margin-left:0}
 @media(max-width:600px){.gg,.gl dl{grid-template-columns:1fr}.ris li{flex-direction:column;gap:0}}
@@ -278,6 +288,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></symbol>
  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h14M5 18h9"/></symbol>
  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M5 7h5v5H7l-2 4M14 7h5v5h-3l-2 4"/></symbol>
@@ -302,7 +313,7 @@ const TX={
   vsMonth:b=>`of the day vs ${b} over the past month`,noRise:"No unusual shift compared with the past month.",noBase:"No comparison data for the past month.",noLims:"None of the day's top papers states a limit or negative result in its abstract.",
   guide:"Guide",gTitle:"Before you start",gOk:"Got it",
   gHelps:"What it helps with",gHelpsT:"See what's new in each science every day, without reading full abstracts. Follow the fields you care about and get notified.",
-  gRead:"How to read a paper",gReadT:"Question: what they set out to study. Findings: what they found. Limits: what they didn't find, or where the result doesn't hold. Tap a term or a label to see what it means.",
+  gRead:"How to read a paper",gReadT:"Question: what they set out to study. Findings: what they found. Limits: what they didn't find, or where the result doesn't hold. Tap a term or a label to see what it means, or \"In plain words\" for a simple explanation.",
   gBrief:"Daily brief",gBriefT:"For each science: the overall picture of the day, where it's heading (topics rising compared with the past month), what changes (key findings) and the limits we know.",
   gCare:"What to keep in mind",gCareT:"Summary lines are picked automatically from abstracts, not written by AI. Greek is machine-translated. Indexes lag by 1–2 days. Always check the paper itself.",
   terms:"Terms",noDef:"No explanation found for this term.",listen:"Listen",gGloss:"Labels on papers",
@@ -318,6 +329,8 @@ const TX={
   g_theory:["Theory / proof","A mathematical or theoretical result rather than an experiment."],
   g_sim:["Simulation","Results come from computer models. Only as good as the model's assumptions."],
   g_sample:["Sample size","How many people or units were studied. Bigger samples give more reliable results."],
+  simple:"In plain words",xSimple:"In plain words",xWhy:"Why it matters",xAnalogy:"Think of it like this",xCaution:"What it doesn't show yet",
+  aiBy:"Written by AI (Claude) from the abstract only. It can make mistakes; check the paper.",aiOff:"Plain-language explanations aren't switched on yet for this site.",aiBusy:"Too many requests right now. Try again in a minute.",aiErr:"Couldn't get an explanation right now. Try again.",
   openFeed:"Open feed",briefSub:"What was published in each science, day by day",noData:"No papers indexed for this day yet. Indexes lag by a day or two, so try an earlier date.",
   translated:"Machine-translated",original:"Show original",showTr:"Show translation",feedSub:"Newest papers, grouped by day",
   papers:n=>`${n.toLocaleString("en")} paper${n===1?"":"s"}`,newPapers:n=>`${n} new paper${n===1?"":"s"}`,trendIn:n=>`${n} new`,citations:n=>`${n} citations`},
@@ -336,7 +349,7 @@ const TX={
   vsMonth:b=>`της ημέρας, έναντι ${b} τον τελευταίο μήνα`,noRise:"Καμία ασυνήθιστη μεταβολή σε σχέση με τον τελευταίο μήνα.",noBase:"Δεν υπάρχουν στοιχεία σύγκρισης για τον τελευταίο μήνα.",noLims:"Καμία από τις κορυφαίες δημοσιεύσεις της ημέρας δεν αναφέρει όριο ή αρνητικό αποτέλεσμα στην περίληψή της.",
   guide:"Οδηγός",gTitle:"Πριν ξεκινήσεις",gOk:"Το κατάλαβα",
   gHelps:"Σε τι βοηθάει",gHelpsT:"Βλέπεις τι νέο δημοσιεύεται κάθε μέρα σε κάθε επιστήμη, χωρίς να διαβάζεις ολόκληρες περιλήψεις. Ακολουθείς τις επιστήμες που σε ενδιαφέρουν και παίρνεις ειδοποιήσεις.",
-  gRead:"Πώς διαβάζεις μια δημοσίευση",gReadT:"Ερώτημα: τι εξετάζουν. Ευρήματα: τι βρήκαν. Όρια: τι δεν βρήκαν ή πού δεν ισχύει το αποτέλεσμα. Πάτα έναν όρο ή μια ετικέτα για να δεις τι σημαίνει.",
+  gRead:"Πώς διαβάζεις μια δημοσίευση",gReadT:"Ερώτημα: τι εξετάζουν. Ευρήματα: τι βρήκαν. Όρια: τι δεν βρήκαν ή πού δεν ισχύει το αποτέλεσμα. Πάτα έναν όρο ή μια ετικέτα για να δεις τι σημαίνει, ή «Με απλά λόγια» για μια απλή εξήγηση.",
   gBrief:"Ημερήσια σύνοψη",gBriefT:"Για κάθε επιστήμη: η γενική εικόνα της ημέρας, πού πάμε (θέματα που ανεβαίνουν σε σχέση με τον τελευταίο μήνα), τι αλλάζει (βασικά ευρήματα) και τα όρια που ξέρουμε.",
   gCare:"Τι να προσέχεις",gCareT:"Οι γραμμές σύνοψης επιλέγονται αυτόματα από τις περιλήψεις, δεν γράφονται από AI. Τα ελληνικά είναι αυτόματη μετάφραση. Οι βάσεις καθυστερούν 1–2 μέρες. Έλεγχε πάντα την ίδια τη δημοσίευση.",
   terms:"Όροι",noDef:"Δεν βρέθηκε εξήγηση για αυτόν τον όρο.",listen:"Άκου",gGloss:"Οι ετικέτες στις δημοσιεύσεις",
@@ -352,6 +365,8 @@ const TX={
   g_theory:["Θεωρία / απόδειξη","Μαθηματικό ή θεωρητικό αποτέλεσμα, όχι πείραμα."],
   g_sim:["Προσομοίωση","Τα αποτελέσματα βγαίνουν από υπολογιστικά μοντέλα. Ισχύουν όσο ισχύουν οι παραδοχές του μοντέλου."],
   g_sample:["Μέγεθος δείγματος","Πόσα άτομα ή μονάδες μελετήθηκαν. Μεγαλύτερο δείγμα σημαίνει πιο αξιόπιστο αποτέλεσμα."],
+  simple:"Με απλά λόγια",xSimple:"Με απλά λόγια",xWhy:"Γιατί έχει σημασία",xAnalogy:"Σκέψου το έτσι",xCaution:"Τι δεν δείχνει ακόμα",
+  aiBy:"Γραμμένο από AI (Claude) μόνο από την περίληψη. Μπορεί να κάνει λάθη· έλεγξε τη δημοσίευση.",aiOff:"Οι εκλαϊκευμένες εξηγήσεις δεν έχουν ενεργοποιηθεί ακόμα σε αυτή τη σελίδα.",aiBusy:"Πολλά αιτήματα αυτή τη στιγμή. Δοκίμασε ξανά σε ένα λεπτό.",aiErr:"Δεν ήταν δυνατή η εξήγηση αυτή τη στιγμή. Δοκίμασε ξανά.",
   openFeed:"Άνοιγμα ροής",briefSub:"Τι δημοσιεύτηκε σε κάθε επιστήμη, μέρα με τη μέρα",noData:"Δεν έχουν καταχωριστεί ακόμα δημοσιεύσεις για αυτή τη μέρα. Οι βάσεις καθυστερούν μία με δύο μέρες· δοκίμασε προηγούμενη ημερομηνία.",
   translated:"Αυτόματη μετάφραση",original:"Πρωτότυπο",showTr:"Μετάφραση",feedSub:"Οι νεότερες δημοσιεύσεις, ανά ημέρα",
   papers:n=>`${n.toLocaleString("el")} ${n===1?"δημοσίευση":"δημοσιεύσεις"}`,newPapers:n=>`${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"}`,trendIn:n=>`${n} νέες`,citations:n=>`${n} αναφορές`}};
@@ -501,6 +516,17 @@ function evidence(it){const a=(it.title||"")+". "+(it.abstract||""),out=[];
  if(m){const n=+m[1].replace(/,/g,"");if(n>=10)out.push({k:"sample",label:"n = "+n.toLocaleString(LOC())})}
  return out}
 
+// plain-language explanation from Claude (api/explain), cached per paper and language
+const XC=(()=>{try{return JSON.parse(localStorage.syn_x||"{}")}catch{return{}}})();
+async function explain(it){const key=L+"|"+it.id;let j=XC[key];
+ if(!j){let r;try{r=await fetch("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({title:it.title,abstract:(it.abstract||"").slice(0,12000),venue:it.venue,lang:L})})}catch{return{title:t("simple"),text:t("aiErr")}}
+  if(r.status===503)return{title:t("simple"),text:t("aiOff")};
+  if(r.status===429)return{title:t("simple"),text:t("aiBusy")};
+  if(!r.ok)return{title:t("simple"),text:t("aiErr")};
+  try{j=await r.json()}catch{return{title:t("simple"),text:t("aiErr")}}XC[key]=j;const ks=Object.keys(XC);if(ks.length>150)delete XC[ks[0]];try{localStorage.syn_x=JSON.stringify(XC)}catch{}}
+ return{sections:[[t("xSimple"),j.simple],[t("xWhy"),j.why],[t("xAnalogy"),j.analogy],[t("xCaution"),j.caution]]}}
+
 // ---------- post card ----------
 const fieldColor=it=>(S.view==="feed"&&S.field.k!=="all"&&S.field.k!=="follow")?S.field.c:({openalex:"#2563eb",arxiv:"#b31b1b",epmc:"#0f766e",rxiv:"#c2410c"})[it.src];
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);e.target._tr?.()}}),{rootMargin:"300px"});
@@ -523,6 +549,7 @@ function post(it){
   <div class="tbox" hidden></div>
   <div class="abs" data-x data-k="abs"></div>
   <div class="acts">
+   <button class="act ex" title="${t("simple")}">${ico("bulb")}<span>${t("simple")}</span></button>
    ${it.abstract?`<button class="act ab">${ico("text")}<span>${t("abstract")}</span></button>`:""}
    ${it.cites!=null?`<span class="act cit" title="${esc(t("citations")(it.cites))}">${ico("cite")}<span>${fmt(it.cites)}</span></span>`:""}
    <span class="sp"></span>
@@ -534,11 +561,15 @@ function post(it){
  el.querySelector(".venue").textContent=it.venue;
  // explainers: term chips (Wikipedia) and study-type badges (built-in glossary) open in one inline box
  const box=el.querySelector(".tbox");let openK=null;
- const show=async(k,fn)=>{el.querySelectorAll(".term,.ev").forEach(b=>b.classList.toggle("on",b.dataset.k2===k&&openK!==k));
+ const show=async(k,fn)=>{el.querySelectorAll(".term,.ev,.ex").forEach(b=>b.classList.toggle("on",b.dataset.k2===k&&openK!==k));
   if(openK===k){openK=null;box.hidden=true;return}openK=k;box.hidden=false;box.innerHTML=`<span class="na">${t("loading")}</span>`;
   const r=await fn();if(openK!==k)return;
+  if(r&&r.sections){box.innerHTML=r.sections.map(([h])=>`<h5>${esc(h)}</h5><p></p>`).join("")+`<small class="aiby">${t("aiBy")}</small>`;
+   box.querySelectorAll("p").forEach((x,i)=>x.textContent=r.sections[i][1]);box.classList.add("ai");return}
+  box.classList.remove("ai");
   box.innerHTML=r?`<b></b><p></p>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${r.src||"Wikipedia"} ↗</a>`:""}`:`<span class="na">${t("noDef")}</span>`;
   if(r){box.querySelector("b").textContent=r.title;box.querySelector("p").textContent=r.text}};
+ el.querySelector(".ex").onclick=e=>{e.currentTarget.dataset.k2="ex";show("ex",()=>explain(it))};
  el.querySelectorAll(".term").forEach(b=>{const term=terms[+b.dataset.i];b.dataset.k2="t"+b.dataset.i;trInto(b,term);b.onclick=()=>show(b.dataset.k2,()=>wiki(term))});
  el.querySelectorAll(".ev").forEach(b=>{b.dataset.k2="g"+b.dataset.g;b.onclick=()=>show(b.dataset.k2,async()=>({title:t("g_"+b.dataset.g)[0],text:t("g_"+b.dataset.g)[1]}))});
  const src={lead:d.lead,f:d.f,l:d.l,abs:it.abstract};
@@ -752,6 +783,7 @@ new IntersectionObserver(e=>{if(e[0].isIntersecting)load()},{rootMargin:"900px"}
 applyLang();setView("feed");reset();trends();badge();
 if(!follows())openFollow();else setTimeout(()=>poll(true),4000);
 setInterval(()=>poll(true),5*60*1000);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>
 </html>

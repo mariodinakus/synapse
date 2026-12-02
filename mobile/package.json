@@ -1,0 +1,12 @@
+{
+  "name": "synapse-android",
+  "private": true,
+  "description": "Android wrapper for the SYNAPSE web app (built in GitHub Actions)",
+  "dependencies": {
+    "@capacitor/android": "8.3.6",
+    "@capacitor/core": "8.3.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.6"
+  }
+}

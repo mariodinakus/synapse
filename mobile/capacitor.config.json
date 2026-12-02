@@ -1,0 +1,12 @@
+{
+  "appId": "app.synapse.science",
+  "appName": "SYNAPSE",
+  "webDir": "www",
+  "server": {
+    "url": "https://synapse-pi-one-50.vercel.app",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0d0e11"
+  }
+}
