@@ -125,7 +125,23 @@ main{min-width:0;padding-bottom:40px}
 .hl p{margin:0 0 4px;font-size:14.5px}
 .hl a{font-size:13px;color:var(--mute);text-decoration:none}
 .hl a:hover{color:var(--ink);text-decoration:underline}
-.bempty{color:var(--mute);font-size:14px;margin:10px 0 0}
+.bempty{color:var(--mute);font-size:14px;margin:6px 0 0}
+.bs{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.bs h4,.gg h4{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bs .bars{margin-top:10px}.bs .hl{margin-top:0}.bs .hl li:first-child{border-top:0;padding-top:4px}
+.bs.lim li:before{color:var(--warn)}
+.ov{margin:0;font-size:14.5px;color:var(--ink2)}.ov b{color:var(--ink);font-weight:600}
+.ris{list-style:none;margin:0;padding:0}
+.ris li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+.ris .rn{color:var(--ink);font-weight:500}.ris .rn:before{content:"\2197";color:var(--ok);margin-right:8px;font-weight:600}
+.ris .rv{color:var(--mute);white-space:nowrap;font-size:13px}.ris .rv b{color:var(--ok)}
+#top .bcard{margin-top:16px}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gh h3{margin:0;font:600 18px var(--serif)}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin-top:14px}
+.gg p{margin:0;font-size:14px;color:var(--ink2)}
+@media(max-width:600px){.gg{grid-template-columns:1fr}.ris li{flex-direction:column;gap:0}}
 
 /* right aside */
 aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
@@ -190,6 +206,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <button class="nav" data-view="saved"><svg class="i"><use href="#i-save"/></svg><span data-t="saved"></span></button>
  <button class="nav" data-view="liked"><svg class="i"><use href="#i-heart"/></svg><span data-t="liked"></span></button>
  <button class="nav" data-act="follow"><svg class="i"><use href="#i-follow"/></svg><span data-t="manage"></span></button>
+ <button class="nav" data-act="guide"><svg class="i"><use href="#i-help"/></svg><span data-t="guide"></span></button>
  <a class="nav" href="https://cortex-science-galaxy.vercel.app" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg><span>CORTEX</span></a>
  <div class="srcs"><p class="lbl" data-t="sources"></p><div id="srcBox"></div></div>
 </nav>
@@ -203,6 +220,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
   <div class="bnav" id="bnav" hidden><button id="bprev" aria-label="Previous day"><svg class="i"><use href="#i-left"/></svg></button><button id="bnext" aria-label="Next day"><svg class="i"><use href="#i-right"/></svg></button><b id="bdate"></b></div>
  </div>
  <div class="chips" id="chips"></div>
+ <div id="top"></div>
  <div id="feed"></div>
  <div class="status" id="status"></div>
 </main>
@@ -241,6 +259,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/></symbol>
  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h14M5 18h9"/></symbol>
  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M5 7h5v5H7l-2 4M14 7h5v5h-3l-2 4"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 14v5h14v-5"/></symbol>
@@ -259,6 +278,14 @@ const TX={
   alertsOn:"Alerts are on",alertsBlocked:"Alerts are blocked in browser settings",alertsNA:"Alerts aren't supported in this browser",
   notifBar:"New papers in the fields you follow. Checked every 5 minutes while SYNAPSE is open.",check:"Check now",noNotif:"No new papers yet. They'll appear here.",
   foot:"SYNAPSE pulls live from OpenAlex, arXiv, Europe PMC and bioRxiv/medRxiv. The three summary lines are sentences picked automatically from each abstract; Greek text is machine-translated. Always check the paper itself.",
+  bOverview:"Overall picture",bWhere:"Where it's heading",bChanges:"What changes · key findings",bLimits:"The limits we know",
+  ovText:(n,p,g,k)=>`${n.toLocaleString("en")} papers.`+(g?` <b>${p}</b> are in <span data-s="0"></span>`+(g>2?`, followed by <span data-s="1"></span> and <span data-s="2"></span>.`:g>1?`, followed by <span data-s="1"></span>.`:"."):"")+(k?` Frequent keywords: <span data-k></span>.`:""),
+  vsMonth:b=>`of the day vs ${b} over the past month`,noRise:"No unusual shift compared with the past month.",noBase:"No comparison data for the past month.",noLims:"None of the day's top papers states a limit or negative result in its abstract.",
+  guide:"Guide",gTitle:"Before you start",gOk:"Got it",
+  gHelps:"What it helps with",gHelpsT:"See what's new in each science every day, without reading full abstracts. Follow the fields you care about and get notified.",
+  gRead:"How to read a paper",gReadT:"Question: what they set out to study. Findings: what they found. Limits: what they didn't find, or where the result doesn't hold.",
+  gBrief:"Daily brief",gBriefT:"For each science: the overall picture of the day, where it's heading (topics rising compared with the past month), what changes (key findings) and the limits we know.",
+  gCare:"What to keep in mind",gCareT:"Summary lines are picked automatically from abstracts, not written by AI. Greek is machine-translated. Indexes lag by 1–2 days. Always check the paper itself.",
   openFeed:"Open feed",briefSub:"What was published in each science, day by day",noData:"No papers indexed for this day yet. Indexes lag by a day or two, so try an earlier date.",
   translated:"Machine-translated",original:"Show original",showTr:"Show translation",feedSub:"Newest papers, grouped by day",
   papers:n=>`${n.toLocaleString("en")} paper${n===1?"":"s"}`,newPapers:n=>`${n} new paper${n===1?"":"s"}`,trendIn:n=>`${n} new`,citations:n=>`${n} citations`},
@@ -272,6 +299,14 @@ const TX={
   alertsOn:"Οι ειδοποιήσεις είναι ενεργές",alertsBlocked:"Οι ειδοποιήσεις είναι μπλοκαρισμένες στον browser",alertsNA:"Ο browser δεν υποστηρίζει ειδοποιήσεις",
   notifBar:"Νέες δημοσιεύσεις στις επιστήμες που ακολουθείς. Έλεγχος κάθε 5 λεπτά όσο το SYNAPSE είναι ανοιχτό.",check:"Έλεγχος τώρα",noNotif:"Δεν υπάρχουν νέες δημοσιεύσεις ακόμα. Θα εμφανιστούν εδώ.",
   foot:"Το SYNAPSE αντλεί ζωντανά από OpenAlex, arXiv, Europe PMC και bioRxiv/medRxiv. Οι τρεις γραμμές σύνοψης είναι προτάσεις που επιλέγονται αυτόματα από κάθε περίληψη· τα ελληνικά είναι αυτόματη μετάφραση. Έλεγχε πάντα την ίδια τη δημοσίευση.",
+  bOverview:"Γενική εικόνα",bWhere:"Πού πάμε",bChanges:"Τι αλλάζει · βασικά ευρήματα",bLimits:"Τα όρια που ξέρουμε",
+  ovText:(n,p,g,k)=>`${n.toLocaleString("el")} ${n===1?"δημοσίευση":"δημοσιεύσεις"}.`+(g?` Το <b>${p}</b> αφορά <span data-s="0"></span>`+(g>2?`, ακολουθούν <span data-s="1"></span> και <span data-s="2"></span>.`:g>1?`, ακολουθεί <span data-s="1"></span>.`:"."):"")+(k?` Συχνές λέξεις-κλειδιά: <span data-k></span>.`:""),
+  vsMonth:b=>`της ημέρας, έναντι ${b} τον τελευταίο μήνα`,noRise:"Καμία ασυνήθιστη μεταβολή σε σχέση με τον τελευταίο μήνα.",noBase:"Δεν υπάρχουν στοιχεία σύγκρισης για τον τελευταίο μήνα.",noLims:"Καμία από τις κορυφαίες δημοσιεύσεις της ημέρας δεν αναφέρει όριο ή αρνητικό αποτέλεσμα στην περίληψή της.",
+  guide:"Οδηγός",gTitle:"Πριν ξεκινήσεις",gOk:"Το κατάλαβα",
+  gHelps:"Σε τι βοηθάει",gHelpsT:"Βλέπεις τι νέο δημοσιεύεται κάθε μέρα σε κάθε επιστήμη, χωρίς να διαβάζεις ολόκληρες περιλήψεις. Ακολουθείς τις επιστήμες που σε ενδιαφέρουν και παίρνεις ειδοποιήσεις.",
+  gRead:"Πώς διαβάζεις μια δημοσίευση",gReadT:"Ερώτημα: τι εξετάζουν. Ευρήματα: τι βρήκαν. Όρια: τι δεν βρήκαν ή πού δεν ισχύει το αποτέλεσμα.",
+  gBrief:"Ημερήσια σύνοψη",gBriefT:"Για κάθε επιστήμη: η γενική εικόνα της ημέρας, πού πάμε (θέματα που ανεβαίνουν σε σχέση με τον τελευταίο μήνα), τι αλλάζει (βασικά ευρήματα) και τα όρια που ξέρουμε.",
+  gCare:"Τι να προσέχεις",gCareT:"Οι γραμμές σύνοψης επιλέγονται αυτόματα από τις περιλήψεις, δεν γράφονται από AI. Τα ελληνικά είναι αυτόματη μετάφραση. Οι βάσεις καθυστερούν 1–2 μέρες. Έλεγχε πάντα την ίδια τη δημοσίευση.",
   openFeed:"Άνοιγμα ροής",briefSub:"Τι δημοσιεύτηκε σε κάθε επιστήμη, μέρα με τη μέρα",noData:"Δεν έχουν καταχωριστεί ακόμα δημοσιεύσεις για αυτή τη μέρα. Οι βάσεις καθυστερούν μία με δύο μέρες· δοκίμασε προηγούμενη ημερομηνία.",
   translated:"Αυτόματη μετάφραση",original:"Πρωτότυπο",showTr:"Μετάφραση",feedSub:"Οι νεότερες δημοσιεύσεις, ανά ημέρα",
   papers:n=>`${n.toLocaleString("el")} ${n===1?"δημοσίευση":"δημοσιεύσεις"}`,newPapers:n=>`${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"}`,trendIn:n=>`${n} νέες`,citations:n=>`${n} αναφορές`}};
@@ -476,7 +511,7 @@ async function load(){
 function setHead(title,sub){$("#title").textContent=title;$("#sub").textContent=sub||"";
  const feed=S.view==="feed";$("#tabs").hidden=!feed;$("#chips").hidden=!feed;$("#bnav").hidden=S.view!=="brief";$$(".msearch").forEach(x=>x.hidden=!feed)}
 function list(items){items.forEach(i=>{const p=post(i);p.style.marginTop="12px";$("#feed").append(p)})}
-function reset(){S.gen++;S.loading=false;S.items=[];S.seen=new Set();S.cur={};S.done={};S.topics={};$("#feed").innerHTML="";$("#status").textContent="";
+function reset(){S.gen++;S.loading=false;S.items=[];S.seen=new Set();S.cur={};S.done={};S.topics={};$("#feed").innerHTML="";$("#top").innerHTML="";$("#status").textContent="";
  if(S.view==="brief")return brief();
  if(S.view==="notifs"){setHead(t("notifs"));const n=notifs();
   const bar=document.createElement("div");bar.className="nbar";
@@ -486,7 +521,9 @@ function reset(){S.gen++;S.loading=false;S.items=[];S.seen=new Set();S.cur={};S.
   n.forEach(i=>i.isNew=false);store("syn_notifs",n);badge();return}
  if(S.view!=="feed"){const o=Object.values(store(S.view==="saved"?"syn_saved":"syn_liked"));setHead(t(S.view));
   list(o);$("#status").textContent=o.length?"":t("empty");return}
- setHead(S.field.k==="all"?t("forYou"):fname(S.field),t("feedSub"));chips();load()}
+ setHead(S.field.k==="all"?t("forYou"):fname(S.field),t("feedSub"));chips();guide();
+ if(S.field.oa&&S.field.k!=="all"&&S.field.k!=="follow"&&!S.q)briefCard(S.field,[day(1),day(2),day(3)],$("#top")).run();
+ load()}
 function trends(){const top=Object.entries(S.topics).sort((a,b)=>b[1]-a[1]).slice(0,8);
  const box=$("#trend");
  if(!top.length){box.innerHTML=`<div class="trd"><small>${t(S.loading?"loading":"noTopics")}</small></div>`;return}
@@ -495,33 +532,67 @@ function trends(){const top=Object.entries(S.topics).sort((a,b)=>b[1]-a[1]).slic
 
 // ---------- daily brief ----------
 const BC={};
+const OASEL="id,doi,display_name,abstract_inverted_index,authorships,primary_location,publication_date,open_access,cited_by_count,primary_topic";
+async function oaGet(u){for(let k=0;k<3;k++){const r=await fetch(u);if(r.status===429){await new Promise(z=>setTimeout(z,900*(k+1)));continue}if(!r.ok)throw r.status;return r.json()}throw 429}
+const pct=x=>Math.round(x*100)+"%";
 async function briefField(f,d){const key=f.k+d;if(BC[key])return BC[key];
- const flt=`from_publication_date:${d},to_publication_date:${d},has_abstract:true,type:article|preprint|review,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`;
- const base=`https://api.openalex.org/works?filter=${flt}&mailto=synapse@example.com`;
- const[g,w]=await Promise.all([fetch(base+"&group_by=primary_topic.subfield.id").then(r=>r.json()),fetch(base+"&per_page=25&sort=cited_by_count:desc").then(r=>r.json())]);
+ const common=`has_abstract:true,type:article|preprint|review,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`;
+ const back=n=>new Date(new Date(d+"T12:00:00Z")-n*864e5).toISOString().slice(0,10);
+ const A="https://api.openalex.org/works?mailto=synapse@example.com&filter=",dayF=`from_publication_date:${d},to_publication_date:${d},${common}`;
+ const[g,b,kw,w]=await Promise.all([
+  oaGet(A+dayF+"&group_by=primary_topic.subfield.id"),
+  oaGet(A+`from_publication_date:${back(30)},to_publication_date:${back(1)},${common}`+"&group_by=primary_topic.subfield.id").catch(()=>({})),
+  oaGet(A+dayF+"&group_by=keywords.id").catch(()=>({})),
+  oaGet(A+dayF+"&per_page=50&sort=cited_by_count:desc&select="+OASEL)]);
  const groups=(g.group_by||[]).filter(x=>x.key_display_name&&x.count).sort((a,b)=>b.count-a.count);
  const total=groups.reduce((s,x)=>s+x.count,0)||g.meta?.count||0;
- const hl=[];for(const it of(w.results||[]).map(oaWork)){const dg=digest(it.abstract);if(dg.f){hl.push({...it,f:dg.f});if(hl.length===3)break}}
- return BC[key]={total,groups:groups.slice(0,5),hl}}
-function brief(){const d=day(S.briefOff),g=S.gen;
- setHead(t("brief"),t("briefSub"));
+ // where we're heading: subfields whose share of the day is clearly above their share of the previous 30 days
+ const bg=(b.group_by||[]).filter(x=>x.count),btot=bg.reduce((s,x)=>s+x.count,0),bmap=Object.fromEntries(bg.map(x=>[x.key,x.count]));
+ const rising=btot?groups.filter(x=>x.count>=3).map(x=>({name:x.key_display_name,now:x.count/total,base:(bmap[x.key]||0)/btot}))
+  .filter(x=>x.now>=x.base*1.3&&x.now-x.base>=.02).sort((a,b)=>(b.now-b.base)-(a.now-a.base)).slice(0,3):null;
+ const kws=(kw.group_by||[]).filter(x=>x.key_display_name&&x.count>1).slice(0,4).map(x=>x.key_display_name);
+ const hl=[],lims=[];
+ for(const it of(w.results||[]).map(oaWork)){const dg=digest(it.abstract);
+  if(dg.f&&hl.length<3)hl.push({...it,s:dg.f});
+  if(dg.l&&lims.length<3&&!hl.some(h=>h.id===it.id))lims.push({...it,s:dg.l})}
+ return BC[key]={total,groups:groups.slice(0,5),rising,kws,hl,lims}}
+function briefCard(f,days,host){const g=S.gen;const c=document.createElement("section");c.className="bcard";c.style.setProperty("--fc",f.c);
+ c.innerHTML=`<div class="bh"><span class="dot"></span><h3>${esc(fname(f))}</h3><span class="n">${t("loading")}</span>${S.view==="brief"?`<button class="go">${t("openFeed")}</button>`:""}</div><div class="bb"></div>`;
+ c.querySelector(".go")?.addEventListener("click",()=>{S.field=f;setView("feed");reset();scrollTo({top:0})});host.append(c);
+ c.run=async()=>{let b,d;try{for(d of days){b=await briefField(f,d);if(b.total)break}if(g!==S.gen)return;renderBrief(c,b,d,days.length>1)}
+  catch{if(g!==S.gen)return;c.querySelector(".n").textContent="—";c.querySelector(".bb").innerHTML=`<p class="bempty">${t("noData")}</p>`}};
+ return c}
+function brief(){const d=day(S.briefOff);
+ setHead(t("brief"),t("briefSub"));guide();
  const rel=dRel(d);$("#bdate").textContent=(rel?rel+" · ":"")+dLong(d);$("#bnext").disabled=S.briefOff<=0;
  const fl=follows();const fs=FIELDS.filter(f=>f.k!=="all"&&(!fl||!fl.length||fl.includes(f.k)));
- const cards=fs.map(f=>{const c=document.createElement("section");c.className="bcard";c.style.setProperty("--fc",f.c);
-  c.innerHTML=`<div class="bh"><span class="dot"></span><h3>${esc(fname(f))}</h3><span class="n">${t("loading")}</span><button class="go">${t("openFeed")}</button></div><div class="bb"></div>`;
-  c.querySelector(".go").onclick=()=>{S.field=f;setView("feed");reset();scrollTo({top:0})};$("#feed").append(c);return c});
- let i=0;const next=async()=>{while(i<fs.length){const k=i++,f=fs[k],c=cards[k];
-  try{const b=await briefField(f,d);if(g!==S.gen)return;renderBrief(c,b)}catch{if(g!==S.gen)return;c.querySelector(".n").textContent="—";c.querySelector(".bb").innerHTML=`<p class="bempty">${t("noData")}</p>`}}};
- next();next();next()}
-function renderBrief(c,b){c.querySelector(".n").textContent=t("papers")(b.total);const bb=c.querySelector(".bb");
+ const cards=fs.map(f=>briefCard(f,[d],$("#feed")));
+ let i=0;const next=async()=>{while(i<cards.length)await cards[i++].run()};next();next()}
+function renderBrief(c,b,d,showDate){c.querySelector(".n").textContent=t("papers")(b.total)+(showDate?" · "+(dRel(d)||dShort(d)):"");const bb=c.querySelector(".bb");
  if(!b.total){bb.innerHTML=`<p class="bempty">${t("noData")}</p>`;return}
- const max=b.groups[0]?.count||1;
- bb.innerHTML=`<div class="bars">${b.groups.map(x=>`<span class="nm"></span><span class="tr"><i style="width:${Math.max(4,x.count/max*100)}%"></i></span><span class="c">${x.count}</span>`).join("")}</div>
-  ${b.hl.length?`<ol class="hl">${b.hl.map(h=>`<li><div><p></p><a href="${esc(h.url)}" target="_blank" rel="noopener"></a></div></li>`).join("")}</ol>`:""}`;
- bb.querySelectorAll(".nm").forEach((n,i)=>trInto(n,b.groups[i].key_display_name));
- bb.querySelectorAll(".hl li").forEach((li,i)=>{trInto(li.querySelector("p"),b.hl[i].f);trInto(li.querySelector("a"),b.hl[i].title)})}
+ const max=b.groups[0]?.count||1,G=b.groups;
+ const li=(arr,cls)=>`<ol class="hl ${cls}">${arr.map(h=>`<li><div><p></p><a href="${esc(h.url)}" target="_blank" rel="noopener"></a></div></li>`).join("")}</ol>`;
+ bb.innerHTML=`
+  <div class="bs"><h4>${t("bOverview")}</h4><p class="ov">${t("ovText")(b.total,G[0]?pct(G[0].count/b.total):"",G.length,!!b.kws.length)}</p>
+   <div class="bars">${G.map(x=>`<span class="nm"></span><span class="tr"><i style="width:${Math.max(4,x.count/max*100)}%"></i></span><span class="c">${x.count}</span>`).join("")}</div></div>
+  <div class="bs"><h4>${t("bWhere")}</h4>${b.rising==null?`<p class="bempty">${t("noBase")}</p>`:b.rising.length?`<ul class="ris">${b.rising.map(r=>`<li><span class="rn"></span><span class="rv"><b>${pct(r.now)}</b> ${t("vsMonth")(pct(r.base))}</span></li>`).join("")}</ul>`:`<p class="bempty">${t("noRise")}</p>`}</div>
+  ${b.hl.length?`<div class="bs"><h4>${t("bChanges")}</h4>${li(b.hl,"")}</div>`:""}
+  <div class="bs lim"><h4>${t("bLimits")}</h4>${b.lims.length?li(b.lims,""):`<p class="bempty">${t("noLims")}</p>`}</div>`;
+ bb.querySelectorAll(".ov [data-s]").forEach(n=>trInto(n,G[+n.dataset.s]?.key_display_name||""));
+ const k=bb.querySelector(".ov [data-k]");if(k)Promise.all(b.kws.map(tr)).then(v=>k.textContent=v.join(", "));
+ bb.querySelectorAll(".bars .nm").forEach((n,i)=>trInto(n,G[i].key_display_name));
+ bb.querySelectorAll(".ris .rn").forEach((n,i)=>trInto(n,b.rising[i].name));
+ bb.querySelectorAll(".bs").forEach(s=>{const src=s.classList.contains("lim")?b.lims:b.hl;s.querySelectorAll(".hl li").forEach((x,i)=>{trInto(x.querySelector("p"),src[i].s);trInto(x.querySelector("a"),src[i].title)})})}
 $("#bprev").onclick=()=>{S.briefOff++;reset()};
 $("#bnext").onclick=()=>{if(S.briefOff>0){S.briefOff--;reset()}};
+
+// ---------- guide ----------
+function guide(force){const top=$("#top");
+ if(!force&&localStorage.syn_guide_off)return;
+ const g=document.createElement("section");g.className="guide";
+ g.innerHTML=`<div class="gh"><h3>${t("gTitle")}</h3><button class="btn ghost sm">${t("gOk")}</button></div>
+  <div class="gg">${["gHelps","gRead","gBrief","gCare"].map(k=>`<div><h4>${t(k)}</h4><p>${t(k+"T")}</p></div>`).join("")}</div>`;
+ g.querySelector("button").onclick=()=>{localStorage.syn_guide_off=1;g.remove()};top.prepend(g)}
 
 // ---------- following ----------
 const follows=()=>{try{return JSON.parse(localStorage.syn_follow||"null")}catch{return null}};
@@ -544,6 +615,7 @@ function hint(){$("#fhint").textContent=!("Notification" in window)?t("alertsNA"
 $("#falert").onclick=async()=>{if("Notification" in window)await Notification.requestPermission();hint()};
 $("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("on")};
 $$('[data-act="follow"]').forEach(b=>b.onclick=openFollow);
+$$('[data-act="guide"]').forEach(b=>b.onclick=()=>{delete localStorage.syn_guide_off;if(S.view!=="feed"&&S.view!=="brief")setView("feed");reset();scrollTo({top:0})});
 
 // ---------- notifications ----------
 const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
