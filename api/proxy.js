@@ -1,5 +1,5 @@
 // Server-side proxy for sources that don't allow browser CORS (arXiv, bioRxiv/medRxiv).
-const ALLOWED = ["export.arxiv.org", "api.biorxiv.org"];
+const ALLOWED = ["export.arxiv.org", "arxiv.org", "api.biorxiv.org"];
 
 module.exports = async (req, res) => {
   try {
