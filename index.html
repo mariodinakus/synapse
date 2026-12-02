@@ -141,7 +141,25 @@ main{min-width:0;padding-bottom:40px}
 .gh h3{margin:0;font:600 18px var(--serif)}
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin-top:14px}
 .gg p{margin:0;font-size:14px;color:var(--ink2)}
-@media(max-width:600px){.gg{grid-template-columns:1fr}.ris li{flex-direction:column;gap:0}}
+.gl{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.gl h4{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.gl dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.gl dt{font-weight:600;font-size:13.5px}.gl dd{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.evs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.evs:empty{display:none}
+.ev{border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer}
+.ev:hover,.ev.on{border-color:var(--ink2)}
+.ev-preprint{background:none;border-style:dashed;color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.ev-meta,.ev-sysrev,.ev-rct{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.terms{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.tl{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.term{border:0;background:none;padding:2px 0;margin-right:8px;font-size:13.5px;color:var(--acc);cursor:pointer;border-bottom:1px dotted currentColor}
+.term:hover,.term.on{border-bottom-style:solid}
+.tbox{margin-top:8px;background:var(--acc-soft);border-radius:10px;padding:12px 14px;font-size:14px}
+.tbox b{display:block;font-weight:600;margin-bottom:2px}.tbox p{margin:0 0 6px;color:var(--ink2)}
+.tbox a{font-size:12.5px;color:var(--acc);text-decoration:none}
+.bh .say{display:flex;align-items:center;gap:6px}.bh .say svg{width:16px;height:16px}.bh .say.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bh .say+.go{margin-left:0}
+@media(max-width:600px){.gg,.gl dl{grid-template-columns:1fr}.ris li{flex-direction:column;gap:0}}
 
 /* right aside */
 aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
@@ -260,6 +278,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></symbol>
  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h14M5 18h9"/></symbol>
  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M5 7h5v5H7l-2 4M14 7h5v5h-3l-2 4"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 14v5h14v-5"/></symbol>
@@ -283,9 +302,22 @@ const TX={
   vsMonth:b=>`of the day vs ${b} over the past month`,noRise:"No unusual shift compared with the past month.",noBase:"No comparison data for the past month.",noLims:"None of the day's top papers states a limit or negative result in its abstract.",
   guide:"Guide",gTitle:"Before you start",gOk:"Got it",
   gHelps:"What it helps with",gHelpsT:"See what's new in each science every day, without reading full abstracts. Follow the fields you care about and get notified.",
-  gRead:"How to read a paper",gReadT:"Question: what they set out to study. Findings: what they found. Limits: what they didn't find, or where the result doesn't hold.",
+  gRead:"How to read a paper",gReadT:"Question: what they set out to study. Findings: what they found. Limits: what they didn't find, or where the result doesn't hold. Tap a term or a label to see what it means.",
   gBrief:"Daily brief",gBriefT:"For each science: the overall picture of the day, where it's heading (topics rising compared with the past month), what changes (key findings) and the limits we know.",
   gCare:"What to keep in mind",gCareT:"Summary lines are picked automatically from abstracts, not written by AI. Greek is machine-translated. Indexes lag by 1–2 days. Always check the paper itself.",
+  terms:"Terms",noDef:"No explanation found for this term.",listen:"Listen",gGloss:"Labels on papers",
+  g_preprint:["Preprint","Shared before peer review. Results may change; treat as early evidence."],
+  g_meta:["Meta-analysis","Pools the numbers from many earlier studies. Usually the strongest kind of evidence."],
+  g_sysrev:["Systematic review","Collects all studies on a question with a fixed method, so nothing is cherry-picked."],
+  g_rct:["Randomised trial","Participants are assigned to groups at random. The best way to show cause and effect."],
+  g_cohort:["Cohort study","Follows a group over time. Shows associations, not proof of cause."],
+  g_casecontrol:["Case-control study","Compares people with a condition to people without it, looking back in time."],
+  g_cross:["Cross-sectional","A snapshot at one moment. Shows links, not what caused what."],
+  g_animal:["Animal study","Done in animals. Results often don't carry over to humans."],
+  g_invitro:["Lab / cells","Done in cells or tissue in the lab. An early step, far from real-world use."],
+  g_theory:["Theory / proof","A mathematical or theoretical result rather than an experiment."],
+  g_sim:["Simulation","Results come from computer models. Only as good as the model's assumptions."],
+  g_sample:["Sample size","How many people or units were studied. Bigger samples give more reliable results."],
   openFeed:"Open feed",briefSub:"What was published in each science, day by day",noData:"No papers indexed for this day yet. Indexes lag by a day or two, so try an earlier date.",
   translated:"Machine-translated",original:"Show original",showTr:"Show translation",feedSub:"Newest papers, grouped by day",
   papers:n=>`${n.toLocaleString("en")} paper${n===1?"":"s"}`,newPapers:n=>`${n} new paper${n===1?"":"s"}`,trendIn:n=>`${n} new`,citations:n=>`${n} citations`},
@@ -304,9 +336,22 @@ const TX={
   vsMonth:b=>`της ημέρας, έναντι ${b} τον τελευταίο μήνα`,noRise:"Καμία ασυνήθιστη μεταβολή σε σχέση με τον τελευταίο μήνα.",noBase:"Δεν υπάρχουν στοιχεία σύγκρισης για τον τελευταίο μήνα.",noLims:"Καμία από τις κορυφαίες δημοσιεύσεις της ημέρας δεν αναφέρει όριο ή αρνητικό αποτέλεσμα στην περίληψή της.",
   guide:"Οδηγός",gTitle:"Πριν ξεκινήσεις",gOk:"Το κατάλαβα",
   gHelps:"Σε τι βοηθάει",gHelpsT:"Βλέπεις τι νέο δημοσιεύεται κάθε μέρα σε κάθε επιστήμη, χωρίς να διαβάζεις ολόκληρες περιλήψεις. Ακολουθείς τις επιστήμες που σε ενδιαφέρουν και παίρνεις ειδοποιήσεις.",
-  gRead:"Πώς διαβάζεις μια δημοσίευση",gReadT:"Ερώτημα: τι εξετάζουν. Ευρήματα: τι βρήκαν. Όρια: τι δεν βρήκαν ή πού δεν ισχύει το αποτέλεσμα.",
+  gRead:"Πώς διαβάζεις μια δημοσίευση",gReadT:"Ερώτημα: τι εξετάζουν. Ευρήματα: τι βρήκαν. Όρια: τι δεν βρήκαν ή πού δεν ισχύει το αποτέλεσμα. Πάτα έναν όρο ή μια ετικέτα για να δεις τι σημαίνει.",
   gBrief:"Ημερήσια σύνοψη",gBriefT:"Για κάθε επιστήμη: η γενική εικόνα της ημέρας, πού πάμε (θέματα που ανεβαίνουν σε σχέση με τον τελευταίο μήνα), τι αλλάζει (βασικά ευρήματα) και τα όρια που ξέρουμε.",
   gCare:"Τι να προσέχεις",gCareT:"Οι γραμμές σύνοψης επιλέγονται αυτόματα από τις περιλήψεις, δεν γράφονται από AI. Τα ελληνικά είναι αυτόματη μετάφραση. Οι βάσεις καθυστερούν 1–2 μέρες. Έλεγχε πάντα την ίδια τη δημοσίευση.",
+  terms:"Όροι",noDef:"Δεν βρέθηκε εξήγηση για αυτόν τον όρο.",listen:"Άκου",gGloss:"Οι ετικέτες στις δημοσιεύσεις",
+  g_preprint:["Προδημοσίευση","Δημοσιεύτηκε πριν την κρίση από ειδικούς. Τα αποτελέσματα μπορεί να αλλάξουν· είναι πρώιμη ένδειξη."],
+  g_meta:["Μετα-ανάλυση","Συνδυάζει τα δεδομένα πολλών προηγούμενων μελετών. Συνήθως η ισχυρότερη μορφή τεκμηρίωσης."],
+  g_sysrev:["Συστηματική ανασκόπηση","Συγκεντρώνει όλες τις μελέτες για ένα ερώτημα με σταθερή μέθοδο, ώστε να μη διαλέγονται μόνο οι βολικές."],
+  g_rct:["Τυχαιοποιημένη δοκιμή","Οι συμμετέχοντες μπαίνουν σε ομάδες τυχαία. Ο καλύτερος τρόπος να δείξεις αιτία και αποτέλεσμα."],
+  g_cohort:["Μελέτη κοόρτης","Παρακολουθεί μια ομάδα στον χρόνο. Δείχνει συσχετίσεις, όχι απόδειξη αιτίας."],
+  g_casecontrol:["Μελέτη ασθενών-μαρτύρων","Συγκρίνει άτομα με μια πάθηση με άτομα χωρίς αυτή, κοιτώντας προς τα πίσω στον χρόνο."],
+  g_cross:["Συγχρονική μελέτη","Μια φωτογραφία μιας στιγμής. Δείχνει συνδέσεις, όχι τι προκάλεσε τι."],
+  g_animal:["Μελέτη σε ζώα","Έγινε σε ζώα. Τα αποτελέσματα συχνά δεν ισχύουν το ίδιο στους ανθρώπους."],
+  g_invitro:["Εργαστήριο / κύτταρα","Έγινε σε κύτταρα ή ιστούς στο εργαστήριο. Πρώιμο στάδιο, μακριά από την πράξη."],
+  g_theory:["Θεωρία / απόδειξη","Μαθηματικό ή θεωρητικό αποτέλεσμα, όχι πείραμα."],
+  g_sim:["Προσομοίωση","Τα αποτελέσματα βγαίνουν από υπολογιστικά μοντέλα. Ισχύουν όσο ισχύουν οι παραδοχές του μοντέλου."],
+  g_sample:["Μέγεθος δείγματος","Πόσα άτομα ή μονάδες μελετήθηκαν. Μεγαλύτερο δείγμα σημαίνει πιο αξιόπιστο αποτέλεσμα."],
   openFeed:"Άνοιγμα ροής",briefSub:"Τι δημοσιεύτηκε σε κάθε επιστήμη, μέρα με τη μέρα",noData:"Δεν έχουν καταχωριστεί ακόμα δημοσιεύσεις για αυτή τη μέρα. Οι βάσεις καθυστερούν μία με δύο μέρες· δοκίμασε προηγούμενη ημερομηνία.",
   translated:"Αυτόματη μετάφραση",original:"Πρωτότυπο",showTr:"Μετάφραση",feedSub:"Οι νεότερες δημοσιεύσεις, ανά ημέρα",
   papers:n=>`${n.toLocaleString("el")} ${n===1?"δημοσίευση":"δημοσιεύσεις"}`,newPapers:n=>`${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"}`,trendIn:n=>`${n} νέες`,citations:n=>`${n} αναφορές`}};
@@ -373,7 +418,8 @@ const item=o=>({abstract:"",authors:[],cites:null,oa:false,topic:"",...o});
 const oaWork=w=>{const inv=w.abstract_inverted_index,ws=[];if(inv)for(const[k,v]of Object.entries(inv))v.forEach(i=>ws[i]=k);
  return item({src:"openalex",id:w.doi||w.id,title:w.display_name,abstract:ws.join(" "),authors:(w.authorships||[]).map(a=>a.author.display_name),
  venue:w.primary_location?.source?.display_name||"OpenAlex",date:w.publication_date,url:w.open_access?.oa_url||w.doi||w.id,oa:!!w.open_access?.is_oa,cites:w.cited_by_count,
- topic:w.primary_topic?.subfield?.display_name||w.primary_topic?.field?.display_name||""})};
+ topic:w.primary_topic?.subfield?.display_name||w.primary_topic?.field?.display_name||"",preprint:w.type==="preprint",
+ terms:[...(w.keywords||[]).sort((a,b)=>b.score-a.score).map(k=>k.display_name),...(w.concepts||[]).filter(c=>c.level>=2&&c.score>=.4).map(c=>c.display_name)]})};
 async function fromOpenAlex(f){
  if(!f.oa&&f.k!=="all"&&S.field.k!=="all")return[];
  let flt=`from_publication_date:${day(S.days)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review`;
@@ -393,7 +439,7 @@ async function fromArxiv(f){
  S.cur.arxiv=start+12;if(!es.length)S.done.arxiv=1;
  const g=(e,tg)=>e.getElementsByTagName(tg)[0]?.textContent?.trim()||"";
  return es.map(e=>{const cat=e.getElementsByTagName("arxiv:primary_category")[0]?.getAttribute("term")||e.getElementsByTagName("category")[0]?.getAttribute("term")||"";
-  return item({src:"arxiv",id:g(e,"id"),title:g(e,"title").replace(/\s+/g," "),abstract:g(e,"summary"),authors:[...e.getElementsByTagName("author")].map(a=>g(a,"name")),venue:"arXiv · "+cat,date:g(e,"published").slice(0,10),url:g(e,"id"),oa:true,topic:cat})})
+  return item({src:"arxiv",id:g(e,"id"),title:g(e,"title").replace(/\s+/g," "),abstract:g(e,"summary"),authors:[...e.getElementsByTagName("author")].map(a=>g(a,"name")),venue:"arXiv · "+cat,date:g(e,"published").slice(0,10),url:g(e,"id"),oa:true,topic:cat,preprint:true,terms:ARX[cat]?[ARX[cat]]:[]})})
   .filter(i=>i.date>=day(S.days))}
 async function fromEPMC(f){
  if(f.pmc===undefined)return[];
@@ -403,7 +449,8 @@ async function fromEPMC(f){
  const nx=j.nextCursorMark;if(!nx||nx===S.cur.epmc)S.done.epmc=1;S.cur.epmc=nx;
  return(j.resultList?.result||[]).map(r=>item({src:"epmc",id:r.doi?"https://doi.org/"+r.doi:"pmid:"+r.pmid,title:(r.title||"").replace(/<[^>]+>/g,""),abstract:(r.abstractText||"").replace(/<[^>]+>/g," "),
   authors:(r.authorList?.author||[]).map(a=>a.fullName),venue:r.journalInfo?.journal?.title||r.bookOrReportDetails?.publisher||"PubMed",date:r.firstPublicationDate,
-  url:r.doi?"https://doi.org/"+r.doi:`https://europepmc.org/article/MED/${r.pmid}`,oa:r.isOpenAccess==="Y",cites:r.citedByCount,topic:(r.keywordList?.keyword||[])[0]||""}))}
+  url:r.doi?"https://doi.org/"+r.doi:`https://europepmc.org/article/MED/${r.pmid}`,oa:r.isOpenAccess==="Y",cites:r.citedByCount,topic:(r.keywordList?.keyword||[])[0]||"",
+  terms:[...(r.meshHeadingList?.meshHeading||[]).filter(m=>m.majorTopic_YN==="Y").map(m=>m.descriptorName),...(r.keywordList?.keyword||[])]}))}
 async function fromRxiv(f){
  if(!f.rx||S.sort!=="new"&&S.sort!=="oa"){S.done.rxiv=1;return[]}
  const[srv,cat]=f.rx;const c=S.cur.rxiv||0;
@@ -413,7 +460,7 @@ async function fromRxiv(f){
  if(S.q){const q=S.q.toLowerCase();out=out.filter(r=>(r.title+r.abstract).toLowerCase().includes(q))}
  out.sort((a,b)=>b.date.localeCompare(a.date));
  return out.slice(0,12).map(r=>item({src:"rxiv",id:"https://doi.org/"+r.doi,title:r.title,abstract:r.abstract,authors:(r.authors||"").split(";").map(s=>s.trim()).filter(Boolean),
-  venue:(srv==="medrxiv"?"medRxiv":"bioRxiv")+" · "+r.category,date:r.date,url:`https://www.${srv}.org/content/${r.doi}v${r.version}`,oa:true,topic:r.category}))}
+  venue:(srv==="medrxiv"?"medRxiv":"bioRxiv")+" · "+r.category,date:r.date,url:`https://www.${srv}.org/content/${r.doi}v${r.version}`,oa:true,topic:r.category,preprint:true,terms:[r.category.replace(/^./,c=>c.toUpperCase())]}))}
 const ADAPT={openalex:fromOpenAlex,arxiv:fromArxiv,epmc:fromEPMC,rxiv:fromRxiv};
 
 // ---------- dates ----------
@@ -423,15 +470,48 @@ const dShort=d=>new Date(d+"T12:00:00Z").toLocaleDateString(LOC(),{day:"numeric"
 const dRel=d=>d>=day(0)?t("today"):d===day(1)?t("yesterday"):null;
 const fmt=n=>n>=1000?(n/1000).toFixed(1)+"k":n;
 
+// ---------- explainers ----------
+const ARX={"cs.AI":"Artificial intelligence","cs.LG":"Machine learning","cs.CL":"Natural language processing","cs.CV":"Computer vision","cs.RO":"Robotics","cs.CY":"Computers and society",
+ "econ.GN":"Economics","econ.EM":"Econometrics","econ.TH":"Economic theory","q-fin.GN":"Financial economics","q-fin.ST":"Financial econometrics","q-fin.RM":"Financial risk management",
+ "quant-ph":"Quantum mechanics","hep-th":"Theoretical physics","gr-qc":"General relativity","astro-ph.CO":"Physical cosmology","cond-mat.str-el":"Strongly correlated material",
+ "math.NT":"Number theory","math.PR":"Probability theory","math.AG":"Algebraic geometry","math.CO":"Combinatorics","stat.ML":"Statistical learning theory",
+ "q-bio.NC":"Neuroscience","q-bio.GN":"Genomics","q-bio.PE":"Population biology","physics.ao-ph":"Atmospheric physics","physics.geo-ph":"Geophysics",
+ "physics.soc-ph":"Sociophysics","physics.chem-ph":"Chemical physics","cond-mat.mtrl-sci":"Materials science"};
+const WC={};
+const wq=(host,q)=>fetch(`https://${host}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts|info|langlinks&exintro=1&explaintext=1&exsentences=3&inprop=url&lllang=el&${q}`).then(r=>r.json()).then(j=>Object.values(j.query?.pages||{}).find(p=>p.extract));
+function wiki(term){const key=L+"|"+term;
+ return WC[key]=WC[key]||(async()=>{try{
+  let p=await wq("en","titles="+encodeURIComponent(term));
+  if(!p)p=await wq("en","generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(term));
+  if(!p)return null;
+  let r={title:p.title,text:p.extract,url:p.fullurl};
+  if(L==="el"){const t2=p.langlinks?.[0]?.["*"];let g=null;
+   if(t2)try{g=await wq("el","titles="+encodeURIComponent(t2))}catch{}
+   if(g)r={title:g.title,text:g.extract,url:g.fullurl};else{r.title=await tr(r.title);r.text=await tr(r.text)}}
+  if(r.text.length>520)r.text=r.text.slice(0,520).replace(/\s\S*$/,"")+"…";
+  return r}catch{delete WC[key];return null}})()}
+// study type, sample size and peer-review status, read from the abstract
+const EVR=[["meta",/meta-analy/i],["sysrev",/systematic review/i],["rct",/randomi[sz]ed[^.]{0,30}\btrial|\bRCT\b/i],["cohort",/\bcohort\b|prospective study|longitudinal study/i],
+ ["casecontrol",/case-control/i],["cross",/cross-sectional/i],["animal",/\b(mice|mouse|murine|rats|zebrafish|drosophila|non-human primates?)\b/i],["invitro",/\bin vitro\b|\bcell lines?\b|organoids?/i],
+ ["theory",/\b(we prove|theorem|lemma|conjecture)\b/i],["sim",/\b(simulations?|numerical(ly)? (study|experiments?|results))\b/i]];
+function evidence(it){const a=(it.title||"")+". "+(it.abstract||""),out=[];
+ if(it.preprint||/arxiv|biorxiv|medrxiv|ssrn|research square|preprints/i.test(it.venue))out.push({k:"preprint",label:t("g_preprint")[0]});
+ for(const[k,re]of EVR){if(re.test(a)){out.push({k,label:t("g_"+k)[0]});if(out.length>=3)break}}
+ const m=a.match(/\b[nN]\s*=\s*(\d[\d,]{1,9})/)||a.match(/\b(\d{1,3}(?:,\d{3})+|\d{2,7})\s+(?:participants|patients|subjects|individuals|adults|children|women|men|respondents|households|firms|people)\b/i);
+ if(m){const n=+m[1].replace(/,/g,"");if(n>=10)out.push({k:"sample",label:"n = "+n.toLocaleString(LOC())})}
+ return out}
+
 // ---------- post card ----------
 const fieldColor=it=>(S.view==="feed"&&S.field.k!=="all"&&S.field.k!=="follow")?S.field.c:({openalex:"#2563eb",arxiv:"#b31b1b",epmc:"#0f766e",rxiv:"#c2410c"})[it.src];
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);e.target._tr?.()}}),{rootMargin:"300px"});
 function post(it){
+ const ev=evidence(it),terms=[...new Set((it.terms||[]).map(x=>x.trim()).filter(x=>x&&x.length<60))].slice(0,4);
  const d=digest(it.abstract),sv=store("syn_saved"),lk=store("syn_liked");
  const au=it.authors.slice(0,3).join(", ")+(it.authors.length>3?` +${it.authors.length-3}`:"");
  const el=document.createElement("article");el.className="post";el.style.setProperty("--fc",fieldColor(it));
  el.innerHTML=`<div class="meta"><span class="dot"></span><span class="venue"></span><span>·</span><span>${esc(SRC[it.src].name)}</span><span>·</span><time>${esc(dShort(dkey(it.date)))}</time>
    ${it.oa?`<span class="tag oa">${t("oa")}</span>`:""}${it.isNew?`<span class="tag new">${t("isNew")}</span>`:""}</div>
+  <div class="evs">${ev.map(e=>`<button class="ev ev-${e.k}" data-g="${e.k}">${esc(e.label)}</button>`).join("")}</div>
   <h3 class="ttl"><a href="${esc(it.url)}" target="_blank" rel="noopener" data-x></a></h3>
   <div class="au">${esc(au)}${it.topic?` · <span data-x class="tp"></span>`:""}</div>
   ${d.lead?`<dl class="sum">
@@ -439,6 +519,8 @@ function post(it){
    <div class="r f"><dt>${t("found")}</dt><dd ${d.f?'data-x data-k="f"':""}>${d.f?"":`<span class="na">${t("noFound")}</span>`}</dd></div>
    <div class="r l"><dt>${t("limits")}</dt><dd ${d.l?'data-x data-k="l"':""}>${d.l?"":`<span class="na">${t("noLim")}</span>`}</dd></div>
   </dl>`:`<dl class="sum"><div class="r q"><dt>${t("question")}</dt><dd><span class="na">${t("noAbs")}</span></dd></div></dl>`}
+  ${terms.length?`<div class="terms"><span class="tl">${t("terms")}</span>${terms.map((x,i)=>`<button class="term" data-i="${i}"></button>`).join("")}</div>`:""}
+  <div class="tbox" hidden></div>
   <div class="abs" data-x data-k="abs"></div>
   <div class="acts">
    ${it.abstract?`<button class="act ab">${ico("text")}<span>${t("abstract")}</span></button>`:""}
@@ -450,6 +532,15 @@ function post(it){
    <button class="act sh" title="${t("share")}" aria-label="${t("share")}">${ico("share")}</button>
   </div>`;
  el.querySelector(".venue").textContent=it.venue;
+ // explainers: term chips (Wikipedia) and study-type badges (built-in glossary) open in one inline box
+ const box=el.querySelector(".tbox");let openK=null;
+ const show=async(k,fn)=>{el.querySelectorAll(".term,.ev").forEach(b=>b.classList.toggle("on",b.dataset.k2===k&&openK!==k));
+  if(openK===k){openK=null;box.hidden=true;return}openK=k;box.hidden=false;box.innerHTML=`<span class="na">${t("loading")}</span>`;
+  const r=await fn();if(openK!==k)return;
+  box.innerHTML=r?`<b></b><p></p>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${r.src||"Wikipedia"} ↗</a>`:""}`:`<span class="na">${t("noDef")}</span>`;
+  if(r){box.querySelector("b").textContent=r.title;box.querySelector("p").textContent=r.text}};
+ el.querySelectorAll(".term").forEach(b=>{const term=terms[+b.dataset.i];b.dataset.k2="t"+b.dataset.i;trInto(b,term);b.onclick=()=>show(b.dataset.k2,()=>wiki(term))});
+ el.querySelectorAll(".ev").forEach(b=>{b.dataset.k2="g"+b.dataset.g;b.onclick=()=>show(b.dataset.k2,async()=>({title:t("g_"+b.dataset.g)[0],text:t("g_"+b.dataset.g)[1]}))});
  const src={lead:d.lead,f:d.f,l:d.l,abs:it.abstract};
  const nodes=[[el.querySelector(".ttl a"),it.title],...(it.topic?[[el.querySelector(".tp"),it.topic]]:[])];
  el.querySelectorAll("[data-k]").forEach(n=>{if(n.dataset.x!==undefined)nodes.push([n,src[n.dataset.k]])});
@@ -557,7 +648,7 @@ async function briefField(f,d){const key=f.k+d;if(BC[key])return BC[key];
   if(dg.l&&lims.length<3&&!hl.some(h=>h.id===it.id))lims.push({...it,s:dg.l})}
  return BC[key]={total,groups:groups.slice(0,5),rising,kws,hl,lims}}
 function briefCard(f,days,host){const g=S.gen;const c=document.createElement("section");c.className="bcard";c.style.setProperty("--fc",f.c);
- c.innerHTML=`<div class="bh"><span class="dot"></span><h3>${esc(fname(f))}</h3><span class="n">${t("loading")}</span>${S.view==="brief"?`<button class="go">${t("openFeed")}</button>`:""}</div><div class="bb"></div>`;
+ c.innerHTML=`<div class="bh"><span class="dot"></span><h3>${esc(fname(f))}</h3><span class="n">${t("loading")}</span>${"speechSynthesis" in window?`<button class="go say" hidden>${ico("play")}<span>${t("listen")}</span></button>`:""}${S.view==="brief"?`<button class="go">${t("openFeed")}</button>`:""}</div><div class="bb"></div>`;
  c.querySelector(".go")?.addEventListener("click",()=>{S.field=f;setView("feed");reset();scrollTo({top:0})});host.append(c);
  c.run=async()=>{let b,d;try{for(d of days){b=await briefField(f,d);if(b.total)break}if(g!==S.gen)return;renderBrief(c,b,d,days.length>1)}
   catch{if(g!==S.gen)return;c.querySelector(".n").textContent="—";c.querySelector(".bb").innerHTML=`<p class="bempty">${t("noData")}</p>`}};
@@ -568,7 +659,14 @@ function brief(){const d=day(S.briefOff);
  const fl=follows();const fs=FIELDS.filter(f=>f.k!=="all"&&(!fl||!fl.length||fl.includes(f.k)));
  const cards=fs.map(f=>briefCard(f,[d],$("#feed")));
  let i=0;const next=async()=>{while(i<cards.length)await cards[i++].run()};next();next()}
-function renderBrief(c,b,d,showDate){c.querySelector(".n").textContent=t("papers")(b.total)+(showDate?" · "+(dRel(d)||dShort(d)):"");const bb=c.querySelector(".bb");
+function speak(c,btn){const ss=speechSynthesis;if(ss.speaking){ss.cancel();if(btn.classList.contains("on")){btn.classList.remove("on");return}}
+ $$(".say.on").forEach(x=>x.classList.remove("on"));
+ const q=s=>[...c.querySelectorAll(s)].map(x=>x.textContent.trim()).filter(Boolean);
+ const parts=[c.querySelector("h3").textContent+".",...q(".ov"),t("bWhere")+".",...q(".ris li").map(x=>x+"."),t("bChanges")+".",...q(".bs:not(.lim) .hl p"),t("bLimits")+".",...q(".bs.lim .hl p")];
+ const u=new SpeechSynthesisUtterance(parts.join(" "));u.lang=L==="el"?"el-GR":"en-GB";
+ const v=ss.getVoices().find(v=>v.lang.replace("_","-").startsWith(L==="el"?"el":"en"));if(v)u.voice=v;u.rate=1.02;
+ u.onend=u.onerror=()=>btn.classList.remove("on");btn.classList.add("on");ss.speak(u)}
+function renderBrief(c,b,d,showDate){const say=c.querySelector(".say");if(say&&b.total){say.hidden=false;say.onclick=()=>speak(c,say)}c.querySelector(".n").textContent=t("papers")(b.total)+(showDate?" · "+(dRel(d)||dShort(d)):"");const bb=c.querySelector(".bb");
  if(!b.total){bb.innerHTML=`<p class="bempty">${t("noData")}</p>`;return}
  const max=b.groups[0]?.count||1,G=b.groups;
  const li=(arr,cls)=>`<ol class="hl ${cls}">${arr.map(h=>`<li><div><p></p><a href="${esc(h.url)}" target="_blank" rel="noopener"></a></div></li>`).join("")}</ol>`;
@@ -591,7 +689,8 @@ function guide(force){const top=$("#top");
  if(!force&&localStorage.syn_guide_off)return;
  const g=document.createElement("section");g.className="guide";
  g.innerHTML=`<div class="gh"><h3>${t("gTitle")}</h3><button class="btn ghost sm">${t("gOk")}</button></div>
-  <div class="gg">${["gHelps","gRead","gBrief","gCare"].map(k=>`<div><h4>${t(k)}</h4><p>${t(k+"T")}</p></div>`).join("")}</div>`;
+  <div class="gg">${["gHelps","gRead","gBrief","gCare"].map(k=>`<div><h4>${t(k)}</h4><p>${t(k+"T")}</p></div>`).join("")}</div>
+  <div class="gl"><h4>${t("gGloss")}</h4><dl>${["preprint","meta","sysrev","rct","cohort","casecontrol","cross","animal","invitro","theory","sim","sample"].map(k=>`<div><dt>${t("g_"+k)[0]}</dt><dd>${t("g_"+k)[1]}</dd></div>`).join("")}</dl></div>`;
  g.querySelector("button").onclick=()=>{localStorage.syn_guide_off=1;g.remove()};top.prepend(g)}
 
 // ---------- following ----------
