@@ -2,6 +2,7 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8">
+<script>try{const m=localStorage.syn_theme;if(m==="light"||m==="dark")document.documentElement.dataset.theme=m;document.documentElement.style.setProperty("--z",[1,1.1,1.22][+localStorage.syn_z||0])}catch{}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SYNAPSE</title>
 <meta name="description" content="Live feed of new research papers: the question, what they found, and what they didn't — with a daily brief per science.">
@@ -19,9 +20,13 @@
  --acc:#3936c9;--acc-soft:#ebeafb;--ok:#0d7a52;--warn:#a35a00;--like:#cf2f55;
  --serif:Literata,Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif;
  color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
  --bg:#0d0e11;--card:#15171b;--ink:#ecebe6;--ink2:#c8c7c2;--mute:#8d929c;--line:#262930;--soft:#1c1f25;
  --acc:#9593ff;--acc-soft:#211f3d;--ok:#4cc799;--warn:#e3a650;--like:#ff7d99}}
+:root[data-theme=dark]{color-scheme:dark;
+ --bg:#0d0e11;--card:#15171b;--ink:#ecebe6;--ink2:#c8c7c2;--mute:#8d929c;--line:#262930;--soft:#1c1f25;
+ --acc:#9593ff;--acc-soft:#211f3d;--ok:#4cc799;--warn:#e3a650;--like:#ff7d99}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:140px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
@@ -78,6 +83,41 @@ main{min-width:0;padding-bottom:40px}
 .guide.mini{display:flex;align-items:center;gap:10px;padding:11px 10px 11px 14px}
 .guide.mini p{margin:0;flex:1;font-size:13.5px;color:var(--ink2);line-height:1.4}
 .guide.mini p b{color:var(--ink)}
+#feed,#top{zoom:var(--z,1)}
+.hx{display:flex;gap:6px;align-items:center;flex:none}
+.gear{border:1px solid var(--line);background:var(--card);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;color:var(--ink2);padding:0}
+.gear svg.i{width:17px;height:17px}
+.fresh{flex-wrap:wrap;row-gap:8px}.fresh .ft{min-width:0;flex:1 1 55%}.fresh .qk{margin-left:auto}
+.fresh .qk{display:flex;align-items:center;gap:6px;background:var(--acc);color:#fff}
+.fresh .rf{margin-left:0;padding:5px 8px;display:grid;place-items:center}
+.fresh svg.i{width:15px;height:15px}
+.lv{font-size:12px;color:var(--mute);padding:2px 2px;letter-spacing:.01em;white-space:nowrap}
+.lv b{color:var(--fc,var(--acc));font-weight:700;letter-spacing:1px}
+.ev-retracted{background:var(--like);border-color:var(--like);color:#fff;font-weight:600}
+.ev-code,.ev-data{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.kwl{display:block;margin-top:16px;font-size:13.5px;color:var(--ink2)}
+.kwl input{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font:15px var(--sans)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.setrow .seg{min-width:210px}
+#fsz button:nth-child(1){font-size:12px}#fsz button:nth-child(2){font-size:14.5px}#fsz button:nth-child(3){font-size:17px;font-weight:600}
+.story{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;padding:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 0 calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.story.on{display:flex}
+.st-in{max-width:640px;width:100%;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;min-height:0;flex:1}
+.st-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;flex:none}
+.st-bar i{display:block;height:100%;background:var(--fc,var(--acc));transition:width .25s}
+.st-top{display:flex;justify-content:space-between;align-items:center;margin:10px 0 2px;color:var(--mute);font-size:13px;flex:none}
+.st-x{border:0;background:var(--soft);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.st-body{flex:1;overflow:auto;padding:8px 0 16px;animation:in .25s ease;zoom:var(--z,1)}
+.st-meta{display:flex;align-items:center;gap:7px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.st-t{font:600 23px/1.28 var(--serif);margin:10px 0 10px;letter-spacing:-.01em}
+.st-body h4{margin:20px 0 5px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.09em}
+.st-body h4.q{color:var(--acc)}.st-body h4.f{color:var(--ok)}.st-body h4.l{color:var(--warn)}
+.st-body p{margin:0;font-size:16px;line-height:1.55;color:var(--ink2)}
+.st-body p.big{font-size:19px;line-height:1.5;color:var(--ink);font-weight:500}
+.st-acts{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:8px;padding-top:12px;border-top:1px solid var(--line);flex:none}
+.st-acts .btn{display:flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 6px;font-size:13.5px}
+.st-acts .btn.on{color:var(--acc);border-color:var(--acc)}
+.st-end{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;font:600 20px var(--serif)}
 .guide .x{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
 
 /* day section */
@@ -264,6 +304,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <button class="nav" data-view="liked"><svg class="i"><use href="#i-heart"/></svg><span data-t="liked"></span></button>
  <button class="nav" data-act="follow"><svg class="i"><use href="#i-follow"/></svg><span data-t="manage"></span></button>
  <button class="nav" data-act="guide"><svg class="i"><use href="#i-help"/></svg><span data-t="guide"></span></button>
+ <button class="nav" data-act="settings"><svg class="i"><use href="#i-gear"/></svg><span data-t="settings"></span></button>
  <a class="nav" href="https://cortex-science-galaxy.vercel.app" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg><span>CORTEX</span></a>
  <div class="srcs"><p class="lbl" data-t="sources"></p><div id="srcBox"></div></div>
 </nav>
@@ -272,7 +313,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <div class="ptr" id="ptr"></div>
  <div class="head">
   <div class="hrow"><div><h1 id="title"></h1><div class="sub" id="sub"></div></div>
-   <div class="langsw" role="group" aria-label="Language"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></div></div>
+   <div class="hx"><div class="langsw" role="group" aria-label="Language"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></div><button class="gear" data-act="settings" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button></div></div>
   <div class="search msearch"><svg class="i"><use href="#i-search"/></svg><input class="q" data-tp="search"></div>
   <div class="tabs" id="tabs"><button class="tab on" data-sort="new" data-t="latest"></button><button class="tab" data-sort="top" data-t="top"></button><button class="tab" data-sort="oa" data-t="oa"></button></div>
   <div class="bnav" id="bnav" hidden><button id="bprev" aria-label="Previous day"><svg class="i"><use href="#i-left"/></svg></button><button id="bnext" aria-label="Next day"><svg class="i"><use href="#i-right"/></svg></button><b id="bdate"></b></div>
@@ -305,9 +346,18 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
 <div class="modal" id="modal"><div class="sheet">
  <h2 data-t="followTitle"></h2><p data-t="followSub"></p>
  <div class="grid" id="fgrid"></div>
+ <label class="kwl"><span data-t="kwLabel"></span><input id="kwin" data-tp="kwPh" autocomplete="off"></label>
  <div class="row"><button class="btn" id="fsave" data-t="saveFollow"></button><button class="btn ghost" id="falert" data-t="alerts"></button><small id="fhint" style="color:var(--mute)"></small></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<div class="modal" id="smodal"><div class="sheet">
+ <h2 data-t="settings"></h2>
+ <div class="setrow"><span data-t="textSize"></span><div class="seg" id="fsz"><button data-z="0">A</button><button data-z="1">A</button><button data-z="2">A</button></div></div>
+ <div class="setrow"><span data-t="theme"></span><div class="seg" id="thm"><button data-m="auto" data-t="thAuto"></button><button data-m="light" data-t="thLight"></button><button data-m="dark" data-t="thDark"></button></div></div>
+ <div class="setrow"><span data-t="notifs"></span><button class="btn ghost sm" id="spush"></button></div>
+ <div class="row"><button class="btn" id="sclose" data-t="done"></button></div>
+</div></div>
+<div class="story" id="story"></div>
 <button class="newpill" id="newpill"></button>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -326,6 +376,9 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9.5" cy="10" r="1.6"/><path d="M5 17l4.5-4 3.5 3 2.5-2 3.5 3"/></symbol>
  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M5.6 18.4l1.9-1.9M16.5 7.5l1.9-1.9"/></symbol>
+ <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 7v10M20 7v10"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></symbol>
  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h14M5 18h9"/></symbol>
  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M5 7h5v5H7l-2 4M14 7h5v5h-3l-2 4"/></symbol>
  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 14v5h14v-5"/></symbol>
@@ -364,7 +417,7 @@ const TX={
   g_invitro:["Lab / cells","Done in cells or tissue in the lab. An early step, far from real-world use."],
   g_theory:["Theory / proof","A mathematical or theoretical result rather than an experiment."],
   g_sim:["Simulation","Results come from computer models. Only as good as the model's assumptions."],
-  g_sample:["Sample size","How many people or units were studied. Bigger samples give more reliable results."],
+  g_code:["Code available","The authors share their code, so others can check and reuse the work."],g_data:["Data available","The data are shared publicly, so the results can be checked independently."],g_retracted:["Retracted","This paper was withdrawn after publication, usually because of serious errors. Do not rely on it."],quick:"Quick read",prev:"Back",next:"Next",openP:"Open",storyEnd:"You're all caught up",settings:"Settings",textSize:"Text size",theme:"Theme",thAuto:"Auto",thLight:"Light",thDark:"Dark",done:"Done",pushOn:"On · turn off",pushOff:"Turn on",pushBlocked:"Blocked in settings",pushNA:"Not supported here",lvl1:"Easy",lvl2:"Medium",lvl3:"Technical",lvlTip:"How technical the abstract is, and reading time",kwLabel:"Also follow topics (comma separated)",kwPh:"e.g. CRISPR, Alzheimer, graphene",myTopics:"My topics",g_sample:["Sample size","How many people or units were studied. Bigger samples give more reliable results."],
   simple:"In plain words",xCaution:"What it doesn't show yet",
   xBy:"Made automatically from the abstract and Simple English Wikipedia. No AI.",xWhat:"What they studied",xFound:"What they found",xTerms:"The hard words",xTrust:"How much to trust it",xField:f=>`This study is in ${f}.`,
   trustNone:"The abstract gives no clear clue about the type of study.",cautionNone:"A single paper is rarely the final answer; wait for other studies to confirm it.",
@@ -403,7 +456,7 @@ const TX={
   g_invitro:["Εργαστήριο / κύτταρα","Έγινε σε κύτταρα ή ιστούς στο εργαστήριο. Πρώιμο στάδιο, μακριά από την πράξη."],
   g_theory:["Θεωρία / απόδειξη","Μαθηματικό ή θεωρητικό αποτέλεσμα, όχι πείραμα."],
   g_sim:["Προσομοίωση","Τα αποτελέσματα βγαίνουν από υπολογιστικά μοντέλα. Ισχύουν όσο ισχύουν οι παραδοχές του μοντέλου."],
-  g_sample:["Μέγεθος δείγματος","Πόσα άτομα ή μονάδες μελετήθηκαν. Μεγαλύτερο δείγμα σημαίνει πιο αξιόπιστο αποτέλεσμα."],
+  g_code:["Διαθέσιμος κώδικας","Οι ερευνητές δίνουν δημόσια τον κώδικά τους, ώστε άλλοι να ελέγξουν και να ξαναχρησιμοποιήσουν τη δουλειά."],g_data:["Διαθέσιμα δεδομένα","Τα δεδομένα είναι δημόσια, οπότε τα αποτελέσματα μπορούν να ελεγχθούν ανεξάρτητα."],g_retracted:["Ανακλήθηκε","Η δημοσίευση αποσύρθηκε μετά τη δημοσίευσή της, συνήθως λόγω σοβαρών λαθών. Μην τη λαμβάνεις υπόψη."],quick:"Γρήγορη ανάγνωση",prev:"Πίσω",next:"Επόμενο",openP:"Άνοιγμα",storyEnd:"Τα είδες όλα!",settings:"Ρυθμίσεις",textSize:"Μέγεθος γραμμάτων",theme:"Θέμα",thAuto:"Αυτόματο",thLight:"Φωτεινό",thDark:"Σκούρο",done:"Τέλος",pushOn:"Ενεργές · απενεργοποίηση",pushOff:"Ενεργοποίηση",pushBlocked:"Μπλοκαρισμένες στις ρυθμίσεις",pushNA:"Δεν υποστηρίζονται εδώ",lvl1:"Εύκολο",lvl2:"Μέτριο",lvl3:"Απαιτητικό",lvlTip:"Πόσο τεχνική είναι η περίληψη και χρόνος ανάγνωσης",kwLabel:"Ακολούθησε και θέματα (χωρισμένα με κόμμα)",kwPh:"π.χ. CRISPR, Αλτσχάιμερ, γραφένιο",myTopics:"Τα θέματά μου",g_sample:["Μέγεθος δείγματος","Πόσα άτομα ή μονάδες μελετήθηκαν. Μεγαλύτερο δείγμα σημαίνει πιο αξιόπιστο αποτέλεσμα."],
   simple:"Με απλά λόγια",xCaution:"Τι δεν δείχνει ακόμα",
   xBy:"Φτιαγμένο αυτόματα από την περίληψη και το Simple Wikipedia. Χωρίς AI.",xWhat:"Τι μελέτησαν",xFound:"Τι βρήκαν",xTerms:"Οι δύσκολες λέξεις",xTrust:"Πόσο να το εμπιστευτείς",xField:f=>`Η μελέτη ανήκει στο πεδίο «${f}».`,
   trustNone:"Η περίληψη δεν δίνει σαφείς ενδείξεις για το είδος της μελέτης.",cautionNone:"Ένα μεμονωμένο άρθρο σπάνια είναι η τελική απάντηση· περίμενε να το επιβεβαιώσουν κι άλλες μελέτες.",
@@ -492,22 +545,24 @@ const oaWork=w=>{const inv=w.abstract_inverted_index,ws=[];if(inv)for(const[k,v]
  return item({src:"openalex",id:w.doi||w.id,title:w.display_name,abstract:ws.join(" "),authors:(w.authorships||[]).map(a=>a.author.display_name),
  arxiv:((w.doi||"").match(/10\.48550\/arxiv\.(\d{4}\.\d{4,5})/i)||(w.locations||[]).map(l=>(l.landing_page_url||"").match(/arxiv\.org\/abs\/(\d{4}\.\d{4,5}(v\d+)?)/)).find(Boolean)||[])[1]||"",
  venue:w.primary_location?.source?.display_name||"OpenAlex",date:w.publication_date,url:w.open_access?.oa_url||w.doi||w.id,oa:!!w.open_access?.is_oa,cites:w.cited_by_count,
- topic:w.primary_topic?.subfield?.display_name||w.primary_topic?.field?.display_name||"",preprint:w.type==="preprint",
+ topic:w.primary_topic?.subfield?.display_name||w.primary_topic?.field?.display_name||"",preprint:w.type==="preprint",retracted:!!w.is_retracted,
  terms:[...(w.keywords||[]).sort((a,b)=>b.score-a.score).map(k=>k.display_name),...(w.concepts||[]).filter(c=>c.level>=2&&c.score>=.4).map(c=>c.display_name)]})};
+// search text: what the user typed, or the followed topics when "My topics" is open
+const Q=()=>S.q||(S.field.kw?S.field.kw.map(k=>`"${k}"`).join(" OR "):"");
 async function fromOpenAlex(f){
- if(!f.oa&&f.k!=="all"&&S.field.k!=="all")return[];
+ if(!f.oa&&f.k!=="all"&&!f.kw&&S.field.k!=="all")return[];
  let flt=`from_publication_date:${day(S.days)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review`;
  if(f.oa)flt+=`,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`;
  if(S.sort==="oa")flt+=",is_oa:true";
  const sort=S.sort==="top"?"cited_by_count:desc":"publication_date:desc";
- const j=await(await fetch(`https://api.openalex.org/works?filter=${flt}${S.q?"&search="+encodeURIComponent(S.q):""}&sort=${sort}&per_page=15&cursor=${S.cur.openalex||"*"}&mailto=synapse@example.com`)).json();
+ const j=await(await fetch(`https://api.openalex.org/works?filter=${flt}${Q()?"&search="+encodeURIComponent(Q()):""}&sort=${sort}&per_page=15&cursor=${S.cur.openalex||"*"}&mailto=synapse@example.com`)).json();
  S.cur.openalex=j.meta?.next_cursor;if(!S.cur.openalex)S.done.openalex=1;
  return(j.results||[]).map(oaWork)}
 async function fromArxiv(f){
- if(!f.ax)return[];
+ if(!f.ax&&!f.kw)return[];
  if(S.sort==="top"){S.done.arxiv=1;return[]}
  const start=S.cur.arxiv||0;
- let q="("+f.ax.map(c=>"cat:"+c).join(" OR ")+")";if(S.q)q+=` AND all:${S.q.split(/\s+/).join(" AND all:")}`;
+ let q=f.kw?"("+f.kw.map(k=>`all:"${k}"`).join(" OR ")+")":"("+f.ax.map(c=>"cat:"+c).join(" OR ")+")";if(S.q)q+=` AND all:${S.q.split(/\s+/).join(" AND all:")}`;
  const txt=await(await fetch(proxy(`https://export.arxiv.org/api/query?search_query=${encodeURIComponent(q)}&sortBy=submittedDate&sortOrder=descending&start=${start}&max_results=12`))).text();
  const x=new DOMParser().parseFromString(txt,"text/xml");const es=[...x.getElementsByTagName("entry")];
  S.cur.arxiv=start+12;if(!es.length)S.done.arxiv=1;
@@ -517,7 +572,7 @@ async function fromArxiv(f){
   .filter(i=>i.date>=day(S.days))}
 async function fromEPMC(f){
  if(f.pmc===undefined)return[];
- let q=`FIRST_PDATE:[${day(S.days)} TO ${day(0)}] AND HAS_ABSTRACT:y AND SRC:MED`;if(f.pmc)q+=" AND "+f.pmc;if(S.q)q+=` AND (${S.q})`;if(S.sort==="oa")q+=" AND OPEN_ACCESS:y";
+ let q=`FIRST_PDATE:[${day(S.days)} TO ${day(0)}] AND HAS_ABSTRACT:y AND SRC:MED`;if(f.pmc)q+=" AND "+f.pmc;if(Q())q+=` AND (${Q()})`;if(S.sort==="oa")q+=" AND OPEN_ACCESS:y";
  const sort=S.sort==="top"?"CITED desc":"P_PDATE_D desc";
  const j=await(await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&resultType=core&format=json&pageSize=12&sort=${encodeURIComponent(sort)}&cursorMark=${encodeURIComponent(S.cur.epmc||"*")}`)).json();
  const nx=j.nextCursorMark;if(!nx||nx===S.cur.epmc)S.done.epmc=1;S.cur.epmc=nx;
@@ -574,7 +629,14 @@ function evidence(it){const a=(it.title||"")+". "+(it.abstract||""),out=[];
  for(const[k,re]of EVR){if(re.test(a)){out.push({k,label:t("g_"+k)[0]});if(out.length>=3)break}}
  const m=a.match(/\b[nN]\s*=\s*(\d[\d,]{1,9})/)||a.match(/\b(\d{1,3}(?:,\d{3})+|\d{2,7})\s+(?:participants|patients|subjects|individuals|adults|children|women|men|respondents|households|firms|people)\b/i);
  if(m){const n=+m[1].replace(/,/g,"");if(n>=10)out.push({k:"sample",label:"n = "+n.toLocaleString(LOC())})}
+ if(/github\.com|gitlab\.com|\b(code|software|implementation)s? (is|are) (publicly |freely |openly )?available|open[- ]source (code|implementation|software|package|library)|source code/i.test(a))out.push({k:"code",label:t("g_code")[0]});
+ if(/\b(data|dataset|datasets) (is|are) (publicly |freely |openly )?available|zenodo|figshare|osf\.io|dryad|data availability/i.test(a))out.push({k:"data",label:t("g_data")[0]});
+ if(it.retracted)out.unshift({k:"retracted",label:t("g_retracted")[0]});
  return out}
+// how technical the abstract reads (share of very long words and acronyms) and reading time at ~200 words a minute
+function level(it){const w=(it.abstract||"").split(/\s+/).filter(Boolean);if(w.length<40)return null;
+ const long=w.filter(x=>x.replace(/[^A-Za-z]/g,"").length>=12).length/w.length,acr=w.filter(x=>/^[A-Z][A-Z0-9-]{2,}$/.test(x.replace(/[^\w-]/g,""))).length/w.length;
+ const sc=long*100+acr*50;return{k:sc<5?1:sc<9?2:3,min:Math.max(1,Math.round(w.length/200))}}
 
 // plain-language explanation, free and without AI: built from the abstract, Simple English Wikipedia and the study labels
 const SW={};
@@ -638,7 +700,7 @@ function post(it){
  const el=document.createElement("article");el.className="post";el.style.setProperty("--fc",fieldColor(it));
  el.innerHTML=`<div class="meta"><span class="dot"></span><span class="venue"></span><span>·</span><span>${esc(SRC[it.src].name)}</span><span>·</span><time>${esc(dAgo(dkey(it.date)))}</time>${!it.isNew&&dkey(it.date)>=day(1)?`<span class="tag fresh">${t("isNew")}</span>`:""}
    ${it.oa?`<span class="tag oa">${t("oa")}</span>`:""}${it.isNew?`<span class="tag new">${t("isNew")}</span>`:""}</div>
-  <div class="evs">${ev.map(e=>`<button class="ev ev-${e.k}" data-g="${e.k}">${esc(e.label)}</button>`).join("")}</div>
+  <div class="evs">${(lv=>lv?`<span class="lv" title="${t("lvlTip")}"><b>${"●".repeat(lv.k)}${"○".repeat(3-lv.k)}</b> ${t("lvl"+lv.k)} · ${lv.min}′</span>`:"")(level(it))}${ev.map(e=>`<button class="ev ev-${e.k}" data-g="${e.k}">${esc(e.label)}</button>`).join("")}</div>
   <h3 class="ttl"><a href="${esc(it.url)}" target="_blank" rel="noopener" data-x></a></h3>
   <div class="au">${esc(au)}${it.topic?` · <span data-x class="tp"></span>`:""}</div>
   ${d.lead?`<dl class="sum">
@@ -735,14 +797,15 @@ async function load(){
 
 // which papers this device has already shown, so new ones stand out
 const FS=(()=>{try{return new Set(JSON.parse(localStorage.syn_fseen||"[]"))}catch{return new Set()}})();
-function mark(el,i){if(!S.fsFirst&&!FS.has(i.id)){el.classList.add("unseen");S.unseen++}FS.add(i.id);return el}
+function mark(el,i){if(!S.fsFirst&&!FS.has(i.id)){el.classList.add("unseen");i._unseen=1;S.unseen++}FS.add(i.id);return el}
 function saveFS(){try{localStorage.syn_fseen=JSON.stringify([...FS].slice(-4000))}catch{}}
 function renderFresh(){const b=$("#fresh");if(S.view!=="feed"){b.hidden=true;return}b.hidden=false;
  const m=Math.round((Date.now()-S.loadedAt)/6e4);
- b.innerHTML=`<span class="live"></span><span>${t("updated")(m<1?t("justNow"):t("minAgo")(m))}${S.unseen?` · <b>${t("unseenN")(S.unseen)}</b>`:""}</span><button>${t("refresh")}</button>`;
- b.querySelector("button").onclick=()=>{hidePill();reset();scrollTo({top:0})}}
+ b.innerHTML=`<span class="live"></span><span class="ft">${t("updated")(m<1?t("justNow"):t("minAgo")(m))}${S.unseen?` · <b>${t("unseenN")(S.unseen)}</b>`:""}</span><button class="qk">${ico("cards")}<span>${t("quick")}</span></button><button class="rf" aria-label="${t("refresh")}" title="${t("refresh")}">${ico("refresh")}</button>`;
+ b.querySelector(".rf").onclick=()=>{hidePill();reset();scrollTo({top:0})};
+ b.querySelector(".qk").onclick=()=>{const un=S.items.filter(i=>i._unseen);story(un.length?un:S.items)}}
 function hidePill(){$("#newpill").style.display="none"}
-function showPill(n){if(S.view!=="feed"||S.field.k!=="follow")return;const b=$("#newpill");b.textContent=t("newerPill")(n);b.style.display="block";
+function showPill(n){if(S.view!=="feed"||(S.field.k!=="follow"&&S.field.k!=="kw"))return;const b=$("#newpill");b.textContent=t("newerPill")(n);b.style.display="block";
  b.onclick=()=>{hidePill();reset();scrollTo({top:0,behavior:"smooth"})}}
 function setHead(title,sub){$("#title").textContent=title;$("#sub").textContent=sub||"";
  const feed=S.view==="feed";$("#tabs").hidden=!feed;$("#chips").hidden=!feed;$("#chiph").hidden=!feed;$("#fresh").hidden=!feed;$("#bnav").hidden=S.view!=="brief";$$(".msearch").forEach(x=>x.hidden=!feed)}
@@ -862,7 +925,7 @@ function guide(force){const top=$("#top");
   g.querySelector(".btn").onclick=()=>{S.guideOpen=1;g.remove();guide()};g.querySelector(".x").onclick=()=>{localStorage.syn_guide_off=1;g.remove()};top.prepend(g);return}
  g.innerHTML=`<div class="gh"><h3>${t("gTitle")}</h3><button class="btn ghost sm">${t("gOk")}</button></div>
   <div class="gg">${["gHelps","gRead","gBrief","gCare"].map(k=>`<div><h4>${t(k)}</h4><p>${t(k+"T")}</p></div>`).join("")}</div>
-  <div class="gl"><h4>${t("gGloss")}</h4><dl>${["preprint","meta","sysrev","rct","cohort","casecontrol","cross","animal","invitro","theory","sim","sample"].map(k=>`<div><dt>${t("g_"+k)[0]}</dt><dd>${t("g_"+k)[1]}</dd></div>`).join("")}</dl></div>`;
+  <div class="gl"><h4>${t("gGloss")}</h4><dl>${["preprint","meta","sysrev","rct","cohort","casecontrol","cross","animal","invitro","theory","sim","sample","code","data","retracted"].map(k=>`<div><dt>${t("g_"+k)[0]}</dt><dd>${t("g_"+k)[1]}</dd></div>`).join("")}</dl></div>`;
  g.querySelector("button").onclick=()=>{localStorage.syn_guide_off=1;g.remove()};top.prepend(g)}
 
 // ---------- following ----------
@@ -871,7 +934,13 @@ function merged(keys){const fs=FIELDS.filter(f=>keys.includes(f.k));
  const pm=fs.filter(f=>f.pmc!==undefined).map(f=>f.pmc);
  return{k:"follow",n:"Following",el:"Οι επιστήμες μου",c:"var(--acc)",oa:fs.map(f=>f.oa).filter(Boolean).join("|"),ax:fs.flatMap(f=>f.ax||[]),
   pmc:pm.length?(pm.includes("")?"":"("+pm.join(" OR ")+")"):undefined,rx:(fs.find(f=>f.k==="med")||fs.find(f=>f.rx))?.rx||null}}
-function chipList(){const fl=follows()||[];return fl.length?[merged(fl),...FIELDS.filter(f=>f.k!=="all")]:FIELDS}
+const kws=()=>{try{return JSON.parse(localStorage.syn_kw||"[]")}catch{return[]}};
+function kwField(){const k=kws();return k.length?{k:"kw",n:"My topics",el:"Τα θέματά μου",c:"#0e7490",oa:"",kw:k,pmc:"",rx:null}:null}
+async function toEn(a){const g=a.filter(x=>/[\u0370-\u03ff\u1f00-\u1fff]/.test(x));if(!g.length)return a;
+ try{const body=new URLSearchParams();g.forEach(x=>body.append("q",x));
+  let j=await(await fetch("https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en",{method:"POST",body})).json();if(!Array.isArray(j))j=[j];
+  const m={};g.forEach((x,i)=>{const v=Array.isArray(j[i])?j[i][0]:j[i];m[x]=typeof v==="string"&&v?v:x});return a.map(x=>m[x]||x)}catch{return a}}
+function chipList(){const fl=follows()||[],kf=kwField();const base=fl.length?[merged(fl),...FIELDS.filter(f=>f.k!=="all")]:FIELDS;return kf?[base[0],kf,...base.slice(1)]:base}
 // papers per field in the last 2 days (one OpenAlex group_by call, cached for 30 minutes)
 async function fieldCounts(){if(S.counts&&Date.now()-S.counts.t<18e5)return S.counts.c;
  const j=await oaGet(`https://api.openalex.org/works?filter=from_publication_date:${day(1)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review&group_by=primary_topic.field.id&mailto=synapse@example.com`);
@@ -879,20 +948,23 @@ async function fieldCounts(){if(S.counts&&Date.now()-S.counts.t<18e5)return S.co
 const fcount=(f,c)=>f.oa?f.oa.split("|").reduce((a,x)=>a+(c[x]||0),0):Object.values(c).reduce((a,x)=>a+x,0);
 function chips(){const ls=chipList();
  $("#chiph").textContent=t("fieldsHead");
- $("#chips").innerHTML=ls.map(f=>`<button class="chip${f.k===S.field.k?" on":""}" data-k="${f.k}" style="--fc:${f.c}"><b>${esc(fname(f))}</b><small data-c="${f.k}"></small></button>`).join("");
- fieldCounts().then(c=>ls.forEach(f=>{const e=$(`#chips small[data-c="${f.k}"]`),n=fcount(f,c);if(e&&n)e.innerHTML=t("nNew")(n)})).catch(()=>{});
+ $("#chips").innerHTML=ls.map(f=>`<button class="chip${f.k===S.field.k?" on":""}" data-k="${f.k}" style="--fc:${f.c}"><b>${esc(fname(f))}</b><small data-c="${f.k}">${f.kw?esc((localStorage.syn_kw_raw||f.kw.join(", ")).slice(0,26)):""}</small></button>`).join("");
+ fieldCounts().then(c=>ls.forEach(f=>{if(f.kw)return;const e=$(`#chips small[data-c="${f.k}"]`),n=fcount(f,c);if(e&&n)e.innerHTML=t("nNew")(n)})).catch(()=>{});
  $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.field=ls.find(f=>f.k===b.dataset.k);reset()};
  $("#chips .on")?.scrollIntoView({block:"nearest",inline:"nearest"})}
 function openFollow(){const sel=new Set(follows()||[]);
  $("#fgrid").innerHTML=FIELDS.filter(f=>f.k!=="all").map(f=>`<button class="fc${sel.has(f.k)?" on":""}" data-k="${f.k}" style="--fc:${f.c}"><span class="dot"></span>${esc(fname(f))}</button>`).join("");
  $$(".fc").forEach(b=>b.onclick=()=>{sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);b.classList.toggle("on")});
- $("#fsave").onclick=()=>{const a=[...sel];localStorage.syn_follow=JSON.stringify(a);localStorage.syn_seen="[]";$("#modal").classList.remove("on");
-  S.field=a.length?merged(a):FIELDS[0];if(S.view!=="brief")setView("feed");reset();poll(false);runnerCfg();
-  if(a.length)pushState().then(st=>st==="off"&&askPush())};
- hint();$("#modal").classList.add("on")}
+ $("#kwin").value=localStorage.syn_kw_raw||kws().join(", ");
+ $("#fsave").onclick=async()=>{const a=[...sel],raw=$("#kwin").value.trim(),kl=raw.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).slice(0,10);
+  localStorage.syn_follow=JSON.stringify(a);localStorage.syn_seen="[]";localStorage.syn_kw_raw=raw;closeModal();
+  localStorage.syn_kw=JSON.stringify(kl.length?await toEn(kl):[]);
+  S.field=a.length?merged(a):kwField()||FIELDS[0];if(S.view!=="brief")setView("feed");reset();poll(false);runnerCfg();
+  if(a.length||kl.length)pushState().then(st=>st==="off"&&askPush())};
+ hint();openModal("#modal")}
 async function hint(){const st=await pushState();$("#fhint").textContent={on:t("alertsOn"),blocked:t("alertsBlocked"),na:t("alertsNA"),off:""}[st]}
 $("#falert").onclick=async()=>{await askPush();hint()};
-$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("on")};
+$$(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)closeModal()});
 $$('[data-act="follow"]').forEach(b=>b.onclick=openFollow);
 $$('[data-act="guide"]').forEach(b=>b.onclick=()=>{delete localStorage.syn_guide_off;S.guideOpen=1;if(S.view!=="feed"&&S.view!=="brief")setView("feed");reset();scrollTo({top:0})});
 
@@ -903,8 +975,8 @@ $$('[data-act="guide"]').forEach(b=>b.onclick=()=>{delete localStorage.syn_guide
 const CAP=(()=>{try{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.nativePromise?c:null}catch{return null}})();
 const RUN="app.synapse.science.check";
 const BR=(m,o)=>CAP?CAP.nativePromise("BackgroundRunner",m,o||{}):Promise.reject("web");
-function runnerCfg(){if(!CAP)return;const fl=follows()||[];
- BR("dispatchEvent",{label:RUN,event:"config",details:{on:!!fl.length&&localStorage.syn_push==="1",oa:fl.length?merged(fl).oa:"",lang:L}}).catch(()=>{})}
+function runnerCfg(){if(!CAP)return;const fl=follows()||[],kw=kws();
+ BR("dispatchEvent",{label:RUN,event:"config",details:{on:(fl.length>0||kw.length>0)&&localStorage.syn_push==="1",oa:fl.length?merged(fl).oa:"",kw,lang:L}}).catch(()=>{})}
 async function pushState(){if(CAP){try{const r=await BR("checkPermissions");return r.notifications==="granted"?(localStorage.syn_push==="1"?"on":"off"):r.notifications==="denied"?"blocked":"off"}catch{return"na"}}
  if(!("Notification" in window))return"na";return Notification.permission==="granted"?"on":Notification.permission==="denied"?"blocked":"off"}
 async function askPush(){if(CAP){try{const r=await BR("requestPermissions",{apis:["notifications"]});if(r.notifications==="granted")localStorage.syn_push="1"}catch{}runnerCfg()}
@@ -913,10 +985,11 @@ async function askPush(){if(CAP){try{const r=await BR("requestPermissions",{apis
 function sysNotify(title,body){try{const n=new Notification(title,{body,tag:"synapse"});n.onclick=()=>{window.focus();setView("notifs");reset()}}catch{}}
 const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
 function badge(){const n=notifs().filter(i=>i.isNew).length;$$(".cnt").forEach(c=>{c.textContent=n>99?"99+":n;c.style.display=n?"block":"none"});document.title=(n?`(${n}) `:"")+"SYNAPSE"}
-async function poll(announce=true){const fl=follows();if(!fl||!fl.length||S.loading||S.polling)return;S.polling=1;
- const f=merged(fl),keep={sort:S.sort,days:S.days,q:S.q,cur:S.cur,done:S.done,field:S.field};
- Object.assign(S,{sort:"new",days:3,q:"",cur:{},done:{},field:f});
- let got=[];try{const r=await Promise.allSettled([fromOpenAlex(f),fromArxiv(f),fromEPMC(f)]);r.forEach(x=>x.status==="fulfilled"&&got.push(...x.value))}catch{}
+async function poll(announce=true){const fl=follows()||[],kf=kwField();if((!fl.length&&!kf)||S.loading||S.polling)return;S.polling=1;
+ const keep={sort:S.sort,days:S.days,q:S.q,cur:S.cur,done:S.done,field:S.field};
+ let got=[];
+ for(const f of[fl.length?merged(fl):null,kf].filter(Boolean)){Object.assign(S,{sort:"new",days:3,q:"",cur:{},done:{},field:f});
+  try{const r=await Promise.allSettled([fromOpenAlex(f),fromArxiv(f),fromEPMC(f)]);r.forEach(x=>x.status==="fulfilled"&&got.push(...x.value))}catch{}}
  Object.assign(S,keep);S.polling=0;
  let seen;try{seen=new Set(JSON.parse(localStorage.syn_seen||"[]"))}catch{seen=new Set()}
  const first=!seen.size,fresh=got.filter(i=>i.title&&!seen.has(i.id));
@@ -930,6 +1003,49 @@ async function poll(announce=true){const fl=follows();if(!fl||!fl.length||S.load
   sysNotify(t("notifTitle")(fresh.length),(tp?tp+": ":"")+ti)}
  else if(S.view!=="feed")toast(t("newPapers")(fresh.length))}
 
+// ---------- quick read: one paper per screen, swipe or arrows ----------
+function story(items,start=0){if(!items.length)return;const ov=$("#story");let i=start;
+ const close=()=>{ov.classList.remove("on");document.body.style.overflow="";navPop("story")};ov._close=close;
+ const render=()=>{if(i>=items.length){ov.innerHTML=`<div class="st-in"><div class="st-end">${esc(t("storyEnd"))}<button class="btn">${t("done")}</button></div></div>`;ov.querySelector(".btn").onclick=close;return}
+  const it=items[i],d=digest(it.abstract),ev=evidence(it),sv=store("syn_saved");ov.style.setProperty("--fc",fieldColor(it));
+  ov.innerHTML=`<div class="st-in"><div class="st-bar"><i style="width:${(i+1)/items.length*100}%"></i></div>
+   <div class="st-top"><span>${i+1} / ${items.length}</span><button class="st-x" aria-label="Close">×</button></div>
+   <div class="st-body"><div class="st-meta"><span class="dot"></span><span class="v"></span><span>·</span><span>${esc(dAgo(dkey(it.date)))}</span></div>
+    <h2 class="st-t"></h2><div class="evs">${ev.map(e=>`<span class="ev ev-${e.k}">${esc(e.label)}</span>`).join("")}</div>
+    ${d.f?`<h4 class="f">${t("found")}</h4><p class="big" data-s="f"></p>`:""}${d.lead?`<h4 class="q">${t("question")}</h4><p data-s="lead"></p>`:""}${d.l?`<h4 class="l">${t("limits")}</h4><p data-s="l"></p>`:""}
+    ${!d.lead?`<p class="na">${t("noAbs")}</p>`:""}</div>
+   <div class="st-acts"><button class="btn ghost st-p"${i?"":" disabled"}>${t("prev")}</button><button class="btn ghost st-s${sv[it.id]?" on":""}">${t("save")}</button><a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">${t("openP")}</a><button class="btn st-n">${t("next")}</button></div></div>`;
+  ov.querySelector(".v").textContent=it.venue;trInto(ov.querySelector(".st-t"),it.title);
+  ov.querySelectorAll("[data-s]").forEach(n=>trInto(n,d[n.dataset.s]));
+  ov.querySelector(".st-x").onclick=close;ov.querySelector(".st-p").onclick=()=>{if(i){i--;render()}};ov.querySelector(".st-n").onclick=()=>{i++;render()};
+  ov.querySelector(".st-s").onclick=e=>{const o=store("syn_saved");if(o[it.id])delete o[it.id];else o[it.id]=it;store("syn_saved",o);e.currentTarget.classList.toggle("on",!!o[it.id]);toast(o[it.id]?t("saved"):"✓")};
+  const nx=items[i+1];if(nx&&L==="el"){tr(nx.title);const dn=digest(nx.abstract);[dn.f,dn.lead,dn.l].forEach(x=>x&&tr(x))}};
+ ov.ontouchstart=e=>{ov._x=e.touches[0].clientX;ov._y=e.touches[0].clientY};
+ ov.ontouchend=e=>{const dx=e.changedTouches[0].clientX-ov._x,dy=e.changedTouches[0].clientY-ov._y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0){i++;render()}else if(i){i--;render()}}};
+ ov._key=e=>{if(e.key==="ArrowRight"){i++;render()}else if(e.key==="ArrowLeft"&&i){i--;render()}else if(e.key==="Escape")close()};
+ render();ov.classList.add("on");document.body.style.overflow="hidden";navPush("story")}
+addEventListener("keydown",e=>{const ov=$("#story");if(ov.classList.contains("on")&&ov._key)ov._key(e)});
+
+// ---------- settings ----------
+function applyZ(){const z=+localStorage.syn_z||0;document.documentElement.style.setProperty("--z",[1,1.1,1.22][z]);$$("#fsz button").forEach(b=>b.classList.toggle("on",+b.dataset.z===z))}
+function applyTheme(){const m=localStorage.syn_theme||"auto";if(m==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;$$("#thm button").forEach(b=>b.classList.toggle("on",b.dataset.m===m))}
+async function pushBtn(){const st=await pushState(),b=$("#spush");b.textContent={on:t("pushOn"),off:t("pushOff"),blocked:t("pushBlocked"),na:t("pushNA")}[st];b.disabled=st==="blocked"||st==="na"||(st==="on"&&!CAP);
+ b.onclick=async()=>{if(st==="on"&&CAP){localStorage.syn_push="0";runnerCfg()}else await askPush();pushBtn()}}
+$$("#fsz button").forEach(b=>b.onclick=()=>{localStorage.syn_z=b.dataset.z;applyZ()});
+$$("#thm button").forEach(b=>b.onclick=()=>{localStorage.syn_theme=b.dataset.m;applyTheme()});
+$("#sclose").onclick=()=>closeModal();
+$$('[data-act="settings"]').forEach(b=>b.onclick=()=>{applyZ();applyTheme();pushBtn();openModal("#smodal")});
+
+// ---------- back button (Android) and browser history ----------
+function navPush(tag){try{if(history.state?.syn===tag)return;history.pushState({syn:tag},"")}catch{}}
+function navPop(tag){try{if(history.state?.syn===tag){S.navSkip=1;history.back()}}catch{}}
+function openModal(sel){$(sel).classList.add("on");navPush("modal")}
+function closeModal(){$$(".modal.on").forEach(m=>m.classList.remove("on"));navPop("modal")}
+addEventListener("popstate",()=>{if(S.navSkip){S.navSkip=0;return}
+ const ov=$("#story");if(ov.classList.contains("on")){ov.classList.remove("on");document.body.style.overflow="";return}
+ const m=$$(".modal.on");if(m.length){m.forEach(x=>x.classList.remove("on"));return}
+ if(S.view!=="feed"){setView("feed");reset();scrollTo({top:0})}});
+
 // ---------- UI wiring ----------
 function applyLang(){document.documentElement.lang=L;
  $$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$$("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp));
@@ -942,7 +1058,9 @@ let qt;$$(".q").forEach(q=>q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{S.
 $("#srcBox").innerHTML=Object.entries(SRC).map(([k,s])=>`<label><input type="checkbox" data-s="${k}" checked> ${s.name}</label>`).join("");
 $$("#srcBox input").forEach(c=>c.onchange=()=>{SRC[c.dataset.s].on=c.checked;if(S.view==="feed")reset()});
 function setView(v){S.view=v;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v))}
-$$("[data-view]").forEach(b=>b.onclick=()=>{setView(b.dataset.view);reset();scrollTo({top:0})});
+$$("[data-view]").forEach(b=>b.onclick=()=>{const v=b.dataset.view;
+ if(v==="feed")navPop("view");else if(S.view==="feed")navPush("view");
+ setView(v);reset();scrollTo({top:0})});
 new IntersectionObserver(e=>{if(e[0].isIntersecting)load()},{rootMargin:"900px"}).observe($("#status"));
 applyLang();setView("feed");reset();trends();badge();
 if(!follows())openFollow();else setTimeout(()=>poll(true),4000);

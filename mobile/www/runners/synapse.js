@@ -32,13 +32,15 @@ addEventListener("check", async (resolve, reject, args) => {
     const now = Date.now();
     if (now - kv("last", 0) < GAP) { resolve(); return; }
     const since = new Date(now - 2 * 864e5).toISOString().slice(0, 10);
-    let flt = "from_publication_date:" + since + ",has_abstract:true,type:article|preprint|review";
-    if (cfg.oa) flt += ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|");
-    const r = await fetch("https://api.openalex.org/works?filter=" + flt + "&sort=publication_date:desc&per_page=30&select=id,title,primary_topic");
-    const j = await r.json();
-    const seen = kv("seen", []);
-    const fresh = (j.results || []).filter(w => w.title && seen.indexOf(w.id) < 0);
-    put("seen", seen.concat(fresh.map(w => w.id)).slice(-600));
+    const base = "https://api.openalex.org/works?sort=publication_date:desc&per_page=30&select=id,title,primary_topic&filter=from_publication_date:" + since + ",has_abstract:true,type:article|preprint|review";
+    const urls = [];
+    if (cfg.oa) urls.push(base + ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|"));
+    if (cfg.kw && cfg.kw.length) urls.push(base + "&search=" + encodeURIComponent(cfg.kw.map(k => '"' + k + '"').join(" OR ")));
+    let results = [];
+    for (const u of urls) { try { const j = await (await fetch(u)).json(); results = results.concat(j.results || []); } catch (e) {} }
+    const seen = kv("seen", []), ids = {};
+    const fresh = results.filter(w => w.title && seen.indexOf(w.id) < 0 && !ids[w.id] && (ids[w.id] = 1));
+    put("seen", seen.concat(fresh.map(w => w.id)).slice(-1200));
     if (!fresh.length || !seen.length) { resolve(); return; }
     const gr = cfg.lang === "el";
     const n = fresh.length >= 30 ? "30+" : String(fresh.length);
