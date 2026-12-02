@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SYNAPSE — The live feed of new science</title>
+<meta name="description" content="A social feed of the newest research papers: what they say, what they found, and what they didn't.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f7f8fa;--ink:#0f1419;--mute:#536471;--line:#eff3f4;--acc:#6d28d9;--acc2:#f3effe;--ok:#047857;--okb:#ecfdf5;--no:#b45309;--nob:#fff7ed;--like:#e11d48}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--soft:#16181c;--ink:#e7e9ea;--mute:#71767b;--line:#2f3336;--acc:#a78bfa;--acc2:#1e1533;--ok:#34d399;--okb:#05261d;--no:#fbbf24;--nob:#261a05;--like:#fb7185}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:inherit}
+.app{display:grid;grid-template-columns:240px 600px 320px;justify-content:center;min-height:100vh}
+nav.left{position:sticky;top:0;height:100vh;padding:14px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.04em;padding:8px 12px 16px}
+.dot{width:30px;height:30px;border-radius:50%;background:conic-gradient(from 200deg,#6d28d9,#2563eb,#06b6d4,#6d28d9);display:grid;place-items:center;color:#fff;font-size:15px}
+.nav{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:99px;cursor:pointer;font-size:17px;border:0;background:none;color:var(--ink);text-align:left;font-family:inherit}
+.nav:hover{background:var(--soft)}.nav.on{font-weight:700}
+.nav .ic{width:22px;text-align:center}
+.srcs{margin-top:18px;padding:0 12px;font-size:13px;color:var(--mute)}
+.srcs h5{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.srcs label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;color:var(--ink)}
+.srcs input{accent-color:var(--acc)}
+main{border-right:1px solid var(--line);min-width:0}
+.head{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.head h1{font-size:20px;margin:0;padding:14px 16px 4px}
+.tabs{display:flex}.tab{flex:1;text-align:center;padding:12px 0;cursor:pointer;color:var(--mute);font-weight:500;border:0;background:none;font-family:inherit;font-size:15px;position:relative}
+.tab.on{color:var(--ink);font-weight:700}.tab.on:after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:56px;height:4px;border-radius:4px;background:var(--acc)}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.story{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;width:68px;border:0;background:none;color:var(--ink);font-family:inherit}
+.ring{width:60px;height:60px;border-radius:50%;padding:3px;background:var(--line)}
+.story.on .ring{background:conic-gradient(#6d28d9,#2563eb,#06b6d4,#6d28d9)}
+.ring span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--soft);border:3px solid var(--bg);font-size:22px}
+.story small{font-size:11.5px;color:var(--mute);text-align:center;line-height:1.2}
+.story.on small{color:var(--ink);font-weight:600}
+.post{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.post:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.body{min-width:0;flex:1}
+.who{display:flex;gap:5px;align-items:baseline;font-size:15px;white-space:nowrap;overflow:hidden}
+.who b{overflow:hidden;text-overflow:ellipsis}.who .h{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--acc);color:#fff;font-size:10px;flex:none}
+.txt{margin:4px 0 8px;font-size:15px}
+.txt .ht{color:var(--acc)}
+.pills{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pill{border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.45}
+.pill b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}
+.qn{background:var(--acc2)}.qn b{color:var(--acc)}.na{color:var(--mute)}
+.new{background:var(--like);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.bell{position:relative}.cnt{position:absolute;top:2px;left:22px;background:var(--acc);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 6px;display:none}
+.mob .cnt{left:auto;right:-8px;top:-4px}
+.modal{position:fixed;inset:0;z-index:50;background:#0008;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.sheet{background:var(--bg);border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:24px}
+.sheet h2{margin:0 0 4px;font-size:24px}.sheet p{color:var(--mute);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fc{border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--bg);color:var(--ink);text-align:left;font:600 15px Inter}
+.fc span{display:block;font-size:24px;margin-bottom:6px}.fc.on{border-color:var(--acc);background:var(--acc2)}
+.sheet .row{display:flex;gap:10px;margin-top:18px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:99px;padding:11px 20px;font:700 15px Inter;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.nbar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);flex-wrap:wrap}
+.f{background:var(--okb)}.f b{color:var(--ok)}.l{background:var(--nob)}.l b{color:var(--no)}
+.lc{display:block;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;margin-top:8px}
+.lc .cv{height:6px}
+.lc .ci{padding:10px 14px}
+.lc .dm{font-size:12.5px;color:var(--mute)}
+.lc .tt{font-weight:600;font-size:15px;line-height:1.35;margin:2px 0}
+.lc .au{font-size:13px;color:var(--mute)}
+.abs{display:none;margin-top:10px;font-size:14px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.post.open .abs{display:block}
+.acts{display:flex;justify-content:space-between;max-width:440px;margin-top:10px}
+.act{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;cursor:pointer;border:0;background:none;padding:4px;border-radius:99px;font-family:inherit}
+.act:hover{color:var(--acc)}.act.lk.on{color:var(--like)}.act.sv.on{color:var(--acc)}
+.act svg{width:18px;height:18px}
+aside{padding:12px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:99px;padding:10px 16px;border:1px solid transparent}
+.search:focus-within{border-color:var(--acc);background:var(--bg)}
+.search input{border:0;background:none;outline:0;color:var(--ink);font:15px Inter;flex:1;min-width:0}
+.panel{background:var(--soft);border-radius:16px;margin-top:14px;overflow:hidden}
+.panel h3{margin:0;padding:12px 16px;font-size:19px}
+.tr{padding:10px 16px;cursor:pointer}.tr:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}
+.tr small{color:var(--mute);font-size:12.5px;display:block}.tr b{font-size:15px}
+.seg{display:flex;gap:6px;padding:0 16px 14px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 12px;font:500 13px Inter;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.foot{font-size:12px;color:var(--mute);padding:14px 4px;line-height:1.6}
+.status{padding:28px;text-align:center;color:var(--mute)}
+.skel{height:150px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,var(--soft),transparent);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.fresh{position:sticky;top:110px;z-index:6;display:none;margin:8px auto -40px;width:max-content;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:8px 16px;font:600 14px Inter;cursor:pointer;box-shadow:0 4px 18px #0004}
+.mob{display:none}
+@media(max-width:1180px){.app{grid-template-columns:240px 600px}aside{display:none}}
+@media(max-width:860px){.app{grid-template-columns:76px minmax(0,600px)}.nav span:not(.ic),.srcs,.brand span{display:none}.brand{justify-content:center;padding:8px 0 16px}.nav{justify-content:center}}
+@media(max-width:560px){.app{display:block}nav.left{display:none}main{border:0;padding-bottom:64px}
+ .mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:9}
+ .mob button{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}.mob button.on{color:var(--ink)}
+ .msearch{display:flex!important;margin:8px 16px 0}}
+.msearch{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="left">
+ <div class="brand"><div class="dot">✦</div><span>SYNAPSE</span></div>
+ <button class="nav on" data-view="feed"><span class="ic">⌂</span><span>Feed</span></button>
+ <button class="nav bell" data-view="notifs"><span class="ic">🔔</span><span>Notifications</span><b class="cnt"></b></button>
+ <button class="nav" data-view="saved"><span class="ic">🔖</span><span>Bookmarks</span></button>
+ <button class="nav" id="manage"><span class="ic">⚙︎</span><span>Following</span></button>
+ <button class="nav" data-view="liked"><span class="ic">♡</span><span>Liked</span></button>
+ <a class="nav" href="https://cortex-science-galaxy.vercel.app" target="_blank" style="text-decoration:none"><span class="ic">✺</span><span>CORTEX</span></a>
+ <div class="srcs"><h5>Sources</h5><div id="srcBox"></div></div>
+</nav>
+
+<main>
+ <div class="head">
+  <h1 id="title">For you</h1>
+  <div class="search msearch"><span>⌕</span><input class="q" placeholder="Search papers"></div>
+  <div class="tabs"><button class="tab on" data-sort="new">Latest</button><button class="tab" data-sort="top">Most cited</button><button class="tab" data-sort="oa">Open access</button></div>
+ </div>
+ <button class="fresh" id="fresh">↑ New papers</button>
+ <div class="stories" id="stories"></div>
+ <div id="feed"></div>
+ <div class="status" id="status"></div>
+</main>
+
+<aside>
+ <div class="search"><span>⌕</span><input class="q" placeholder="Search papers"></div>
+ <div class="panel"><h3>Time window</h3><div class="seg" id="win"><button data-d="2">48h</button><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button></div></div>
+ <div class="panel"><h3>Trending topics</h3><div id="trend"><div class="tr"><small>Loading…</small></div></div></div>
+ <div class="foot">SYNAPSE pulls live from OpenAlex, arXiv, Europe PMC and bioRxiv/medRxiv. Summaries are sentences picked automatically from each paper's abstract, not written by AI. Always check the paper itself.</div>
+</aside>
+</div>
+<div class="mob"><button class="on" data-view="feed">⌂</button><button class="bell" data-view="notifs">🔔<b class="cnt"></b></button><button data-view="saved">🔖</button><button onclick="openFollow()">⚙︎</button></div>
+<div class="modal" id="modal"><div class="sheet">
+ <h2>Follow sciences</h2><p>Pick what you want in your feed. You'll get notified when new papers drop in these fields.</p>
+ <div class="grid" id="fgrid"></div>
+ <div class="row"><button class="btn" id="fsave">Save & show my feed</button><button class="btn ghost" id="falert">🔔 Turn on alerts</button><small id="fhint" style="color:var(--mute)"></small></div>
+</div></div>
+
+<script>
+// ---------- config ----------
+const SRC={
+ openalex:{name:"OpenAlex",on:true},
+ arxiv:{name:"arXiv",on:true},
+ epmc:{name:"Europe PMC",on:true},
+ rxiv:{name:"bioRxiv / medRxiv",on:true}
+};
+// field: emoji, label, OpenAlex field ids, arXiv categories, Europe PMC query, bio/medRxiv server+category
+const FIELDS=[
+ {k:"all",e:"✦",n:"For you",oa:"",ax:["cs.AI","cs.LG","econ.GN","q-fin.GN","quant-ph","astro-ph.CO","math.NT","q-bio.NC"],pmc:"",rx:["biorxiv",""]},
+ {k:"ai",e:"🤖",n:"AI & CS",oa:"17",ax:["cs.AI","cs.LG","cs.CL","cs.CV","cs.RO"]},
+ {k:"econ",e:"📈",n:"Economics",oa:"20|14|18",ax:["econ.GN","econ.EM","econ.TH","q-fin.GN","q-fin.ST","q-fin.RM"]},
+ {k:"phys",e:"⚛️",n:"Physics",oa:"31",ax:["quant-ph","hep-th","gr-qc","astro-ph.CO","cond-mat.str-el"]},
+ {k:"math",e:"∑",n:"Maths",oa:"26",ax:["math.NT","math.PR","math.AG","math.CO","stat.ML"]},
+ {k:"med",e:"🩺",n:"Medicine",oa:"27",pmc:"",rx:["medrxiv",""]},
+ {k:"bio",e:"🧬",n:"Biology",oa:"13|24",ax:["q-bio.GN","q-bio.PE"],pmc:"(genomics OR molecular biology)",rx:["biorxiv",""]},
+ {k:"neuro",e:"🧠",n:"Neuro",oa:"28|32",ax:["q-bio.NC"],pmc:"(neuroscience OR brain)",rx:["biorxiv","neuroscience"]},
+ {k:"earth",e:"🌍",n:"Climate",oa:"19|23|21",ax:["physics.ao-ph","physics.geo-ph"],pmc:"",rx:null},
+ {k:"soc",e:"🏛",n:"Society",oa:"33|12",ax:["physics.soc-ph","cs.CY"]},
+ {k:"chem",e:"⚗️",n:"Chemistry",oa:"16|25",ax:["physics.chem-ph","cond-mat.mtrl-sci"]}
+];
+const S={field:FIELDS[0],sort:"new",days:7,q:"",view:"feed",cur:{},done:{},loading:false,items:[],seen:new Set(),gen:0,topics:{}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||"{}");localStorage[k]=JSON.stringify(v)}catch{return{}}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const proxy=u=>"/api/proxy?url="+encodeURIComponent(u);
+
+// ---------- summarizer (extractive) ----------
+const sents=x=>(x.replace(/\s+/g," ").match(/[^.!?]+[.!?]+(?=\s|$)/g)||[x]).map(s=>s.trim()).filter(s=>s.length>35&&s.length<420);
+const FIND=/\b(we (find|found|show|demonstrate|observe|report|identify|reveal|establish|prove)|results? (show|indicate|suggest|reveal|demonstrate)|our (results|findings|analysis)|findings|significantly|outperform|achiev|improv|increase[sd]?|reduce[sd]?|associated with)/i;
+const LIM=/\b(however|limitation|not (significant|associated|improve|found|observed)|no (significant|evidence|effect|difference|association)|did not|does not|do not|fail(s|ed)? to|remain(s)? unclear|unknown|further (research|studies|work)|future work|caution|limited)/i;
+const BG=/^(background|objective|aims?|introduction|purpose|context)\s*:?\s*/i;
+function digest(a){const s=sents(a.replace(BG,""));if(!s.length)return{};
+ const lead=s.find(x=>/\b(we|this (paper|study|work|article)|here)\b/i.test(x))||s[0];
+ let f=s.filter(x=>x!==lead&&FIND.test(x)&&!LIM.test(x)).slice(-1)[0];
+ if(!f&&s.length>1&&s[s.length-1]!==lead&&!LIM.test(s[s.length-1]))f=s[s.length-1];
+ const l=s.filter(x=>x!==lead&&x!==f&&LIM.test(x)).slice(0,1)[0];
+ return{lead,f,l}}
+
+// ---------- adapters → common item ----------
+const item=o=>({abstract:"",authors:[],cites:null,oa:false,topic:"",...o});
+async function fromOpenAlex(f){
+ if(!f.oa&&f.k!=="all"&&S.field.k!=="all")return[];
+ let flt=`from_publication_date:${day(S.days)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review`;
+ if(f.oa)flt+=`,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`;
+ if(S.sort==="oa")flt+=",is_oa:true";
+ const sort=S.sort==="top"?"cited_by_count:desc":"publication_date:desc";
+ const c=S.cur.openalex||"*";
+ const j=await(await fetch(`https://api.openalex.org/works?filter=${flt}${S.q?"&search="+encodeURIComponent(S.q):""}&sort=${sort}&per_page=15&cursor=${c}&mailto=synapse@example.com`)).json();
+ S.cur.openalex=j.meta?.next_cursor;if(!S.cur.openalex)S.done.openalex=1;
+ return(j.results||[]).map(w=>{const inv=w.abstract_inverted_index,ws=[];if(inv)for(const[k,v]of Object.entries(inv))v.forEach(i=>ws[i]=k);
+  return item({src:"openalex",id:w.doi||w.id,title:w.display_name,abstract:ws.join(" "),authors:(w.authorships||[]).map(a=>a.author.display_name),
+  venue:w.primary_location?.source?.display_name||"OpenAlex",date:w.publication_date,url:w.open_access?.oa_url||w.doi||w.id,oa:!!w.open_access?.is_oa,cites:w.cited_by_count,topic:w.primary_topic?.subfield?.display_name||w.primary_topic?.field?.display_name||""})})}
+async function fromArxiv(f){
+ if(!f.ax)return[];
+ if(S.sort==="top"){S.done.arxiv=1;return[]}
+ const start=S.cur.arxiv||0;
+ let q="("+f.ax.map(c=>"cat:"+c).join(" OR ")+")";if(S.q)q+=` AND all:${S.q.split(/\s+/).join(" AND all:")}`;
+ const txt=await(await fetch(proxy(`https://export.arxiv.org/api/query?search_query=${encodeURIComponent(q)}&sortBy=submittedDate&sortOrder=descending&start=${start}&max_results=12`))).text();
+ const x=new DOMParser().parseFromString(txt,"text/xml");const es=[...x.getElementsByTagName("entry")];
+ S.cur.arxiv=start+12;if(!es.length)S.done.arxiv=1;
+ const g=(e,t)=>e.getElementsByTagName(t)[0]?.textContent?.trim()||"";
+ return es.map(e=>{const cat=e.getElementsByTagName("arxiv:primary_category")[0]?.getAttribute("term")||e.getElementsByTagName("category")[0]?.getAttribute("term")||"";
+  return item({src:"arxiv",id:g(e,"id"),title:g(e,"title").replace(/\s+/g," "),abstract:g(e,"summary"),authors:[...e.getElementsByTagName("author")].map(a=>g(a,"name")),venue:"arXiv · "+cat,date:g(e,"published").slice(0,10),url:g(e,"id"),oa:true,topic:cat})})
+  .filter(i=>i.date>=day(S.days))}
+async function fromEPMC(f){
+ if(f.pmc===undefined)return[];
+ let q=`FIRST_PDATE:[${day(S.days)} TO ${day(0)}] AND HAS_ABSTRACT:y AND SRC:MED`;if(f.pmc)q+=" AND "+f.pmc;if(S.q)q+=` AND (${S.q})`;if(S.sort==="oa")q+=" AND OPEN_ACCESS:y";
+ const sort=S.sort==="top"?"CITED desc":"P_PDATE_D desc";
+ const j=await(await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&resultType=core&format=json&pageSize=12&sort=${encodeURIComponent(sort)}&cursorMark=${encodeURIComponent(S.cur.epmc||"*")}`)).json();
+ const nx=j.nextCursorMark;if(!nx||nx===S.cur.epmc)S.done.epmc=1;S.cur.epmc=nx;
+ return(j.resultList?.result||[]).map(r=>item({src:"epmc",id:r.doi?"https://doi.org/"+r.doi:"pmid:"+r.pmid,title:(r.title||"").replace(/<[^>]+>/g,""),abstract:(r.abstractText||"").replace(/<[^>]+>/g," "),
+  authors:(r.authorList?.author||[]).map(a=>a.fullName),venue:r.journalInfo?.journal?.title||r.bookOrReportDetails?.publisher||"PubMed",date:r.firstPublicationDate,
+  url:r.doi?"https://doi.org/"+r.doi:`https://europepmc.org/article/MED/${r.pmid}`,oa:r.isOpenAccess==="Y",cites:r.citedByCount,topic:(r.keywordList?.keyword||[])[0]||""}))}
+async function fromRxiv(f){
+ if(!f.rx||S.sort!=="new"&&S.sort!=="oa"){S.done.rxiv=1;return[]}
+ const[srv,cat]=f.rx;const c=S.cur.rxiv||0;
+ const j=await(await fetch(proxy(`https://api.biorxiv.org/details/${srv}/${day(Math.min(S.days,7))}/${day(0)}/${c}/json`))).json();
+ const col=j.collection||[];S.cur.rxiv=c+col.length;if(col.length<100)S.done.rxiv=1;
+ let out=col.filter(r=>!cat||r.category===cat);
+ if(S.q){const t=S.q.toLowerCase();out=out.filter(r=>(r.title+r.abstract).toLowerCase().includes(t))}
+ out.sort((a,b)=>b.date.localeCompare(a.date));
+ return out.slice(0,12).map(r=>item({src:"rxiv",id:"https://doi.org/"+r.doi,title:r.title,abstract:r.abstract,authors:(r.authors||"").split(";").map(s=>s.trim()).filter(Boolean),
+  venue:(srv==="medrxiv"?"medRxiv":"bioRxiv")+" · "+r.category,date:r.date,url:`https://www.${srv}.org/content/${r.doi}v${r.version}`,oa:true,topic:r.category}))}
+const ADAPT={openalex:fromOpenAlex,arxiv:fromArxiv,epmc:fromEPMC,rxiv:fromRxiv};
+
+// ---------- render ----------
+const COL={openalex:"#2563eb",arxiv:"#b31b1b",epmc:"#0f766e",rxiv:"#c2410c"};
+const ini=s=>s.replace(/^arXiv · /,"").split(/[\s·&-]+/).filter(w=>/^[A-Za-z]/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"✦";
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const ago=d=>{const n=Math.floor((Date.now()-new Date(d))/864e5);return n<=0?"today":n<7?n+"d":new Date(d).toLocaleDateString("en",{month:"short",day:"numeric"})};
+const fmt=n=>n>=1000?(n/1000).toFixed(1)+"k":n;
+const I={c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg>',
+ h:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+ hf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+ b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v17l-6-4-6 4z"/></svg>',
+ bf:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h12v17l-6-4-6 4z"/></svg>',
+ s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',
+ a:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'};
+function post(it){
+ const d=digest(it.abstract),sv=store("syn_saved"),lk=store("syn_liked");
+ const h=hue(it.venue),handle="@"+it.venue.replace(/^arXiv · /,"arxiv_").toLowerCase().replace(/[^a-z0-9_.]+/g,"").slice(0,22);
+ const au=it.authors.slice(0,3).join(", ")+(it.authors.length>3?` +${it.authors.length-3}`:"");
+ const tag=it.topic?` <span class="ht">#${esc(it.topic.replace(/[^A-Za-z0-9]+/g,""))}</span>`:"";
+ const el=document.createElement("article");el.className="post";
+ el.innerHTML=`<div class="av" style="background:linear-gradient(135deg,hsl(${h} 65% 45%),${COL[it.src]})">${esc(ini(it.venue))}</div>
+ <div class="body">
+  <div class="who"><b>${esc(it.venue)}</b><span class="badge" title="${SRC[it.src].name}">✓</span><span class="h">${esc(handle)} · ${ago(it.date)}</span></div>
+  <div class="txt">${it.isNew?'<span class="new">NEW</span> ':""}${tag}</div>
+  ${d.lead?`<div class="pills">
+   <div class="pill qn"><b>❓ The question</b>${esc(d.lead)}</div>
+   <div class="pill f"><b>✅ What they found</b>${d.f?esc(d.f):'<i class="na">No clear result stated in the abstract.</i>'}</div>
+   <div class="pill l"><b>⚠️ What they didn't find / limits</b>${d.l?esc(d.l):'<i class="na">No negative results or limits stated in the abstract.</i>'}</div>
+  </div>`:'<div class="pills"><div class="pill qn"><i class="na">No abstract available. Open the paper for details.</i></div></div>'}
+  <a class="lc" href="${esc(it.url)}" target="_blank" rel="noopener"><div class="cv" style="background:linear-gradient(90deg,${COL[it.src]},hsl(${h} 70% 55%))"></div><div class="ci">
+   <div class="dm">${SRC[it.src].name}${it.oa?" · 🔓 Open access":""}</div><div class="tt">${esc(it.title)}</div><div class="au">${esc(au)}</div></div></a>
+  <div class="abs">${esc(it.abstract)}</div>
+  <div class="acts">
+   <button class="act ab" title="Full abstract">${I.a}<span>Abstract</span></button>
+   <button class="act" title="Citations">${I.c}<span>${it.cites!=null?fmt(it.cites):"–"}</span></button>
+   <button class="act lk${lk[it.id]?" on":""}" title="Like">${lk[it.id]?I.hf:I.h}</button>
+   <button class="act sv${sv[it.id]?" on":""}" title="Bookmark">${sv[it.id]?I.bf:I.b}</button>
+   <button class="act sh" title="Share">${I.s}</button>
+  </div></div>`;
+ el.querySelector(".ab").onclick=()=>el.classList.toggle("open");
+ const tog=(key,cls,on,off)=>e=>{const o=store(key),b=e.currentTarget;if(o[it.id])delete o[it.id];else o[it.id]=it;store(key,o);b.classList.toggle("on",!!o[it.id]);b.innerHTML=o[it.id]?on:off};
+ el.querySelector(".lk").onclick=tog("syn_liked","lk",I.hf,I.h);
+ el.querySelector(".sv").onclick=tog("syn_saved","sv",I.bf,I.b);
+ el.querySelector(".sh").onclick=async()=>{try{navigator.share?await navigator.share({title:it.title,url:it.url}):await navigator.clipboard.writeText(it.title+" "+it.url);toast("Link copied")}catch{}};
+ return el}
+function toast(m){const t=$("#fresh");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>{t.style.display="none"},1600)}
+
+// ---------- feed engine ----------
+function active(){return Object.keys(SRC).filter(k=>SRC[k].on&&!S.done[k])}
+async function load(){
+ if(S.loading||S.polling||S.view!=="feed")return;const srcs=active();
+ if(!srcs.length){$("#status").textContent=S.items.length?"You're all caught up ✦":"No papers found. Try a wider window.";return}
+ S.loading=true;const g=S.gen;if(!S.items.length)$("#feed").innerHTML='<div class="skel"></div>'.repeat(4);$("#status").textContent=S.items.length?"Loading…":"";
+ const res=await Promise.allSettled(srcs.map(k=>ADAPT[k](S.field)));
+ if(g!==S.gen)return;
+ if(!S.items.length)$("#feed").innerHTML="";
+ let batch=[];res.forEach((r,i)=>{if(r.status==="fulfilled")batch.push(...r.value);else S.done[srcs[i]]=1});
+ batch=batch.filter(i=>{const k=(i.title||"").toLowerCase().slice(0,80);if(!i.title||S.seen.has(k))return false;S.seen.add(k);return true});
+ if(S.sort==="top")batch.sort((a,b)=>(b.cites||0)-(a.cites||0));else{
+  // interleave sources so the feed feels mixed, newest first within each
+  const by={};batch.forEach(i=>(by[i.src]=by[i.src]||[]).push(i));Object.values(by).forEach(a=>a.sort((x,y)=>y.date.localeCompare(x.date)));
+  const q=Object.values(by);batch=[];while(q.some(a=>a.length))q.forEach(a=>a.length&&batch.push(a.shift()))}
+ batch.forEach(i=>{S.items.push(i);$("#feed").append(post(i));if(i.topic)S.topics[i.topic]=(S.topics[i.topic]||0)+1});
+ trends();S.loading=false;
+ $("#status").textContent=active().length?"":(S.items.length?"You're all caught up ✦":"No papers found. Try a wider window.");
+ if(!batch.length&&active().length)load()}
+function reset(){S.gen++;S.loading=false;S.items=[];S.seen=new Set();S.cur={};S.done={};S.topics={};$("#feed").innerHTML="";
+ if(S.view==="notifs"){$("#title").textContent="Notifications";const n=notifs();
+  const bar=document.createElement("div");bar.className="nbar";
+  bar.innerHTML=`<span>New papers in the fields you follow. Checked every 5 min while SYNAPSE is open.</span><button class="btn ghost" style="padding:6px 12px;font-size:13px" id="chk">Check now</button>`;
+  $("#feed").append(bar);bar.querySelector("#chk").onclick=async()=>{await poll(true);reset()};
+  n.forEach(i=>$("#feed").append(post(i)));$("#status").textContent=n.length?"":"No new papers yet. They'll appear here.";
+  n.forEach(i=>i.isNew=false);store("syn_notifs",n);badge();return}
+ if(S.view!=="feed"){const o=Object.values(store(S.view==="saved"?"syn_saved":"syn_liked"));$("#title").textContent=S.view==="saved"?"Bookmarks":"Liked";
+  o.forEach(i=>$("#feed").append(post(i)));$("#status").textContent=o.length?"":"Nothing here yet.";return}
+ $("#title").textContent=S.field.k==="all"?"For you":S.field.n;load()}
+function trends(){const t=Object.entries(S.topics).sort((a,b)=>b[1]-a[1]).slice(0,7);
+ $("#trend").innerHTML=t.map(([k,n],i)=>`<div class="tr" data-t="${esc(k)}"><small>${i+1} · Trending in ${esc(S.field.n)}</small><b>#${esc(k.replace(/[^A-Za-z0-9]+/g,""))}</b><small>${n} new paper${n>1?"s":""}</small></div>`).join("")||'<div class="tr"><small>No topics yet</small></div>';
+ $$("#trend .tr[data-t]").forEach(e=>e.onclick=()=>{$$(".q").forEach(q=>q.value=e.dataset.t);S.q=e.dataset.t;reset();scrollTo({top:0})})}
+
+// ---------- following ----------
+const follows=()=>{try{return JSON.parse(localStorage.syn_follow||"null")}catch{return null}};
+function merged(keys){const fs=FIELDS.filter(f=>keys.includes(f.k));
+ const pm=fs.filter(f=>f.pmc!==undefined).map(f=>f.pmc);
+ return{k:"follow",e:"★",n:"Following",oa:fs.map(f=>f.oa).filter(Boolean).join("|"),ax:fs.flatMap(f=>f.ax||[]),
+  pmc:pm.length?(pm.includes("")?"":"("+pm.join(" OR ")+")"):undefined,rx:(fs.find(f=>f.k==="med")||fs.find(f=>f.rx))?.rx||null}}
+function stories(){const fl=follows()||[];const list=fl.length?[merged(fl),...FIELDS.filter(f=>f.k!=="all")]:FIELDS;
+ $("#stories").innerHTML=list.map(f=>`<button class="story${f.k===S.field.k?" on":""}" data-k="${f.k}"><div class="ring"><span>${f.e}</span></div><small>${f.n}</small></button>`).join("");
+ $("#stories").onclick=e=>{const b=e.target.closest(".story");if(!b)return;S.field=list.find(f=>f.k===b.dataset.k);setView("feed");stories();reset()}}
+function openFollow(){const sel=new Set(follows()||[]);
+ $("#fgrid").innerHTML=FIELDS.filter(f=>f.k!=="all").map(f=>`<button class="fc${sel.has(f.k)?" on":""}" data-k="${f.k}"><span>${f.e}</span>${f.n}</button>`).join("");
+ $$(".fc").forEach(b=>b.onclick=()=>{sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);b.classList.toggle("on")});
+ $("#fsave").onclick=()=>{const a=[...sel];localStorage.syn_follow=JSON.stringify(a);localStorage.syn_seen="[]";$("#modal").classList.remove("on");
+  S.field=a.length?merged(a):FIELDS[0];setView("feed");stories();reset();poll(false)};
+ hint();$("#modal").classList.add("on")}
+function hint(){$("#fhint").textContent=!("Notification" in window)?"Alerts not supported on this browser":Notification.permission==="granted"?"Alerts are on ✓":Notification.permission==="denied"?"Alerts blocked in browser settings":""}
+$("#falert").onclick=async()=>{if("Notification" in window)await Notification.requestPermission();hint()};
+$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("on")};
+$("#manage").onclick=openFollow;
+
+// ---------- notifications ----------
+const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
+function badge(){const n=notifs().filter(i=>i.isNew).length;$$(".cnt").forEach(c=>{c.textContent=n>99?"99+":n;c.style.display=n?"block":"none"});document.title=(n?`(${n}) `:"")+"SYNAPSE — The live feed of new science"}
+async function poll(announce=true){const fl=follows();if(!fl||!fl.length||S.loading||S.polling)return;S.polling=1;
+ const f=merged(fl),keep={sort:S.sort,days:S.days,q:S.q,cur:S.cur,done:S.done,field:S.field};
+ Object.assign(S,{sort:"new",days:3,q:"",cur:{},done:{},field:f});
+ let got=[];try{const r=await Promise.allSettled([fromOpenAlex(f),fromArxiv(f),fromEPMC(f)]);r.forEach(x=>x.status==="fulfilled"&&got.push(...x.value))}catch{}
+ Object.assign(S,keep);S.polling=0;
+ let seen;try{seen=new Set(JSON.parse(localStorage.syn_seen||"[]"))}catch{seen=new Set()}
+ const first=!seen.size,fresh=got.filter(i=>i.title&&!seen.has(i.id));
+ fresh.forEach(i=>seen.add(i.id));localStorage.syn_seen=JSON.stringify([...seen].slice(-3000));
+ if(first||!fresh.length)return;
+ fresh.forEach(i=>i.isNew=true);store("syn_notifs",[...fresh,...notifs()].slice(0,100));badge();
+ if(announce&&"Notification" in window&&Notification.permission==="granted"){
+  const top=fresh.slice(0,3);top.forEach(i=>{const d=digest(i.abstract);try{const n=new Notification(`New paper · ${i.topic||i.venue}`,{body:`${i.title}\n✅ ${d.f||"Open to see the findings"}`,tag:i.id});n.onclick=()=>{window.focus();window.open(i.url,"_blank")}}catch{}});
+  if(fresh.length>3)try{new Notification(`SYNAPSE: ${fresh.length} new papers in your fields`)}catch{}}
+ else if(announce)toast(`🔔 ${fresh.length} new paper${fresh.length>1?"s":""}`)}
+
+// ---------- UI wiring ----------
+{const fl=follows();if(fl&&fl.length)S.field=merged(fl)}
+stories();
+$$(".tab").forEach(t=>t.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("on",x===t));S.sort=t.dataset.sort;reset()});
+$$("#win button").forEach(b=>b.onclick=()=>{$$("#win button").forEach(x=>x.classList.toggle("on",x===b));S.days=+b.dataset.d;reset()});
+let qt;$$(".q").forEach(q=>q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=q.value.trim();$$(".q").forEach(o=>o!==q&&(o.value=q.value));reset()},500)});
+$("#srcBox").innerHTML=Object.entries(SRC).map(([k,s])=>`<label><input type="checkbox" data-s="${k}" checked> ${s.name}</label>`).join("");
+$$("#srcBox input").forEach(c=>c.onchange=()=>{SRC[c.dataset.s].on=c.checked;reset()});
+function setView(v){S.view=v;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v))}
+$$("[data-view]").forEach(b=>b.onclick=()=>{setView(b.dataset.view);reset();scrollTo({top:0})});
+new IntersectionObserver(e=>{if(e[0].isIntersecting)load()},{rootMargin:"900px"}).observe($("#status"));
+reset();badge();
+if(!follows())openFollow();else setTimeout(()=>poll(true),4000);
+setInterval(()=>poll(true),5*60*1000);
+</script>
+</body>
+</html>
