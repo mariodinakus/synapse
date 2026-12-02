@@ -8,5 +8,15 @@
   },
   "android": {
     "backgroundColor": "#0d0e11"
+  },
+  "plugins": {
+    "BackgroundRunner": {
+      "label": "app.synapse.science.check",
+      "src": "runners/synapse.js",
+      "event": "check",
+      "repeat": true,
+      "interval": 360,
+      "autoStart": true
+    }
   }
 }

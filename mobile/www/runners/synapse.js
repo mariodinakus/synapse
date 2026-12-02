@@ -1,0 +1,56 @@
+// SYNAPSE background check (Android). Runs in Capacitor Background Runner, outside the web view.
+// The web app sends the followed fields and language with the "config" event; the OS wakes "check"
+// every few hours and we notify at most twice a day when there are papers the user hasn't seen.
+const GAP = 9 * 3600 * 1000; // at most ~2 notifications per day
+
+function kv(k, d) { try { const v = CapacitorKV.get(k); return v && v.value ? JSON.parse(v.value) : d; } catch (e) { return d; } }
+function put(k, v) { CapacitorKV.set(k, JSON.stringify(v)); }
+
+async function el(text) {
+  try {
+    const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=el&dt=t&q=" + encodeURIComponent(text));
+    const j = await r.json();
+    return (j[0] || []).map(x => x[0]).join("") || text;
+  } catch (e) { return text; }
+}
+
+addEventListener("config", (resolve, reject, args) => {
+  try { put("cfg", args || {}); resolve(); } catch (e) { reject(e); }
+});
+
+addEventListener("notify", (resolve, reject, args) => {
+  try {
+    CapacitorNotifications.schedule([{ id: Math.floor(Math.random() * 2e9), title: args.title || "SYNAPSE", body: args.body || "", autoCancel: true }]);
+    resolve();
+  } catch (e) { reject(e); }
+});
+
+addEventListener("check", async (resolve, reject, args) => {
+  try {
+    const cfg = kv("cfg", null);
+    if (!cfg || !cfg.on) { resolve(); return; }
+    const now = Date.now();
+    if (now - kv("last", 0) < GAP) { resolve(); return; }
+    const since = new Date(now - 2 * 864e5).toISOString().slice(0, 10);
+    let flt = "from_publication_date:" + since + ",has_abstract:true,type:article|preprint|review";
+    if (cfg.oa) flt += ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|");
+    const r = await fetch("https://api.openalex.org/works?filter=" + flt + "&sort=publication_date:desc&per_page=30&select=id,title,primary_topic");
+    const j = await r.json();
+    const seen = kv("seen", []);
+    const fresh = (j.results || []).filter(w => w.title && seen.indexOf(w.id) < 0);
+    put("seen", seen.concat(fresh.map(w => w.id)).slice(-600));
+    if (!fresh.length || !seen.length) { resolve(); return; }
+    const gr = cfg.lang === "el";
+    const n = fresh.length >= 30 ? "30+" : String(fresh.length);
+    let first = fresh[0].title, topic = (fresh[0].primary_topic && fresh[0].primary_topic.display_name) || "";
+    if (gr) { first = await el(first); if (topic) topic = await el(topic); }
+    CapacitorNotifications.schedule([{
+      id: Math.floor(now / 1000) % 2000000000,
+      title: gr ? n + " νέες δημοσιεύσεις στις επιστήμες σου" : n + " new papers in your fields",
+      body: (topic ? topic + ": " : "") + first,
+      autoCancel: true
+    }]);
+    put("last", now);
+    resolve();
+  } catch (e) { reject(e); }
+});

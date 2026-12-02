@@ -45,7 +45,7 @@ nav.left{position:sticky;top:0;height:100vh;padding:18px 0;display:flex;flex-dir
 
 /* main */
 main{min-width:0;padding-bottom:40px}
-.head{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:14px}
+.head{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
 .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 2px 10px}
 .hrow h1{font:600 24px/1.2 var(--serif);margin:0;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:13.5px;margin-top:3px}
@@ -57,13 +57,28 @@ main{min-width:0;padding-bottom:40px}
 .tab:hover{color:var(--ink)}
 .tab.on{color:var(--ink);font-weight:600}
 .tab.on:after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chiph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 2px 0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;scroll-snap-type:x proximity}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 13px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--ink2)}
-.chip:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
-.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip{flex:none;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:122px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px 9px 16px;cursor:pointer;color:var(--ink);text-align:left;font:inherit;transition:border-color .15s,background .15s}
+.chip:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fc,var(--acc))}
+.chip:hover{border-color:color-mix(in srgb,var(--fc,var(--acc)) 45%,var(--line))}
+.chip b{font-size:14px;font-weight:600;white-space:nowrap}
+.chip small{font-size:12px;color:var(--mute);white-space:nowrap;min-height:15px}
+.chip small i{font-style:normal;font-weight:700;color:var(--fc,var(--acc))}
+.chip.on{background:color-mix(in srgb,var(--fc,var(--acc)) 12%,var(--card));border-color:var(--fc,var(--acc))}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--fc,var(--acc));flex:none}
-.chip.on .dot{box-shadow:0 0 0 2px var(--bg)}
+.fresh{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:9px 10px 9px 14px;border-radius:12px;background:var(--acc-soft);color:var(--ink2);font-size:13px;line-height:1.35}
+.fresh .live{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.fresh b{color:var(--acc);font-weight:600}
+.fresh button{margin-left:auto;flex:none;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:5px 13px;font:600 12.5px var(--sans);cursor:pointer}
+.post.unseen{border-color:color-mix(in srgb,var(--acc) 40%,var(--line));box-shadow:inset 3px 0 0 var(--acc)}
+.newpill{position:fixed;top:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));left:50%;transform:translateX(-50%);z-index:40;display:none;border:0;border-radius:99px;background:var(--acc);color:#fff;padding:9px 18px;font:600 13.5px var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer}
+.ptr{height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;color:var(--mute);font-size:12.5px;transition:height .15s}
+.guide.mini{display:flex;align-items:center;gap:10px;padding:11px 10px 11px 14px}
+.guide.mini p{margin:0;flex:1;font-size:13.5px;color:var(--ink2);line-height:1.4}
+.guide.mini p b{color:var(--ink)}
+.guide .x{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
 
 /* day section */
 .day{margin-top:18px}
@@ -226,11 +241,11 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  .nav span,.srcs,.brand span,.cnt{display:none!important}.nav{justify-content:center;padding:11px 0}.brand{justify-content:center;padding:4px 0 22px}}
 @media(max-width:600px){
  .app{display:block;padding:0 16px}nav.left{display:none}main{padding-bottom:80px}
- .mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:9}
+ .mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);justify-content:space-around;padding:8px 0 calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:9}
  .mob button{border:0;background:none;color:var(--mute);cursor:pointer;padding:6px 10px;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px}
  .mob button.on{color:var(--ink)}
  .mob .cnt{position:absolute;top:0;right:2px;display:none}
- .hrow h1{font-size:21px}
+ .hrow h1{font-size:21px}.hrow .sub{display:none}.hrow{padding-bottom:8px}
  .sum .r{grid-template-columns:1fr;gap:3px}
  .post{padding:14px 14px 8px}
  .bars{grid-template-columns:minmax(0,1fr) 70px 32px}
@@ -254,6 +269,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
 </nav>
 
 <main>
+ <div class="ptr" id="ptr"></div>
  <div class="head">
   <div class="hrow"><div><h1 id="title"></h1><div class="sub" id="sub"></div></div>
    <div class="langsw" role="group" aria-label="Language"><button data-lang="el">ΕΛ</button><button data-lang="en">EN</button></div></div>
@@ -261,7 +277,9 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
   <div class="tabs" id="tabs"><button class="tab on" data-sort="new" data-t="latest"></button><button class="tab" data-sort="top" data-t="top"></button><button class="tab" data-sort="oa" data-t="oa"></button></div>
   <div class="bnav" id="bnav" hidden><button id="bprev" aria-label="Previous day"><svg class="i"><use href="#i-left"/></svg></button><button id="bnext" aria-label="Next day"><svg class="i"><use href="#i-right"/></svg></button><b id="bdate"></b></div>
  </div>
+ <div class="chiph" id="chiph"></div>
  <div class="chips" id="chips"></div>
+ <div class="fresh" id="fresh" hidden></div>
  <div id="top"></div>
  <div id="feed"></div>
  <div class="status" id="status"></div>
@@ -290,6 +308,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <div class="row"><button class="btn" id="fsave" data-t="saveFollow"></button><button class="btn ghost" id="falert" data-t="alerts"></button><small id="fhint" style="color:var(--mute)"></small></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<button class="newpill" id="newpill"></button>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-feed" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></symbol>
@@ -323,7 +342,7 @@ const TX={
   today:"Today",yesterday:"Yesterday",daysAgo:n=>`${n} days ago`,themes:"Main themes",isNew:"New",
   followTitle:"Follow sciences",followSub:"Choose the fields for your feed and daily brief. You'll be notified when new papers appear in them.",saveFollow:"Save",alerts:"Turn on alerts",
   alertsOn:"Alerts are on",alertsBlocked:"Alerts are blocked in browser settings",alertsNA:"Alerts aren't supported in this browser",
-  notifBar:"New papers in the fields you follow. Checked every 5 minutes while SYNAPSE is open.",check:"Check now",noNotif:"No new papers yet. They'll appear here.",
+  notifBar:"New papers in the fields you follow. You get a notification up to twice a day, even when SYNAPSE is closed (Android app).",fieldsHead:"Sciences · new in the last 2 days",nNew:n=>`<i>${n.toLocaleString("en")}</i> new`,updated:s=>`Updated ${s}`,justNow:"just now",minAgo:n=>n<60?`${n} min ago`:`${Math.round(n/60)} h ago`,unseenN:n=>`${n} you haven't seen`,refresh:"Refresh",newerPill:n=>`↑ ${n} new paper${n===1?"":"s"}`,gMini:"<b>First time here?</b> See how to read a paper in 30 seconds.",gOpen:"Open",ptrPull:"Pull to refresh",ptrRelease:"Release to refresh",notifTitle:n=>`${n} new paper${n===1?"":"s"} in your fields`,check:"Check now",noNotif:"No new papers yet. They'll appear here.",
   foot:"SYNAPSE pulls live from OpenAlex, arXiv, Europe PMC and bioRxiv/medRxiv. The three summary lines are sentences picked automatically from each abstract; Greek text is machine-translated. Always check the paper itself.",
   bOverview:"Overall picture",bWhere:"Where it's heading",bChanges:"What changes · key findings",bLimits:"The limits we know",
   ovText:(n,p,g,k)=>`${n.toLocaleString("en")} papers.`+(g?` <b>${p}</b> are in <span data-s="0"></span>`+(g>2?`, followed by <span data-s="1"></span> and <span data-s="2"></span>.`:g>1?`, followed by <span data-s="1"></span>.`:"."):"")+(k?` Frequent keywords: <span data-k></span>.`:""),
@@ -362,7 +381,7 @@ const TX={
   today:"Σήμερα",yesterday:"Χθες",daysAgo:n=>`πριν ${n} μέρες`,themes:"Κύρια θέματα",isNew:"Νέο",
   followTitle:"Επίλεξε επιστήμες",followSub:"Διάλεξε τα πεδία για τη ροή και την ημερήσια σύνοψή σου. Θα ειδοποιείσαι όταν εμφανίζονται νέες δημοσιεύσεις.",saveFollow:"Αποθήκευση",alerts:"Ενεργοποίηση ειδοποιήσεων",
   alertsOn:"Οι ειδοποιήσεις είναι ενεργές",alertsBlocked:"Οι ειδοποιήσεις είναι μπλοκαρισμένες στον browser",alertsNA:"Ο browser δεν υποστηρίζει ειδοποιήσεις",
-  notifBar:"Νέες δημοσιεύσεις στις επιστήμες που ακολουθείς. Έλεγχος κάθε 5 λεπτά όσο το SYNAPSE είναι ανοιχτό.",check:"Έλεγχος τώρα",noNotif:"Δεν υπάρχουν νέες δημοσιεύσεις ακόμα. Θα εμφανιστούν εδώ.",
+  notifBar:"Νέες δημοσιεύσεις στις επιστήμες που ακολουθείς. Ειδοποίηση έως 2 φορές την ημέρα, ακόμα κι όταν το SYNAPSE είναι κλειστό (εφαρμογή Android).",fieldsHead:"Επιστήμες · νέα των τελευταίων 2 ημερών",nNew:n=>`<i>${n.toLocaleString("el")}</i> νέα`,updated:s=>`Ενημερώθηκε ${s}`,justNow:"μόλις τώρα",minAgo:n=>n<60?`πριν ${n} λεπ.`:`πριν ${Math.round(n/60)} ώρ.`,unseenN:n=>`${n} που δεν έχεις δει`,refresh:"Ανανέωση",newerPill:n=>`↑ ${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"}`,gMini:"<b>Πρώτη φορά εδώ;</b> Δες σε 30 δευτερόλεπτα πώς διαβάζεις μια δημοσίευση.",gOpen:"Άνοιγμα",ptrPull:"Τράβα για ανανέωση",ptrRelease:"Άφησε για ανανέωση",notifTitle:n=>`${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"} στις επιστήμες σου`,check:"Έλεγχος τώρα",noNotif:"Δεν υπάρχουν νέες δημοσιεύσεις ακόμα. Θα εμφανιστούν εδώ.",
   foot:"Το SYNAPSE αντλεί ζωντανά από OpenAlex, arXiv, Europe PMC και bioRxiv/medRxiv. Οι τρεις γραμμές σύνοψης είναι προτάσεις που επιλέγονται αυτόματα από κάθε περίληψη· τα ελληνικά είναι αυτόματη μετάφραση. Έλεγχε πάντα την ίδια τη δημοσίευση.",
   bOverview:"Γενική εικόνα",bWhere:"Πού πάμε",bChanges:"Τι αλλάζει · βασικά ευρήματα",bLimits:"Τα όρια που ξέρουμε",
   ovText:(n,p,g,k)=>`${n.toLocaleString("el")} ${n===1?"δημοσίευση":"δημοσιεύσεις"}.`+(g?` Το <b>${p}</b> αφορά <span data-s="0"></span>`+(g>2?`, ακολουθούν <span data-s="1"></span> και <span data-s="2"></span>.`:g>1?`, ακολουθεί <span data-s="1"></span>.`:"."):"")+(k?` Συχνές λέξεις-κλειδιά: <span data-k></span>.`:""),
@@ -701,34 +720,46 @@ async function load(){
  if(!S.items.length)$("#feed").innerHTML="";
  let batch=[];res.forEach((r,i)=>{if(r.status==="fulfilled")batch.push(...r.value);else S.done[srcs[i]]=1});
  batch=batch.filter(i=>{const k=(i.title||"").toLowerCase().slice(0,80);if(!i.title||S.seen.has(k))return false;S.seen.add(k);return true});
- if(S.sort==="top"){batch.sort((a,b)=>(b.cites||0)-(a.cites||0));batch.forEach(i=>{S.items.push(i);$("#feed").append(post(i))})}
+ if(S.sort==="top"){batch.sort((a,b)=>(b.cites||0)-(a.cites||0));batch.forEach(i=>{S.items.push(i);$("#feed").append(mark(post(i),i))})}
  else{
   // newest first, sources interleaved within each day
   const by={};batch.forEach(i=>(by[i.src]=by[i.src]||[]).push(i));Object.values(by).forEach(a=>a.sort((x,y)=>y.date.localeCompare(x.date)));
   const q=Object.values(by),mixed=[];while(q.some(a=>a.length))q.forEach(a=>a.length&&mixed.push(a.shift()));
   mixed.sort((a,b)=>dkey(b.date).localeCompare(dkey(a.date)));
-  const touched=new Set();mixed.forEach(i=>{S.items.push(i);const k=dkey(i.date);touched.add(k);section(k).querySelector(".dlist").append(post(i))});
+  const touched=new Set();mixed.forEach(i=>{S.items.push(i);const k=dkey(i.date);touched.add(k);section(k).querySelector(".dlist").append(mark(post(i),i))});
   touched.forEach(dayStats)}
  batch.forEach(i=>{if(i.topic)S.topics[i.topic]=(S.topics[i.topic]||0)+1});
- trends();S.loading=false;
+ saveFS();renderFresh();trends();S.loading=false;
  $("#status").textContent=active().length?"":(S.items.length?t("caught"):t("none"));
  if(!batch.length&&active().length)load()}
 
+// which papers this device has already shown, so new ones stand out
+const FS=(()=>{try{return new Set(JSON.parse(localStorage.syn_fseen||"[]"))}catch{return new Set()}})();
+function mark(el,i){if(!S.fsFirst&&!FS.has(i.id)){el.classList.add("unseen");S.unseen++}FS.add(i.id);return el}
+function saveFS(){try{localStorage.syn_fseen=JSON.stringify([...FS].slice(-4000))}catch{}}
+function renderFresh(){const b=$("#fresh");if(S.view!=="feed"){b.hidden=true;return}b.hidden=false;
+ const m=Math.round((Date.now()-S.loadedAt)/6e4);
+ b.innerHTML=`<span class="live"></span><span>${t("updated")(m<1?t("justNow"):t("minAgo")(m))}${S.unseen?` · <b>${t("unseenN")(S.unseen)}</b>`:""}</span><button>${t("refresh")}</button>`;
+ b.querySelector("button").onclick=()=>{hidePill();reset();scrollTo({top:0})}}
+function hidePill(){$("#newpill").style.display="none"}
+function showPill(n){if(S.view!=="feed"||S.field.k!=="follow")return;const b=$("#newpill");b.textContent=t("newerPill")(n);b.style.display="block";
+ b.onclick=()=>{hidePill();reset();scrollTo({top:0,behavior:"smooth"})}}
 function setHead(title,sub){$("#title").textContent=title;$("#sub").textContent=sub||"";
- const feed=S.view==="feed";$("#tabs").hidden=!feed;$("#chips").hidden=!feed;$("#bnav").hidden=S.view!=="brief";$$(".msearch").forEach(x=>x.hidden=!feed)}
+ const feed=S.view==="feed";$("#tabs").hidden=!feed;$("#chips").hidden=!feed;$("#chiph").hidden=!feed;$("#fresh").hidden=!feed;$("#bnav").hidden=S.view!=="brief";$$(".msearch").forEach(x=>x.hidden=!feed)}
 function list(items){items.forEach(i=>{const p=post(i);p.style.marginTop="12px";$("#feed").append(p)})}
-function reset(){S.gen++;S.loading=false;S.items=[];S.seen=new Set();S.cur={};S.done={};S.topics={};$("#feed").innerHTML="";$("#top").innerHTML="";$("#status").textContent="";
+function reset(){S.gen++;S.loading=false;S.items=[];S.loadedAt=Date.now();S.unseen=0;S.fsFirst=!FS.size;S.seen=new Set();S.cur={};S.done={};S.topics={};$("#feed").innerHTML="";$("#top").innerHTML="";$("#status").textContent="";
  if(S.view==="brief")return brief();
  if(S.view==="trends")return trendsView();
  if(S.view==="notifs"){setHead(t("notifs"));const n=notifs();
   const bar=document.createElement("div");bar.className="nbar";
   bar.innerHTML=`<span>${t("notifBar")}</span><button class="btn ghost sm">${t("check")}</button>`;
+  pushState().then(st=>{if(st!=="off")return;const pb=document.createElement("button");pb.className="btn sm";pb.textContent=t("alerts");pb.onclick=async()=>{await askPush();reset()};bar.append(pb)});
   $("#feed").append(bar);bar.querySelector("button").onclick=async()=>{await poll(true);reset()};
   list(n);$("#status").textContent=n.length?"":t("noNotif");
   n.forEach(i=>i.isNew=false);store("syn_notifs",n);badge();return}
  if(S.view!=="feed"){const o=Object.values(store(S.view==="saved"?"syn_saved":"syn_liked"));setHead(t(S.view));
   list(o);$("#status").textContent=o.length?"":t("empty");return}
- setHead(S.field.k==="all"?t("forYou"):fname(S.field),t("feedSub"));chips();guide();
+ setHead(S.field.k==="all"?t("forYou"):fname(S.field),t("feedSub"));chips();guide();renderFresh();
  if(S.field.oa&&S.field.k!=="all"&&S.field.k!=="follow"&&!S.q)briefCard(S.field,[day(1),day(2),day(3)],$("#top")).run();
  load()}
 function trends(){const top=Object.entries(S.topics).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -827,6 +858,8 @@ async function trendsView(){const g=S.gen;setHead(t("trends"),t("trendsSub"));
 function guide(force){const top=$("#top");
  if(!force&&localStorage.syn_guide_off)return;
  const g=document.createElement("section");g.className="guide";
+ if(!force&&!S.guideOpen){g.classList.add("mini");g.innerHTML=`<p>${t("gMini")}</p><button class="btn ghost sm">${t("gOpen")}</button><button class="x" aria-label="Close">×</button>`;
+  g.querySelector(".btn").onclick=()=>{S.guideOpen=1;g.remove();guide()};g.querySelector(".x").onclick=()=>{localStorage.syn_guide_off=1;g.remove()};top.prepend(g);return}
  g.innerHTML=`<div class="gh"><h3>${t("gTitle")}</h3><button class="btn ghost sm">${t("gOk")}</button></div>
   <div class="gg">${["gHelps","gRead","gBrief","gCare"].map(k=>`<div><h4>${t(k)}</h4><p>${t(k+"T")}</p></div>`).join("")}</div>
   <div class="gl"><h4>${t("gGloss")}</h4><dl>${["preprint","meta","sysrev","rct","cohort","casecontrol","cross","animal","invitro","theory","sim","sample"].map(k=>`<div><dt>${t("g_"+k)[0]}</dt><dd>${t("g_"+k)[1]}</dd></div>`).join("")}</dl></div>`;
@@ -839,23 +872,45 @@ function merged(keys){const fs=FIELDS.filter(f=>keys.includes(f.k));
  return{k:"follow",n:"Following",el:"Οι επιστήμες μου",c:"var(--acc)",oa:fs.map(f=>f.oa).filter(Boolean).join("|"),ax:fs.flatMap(f=>f.ax||[]),
   pmc:pm.length?(pm.includes("")?"":"("+pm.join(" OR ")+")"):undefined,rx:(fs.find(f=>f.k==="med")||fs.find(f=>f.rx))?.rx||null}}
 function chipList(){const fl=follows()||[];return fl.length?[merged(fl),...FIELDS.filter(f=>f.k!=="all")]:FIELDS}
+// papers per field in the last 2 days (one OpenAlex group_by call, cached for 30 minutes)
+async function fieldCounts(){if(S.counts&&Date.now()-S.counts.t<18e5)return S.counts.c;
+ const j=await oaGet(`https://api.openalex.org/works?filter=from_publication_date:${day(1)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review&group_by=primary_topic.field.id&mailto=synapse@example.com`);
+ const c={};(j.group_by||[]).forEach(g=>{c[String(g.key).split("/").pop()]=g.count});S.counts={t:Date.now(),c};return c}
+const fcount=(f,c)=>f.oa?f.oa.split("|").reduce((a,x)=>a+(c[x]||0),0):Object.values(c).reduce((a,x)=>a+x,0);
 function chips(){const ls=chipList();
- $("#chips").innerHTML=ls.map(f=>`<button class="chip${f.k===S.field.k?" on":""}" data-k="${f.k}" style="--fc:${f.c}"><span class="dot"></span>${esc(fname(f))}</button>`).join("");
+ $("#chiph").textContent=t("fieldsHead");
+ $("#chips").innerHTML=ls.map(f=>`<button class="chip${f.k===S.field.k?" on":""}" data-k="${f.k}" style="--fc:${f.c}"><b>${esc(fname(f))}</b><small data-c="${f.k}"></small></button>`).join("");
+ fieldCounts().then(c=>ls.forEach(f=>{const e=$(`#chips small[data-c="${f.k}"]`),n=fcount(f,c);if(e&&n)e.innerHTML=t("nNew")(n)})).catch(()=>{});
  $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.field=ls.find(f=>f.k===b.dataset.k);reset()};
  $("#chips .on")?.scrollIntoView({block:"nearest",inline:"nearest"})}
 function openFollow(){const sel=new Set(follows()||[]);
  $("#fgrid").innerHTML=FIELDS.filter(f=>f.k!=="all").map(f=>`<button class="fc${sel.has(f.k)?" on":""}" data-k="${f.k}" style="--fc:${f.c}"><span class="dot"></span>${esc(fname(f))}</button>`).join("");
  $$(".fc").forEach(b=>b.onclick=()=>{sel.has(b.dataset.k)?sel.delete(b.dataset.k):sel.add(b.dataset.k);b.classList.toggle("on")});
  $("#fsave").onclick=()=>{const a=[...sel];localStorage.syn_follow=JSON.stringify(a);localStorage.syn_seen="[]";$("#modal").classList.remove("on");
-  S.field=a.length?merged(a):FIELDS[0];if(S.view!=="brief")setView("feed");reset();poll(false)};
+  S.field=a.length?merged(a):FIELDS[0];if(S.view!=="brief")setView("feed");reset();poll(false);runnerCfg();
+  if(a.length)pushState().then(st=>st==="off"&&askPush())};
  hint();$("#modal").classList.add("on")}
-function hint(){$("#fhint").textContent=!("Notification" in window)?t("alertsNA"):Notification.permission==="granted"?t("alertsOn"):Notification.permission==="denied"?t("alertsBlocked"):""}
-$("#falert").onclick=async()=>{if("Notification" in window)await Notification.requestPermission();hint()};
+async function hint(){const st=await pushState();$("#fhint").textContent={on:t("alertsOn"),blocked:t("alertsBlocked"),na:t("alertsNA"),off:""}[st]}
+$("#falert").onclick=async()=>{await askPush();hint()};
 $("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("on")};
 $$('[data-act="follow"]').forEach(b=>b.onclick=openFollow);
-$$('[data-act="guide"]').forEach(b=>b.onclick=()=>{delete localStorage.syn_guide_off;if(S.view!=="feed"&&S.view!=="brief")setView("feed");reset();scrollTo({top:0})});
+$$('[data-act="guide"]').forEach(b=>b.onclick=()=>{delete localStorage.syn_guide_off;S.guideOpen=1;if(S.view!=="feed"&&S.view!=="brief")setView("feed");reset();scrollTo({top:0})});
 
 // ---------- notifications ----------
+// In the Android app, Capacitor's Background Runner checks for new papers every few hours even when the
+// app is closed (mobile/www/runners/synapse.js) and shows the system notification. In a browser we use
+// the Notification API while the tab is open. Either way: at most about two notifications a day.
+const CAP=(()=>{try{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.nativePromise?c:null}catch{return null}})();
+const RUN="app.synapse.science.check";
+const BR=(m,o)=>CAP?CAP.nativePromise("BackgroundRunner",m,o||{}):Promise.reject("web");
+function runnerCfg(){if(!CAP)return;const fl=follows()||[];
+ BR("dispatchEvent",{label:RUN,event:"config",details:{on:!!fl.length&&localStorage.syn_push==="1",oa:fl.length?merged(fl).oa:"",lang:L}}).catch(()=>{})}
+async function pushState(){if(CAP){try{const r=await BR("checkPermissions");return r.notifications==="granted"?(localStorage.syn_push==="1"?"on":"off"):r.notifications==="denied"?"blocked":"off"}catch{return"na"}}
+ if(!("Notification" in window))return"na";return Notification.permission==="granted"?"on":Notification.permission==="denied"?"blocked":"off"}
+async function askPush(){if(CAP){try{const r=await BR("requestPermissions",{apis:["notifications"]});if(r.notifications==="granted")localStorage.syn_push="1"}catch{}runnerCfg()}
+ else if("Notification" in window)try{await Notification.requestPermission()}catch{}
+ return pushState()}
+function sysNotify(title,body){try{const n=new Notification(title,{body,tag:"synapse"});n.onclick=()=>{window.focus();setView("notifs");reset()}}catch{}}
 const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
 function badge(){const n=notifs().filter(i=>i.isNew).length;$$(".cnt").forEach(c=>{c.textContent=n>99?"99+":n;c.style.display=n?"block":"none"});document.title=(n?`(${n}) `:"")+"SYNAPSE"}
 async function poll(announce=true){const fl=follows();if(!fl||!fl.length||S.loading||S.polling)return;S.polling=1;
@@ -868,17 +923,18 @@ async function poll(announce=true){const fl=follows();if(!fl||!fl.length||S.load
  fresh.forEach(i=>seen.add(i.id));localStorage.syn_seen=JSON.stringify([...seen].slice(-3000));
  if(first||!fresh.length)return;
  fresh.forEach(i=>i.isNew=true);store("syn_notifs",[...fresh,...notifs()].slice(0,100));badge();
- if(announce&&"Notification" in window&&Notification.permission==="granted"){
-  for(const i of fresh.slice(0,3)){const d=digest(i.abstract);const[ti,fi]=await Promise.all([tr(i.title),tr(d.f||"")]);
-   try{const n=new Notification(`${L==="el"?"Νέα δημοσίευση":"New paper"} · ${i.topic||i.venue}`,{body:ti+(fi?"\n"+fi:""),tag:i.id});n.onclick=()=>{window.focus();window.open(i.url,"_blank")}}catch{}}
-  if(fresh.length>3)try{new Notification("SYNAPSE: "+t("newPapers")(fresh.length))}catch{}}
- else if(announce)toast(t("newPapers")(fresh.length))}
+  if(!announce)return;
+ showPill(fresh.length);
+ if(!CAP&&document.hidden&&"Notification" in window&&Notification.permission==="granted"&&Date.now()-(+localStorage.syn_lastpush||0)>9*36e5){
+  localStorage.syn_lastpush=Date.now();const i=fresh[0];const[ti,tp]=await Promise.all([tr(i.title),tr(i.topic||"")]);
+  sysNotify(t("notifTitle")(fresh.length),(tp?tp+": ":"")+ti)}
+ else if(S.view!=="feed")toast(t("newPapers")(fresh.length))}
 
 // ---------- UI wiring ----------
 function applyLang(){document.documentElement.lang=L;
  $$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$$("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp));
  $$(".langsw button").forEach(b=>b.classList.toggle("on",b.dataset.lang===L))}
-$$(".langsw button").forEach(b=>b.onclick=()=>{if(L===b.dataset.lang)return;L=b.dataset.lang;localStorage.syn_lang=L;applyLang();reset();trends()});
+$$(".langsw button").forEach(b=>b.onclick=()=>{if(L===b.dataset.lang)return;L=b.dataset.lang;localStorage.syn_lang=L;applyLang();reset();trends();runnerCfg()});
 {const fl=follows();if(fl&&fl.length)S.field=merged(fl)}
 $$(".tab").forEach(x=>x.onclick=()=>{$$(".tab").forEach(y=>y.classList.toggle("on",y===x));S.sort=x.dataset.sort;reset()});
 $$("#win button").forEach(b=>b.onclick=()=>{$$("#win button").forEach(x=>x.classList.toggle("on",x===b));S.days=+b.dataset.d;if(S.view!=="feed")setView("feed");reset()});
@@ -891,6 +947,16 @@ new IntersectionObserver(e=>{if(e[0].isIntersecting)load()},{rootMargin:"900px"}
 applyLang();setView("feed");reset();trends();badge();
 if(!follows())openFollow();else setTimeout(()=>poll(true),4000);
 setInterval(()=>poll(true),5*60*1000);
+setInterval(()=>{if(S.view==="feed"&&!document.hidden)renderFresh()},60000);
+runnerCfg();
+// coming back to the app: refresh the feed if it is older than 2 hours (or show the "new papers" pill)
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;
+ if(S.view==="feed"&&Date.now()-S.loadedAt>72e5&&scrollY<300){hidePill();reset()}else renderFresh();poll(true)});
+// pull down at the top of the feed to refresh (touch screens)
+{let y0=null,dy=0;const P=$("#ptr");
+ addEventListener("touchstart",e=>{y0=scrollY<=0&&S.view==="feed"&&!$("#modal").classList.contains("on")?e.touches[0].clientY:null;dy=0},{passive:true});
+ addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>10){P.style.height=Math.min(dy/2,60)+"px";P.textContent=dy>130?t("ptrRelease"):t("ptrPull")}},{passive:true});
+ addEventListener("touchend",()=>{if(y0!==null&&dy>130){hidePill();reset()}y0=null;dy=0;P.style.height="0"},{passive:true})}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>
