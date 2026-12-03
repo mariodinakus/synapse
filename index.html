@@ -242,6 +242,15 @@ main{min-width:0;padding-bottom:40px}
 .setcol{display:grid;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.setcol>span{font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{display:grid;gap:2px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,transparent)}.stats b{font-size:20px}.stats span{font-size:12px;color:var(--mute)}
 .wk{display:flex;align-items:flex-end;gap:6px;height:44px}.wk i{flex:1;border-radius:4px;background:var(--acc);opacity:.75}
+.tvs{display:flex;width:max-content;margin:4px 0 6px;gap:2px}.seg.tvs button{padding:7px 16px;font-size:14px}.th2.first{margin-top:8px}
+.sc .sb{margin-top:6px}.sc.hero .bh{display:none}.sc.hero .sb{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tiles div{display:grid;gap:2px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,transparent)}.tiles b{font-size:22px;font-variant-numeric:tabular-nums}.tiles span{font-size:12px;color:var(--mute)}
+.cols{display:flex;gap:8px;height:150px;align-items:stretch;padding-top:4px}.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.cols i{width:100%;max-width:44px;background:var(--acc);border-radius:4px 4px 0 0;opacity:.85}.cols div:hover i{opacity:1}.cols em{font-style:normal;font-size:12px;font-weight:600;color:var(--ink2);min-height:15px;font-variant-numeric:tabular-nums}.cols span{font-size:12px;color:var(--mute)}
+.heat{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}.heat i{aspect-ratio:1;border-radius:4px;background:color-mix(in srgb,var(--acc) calc(var(--a)*100%),var(--soft))}.heat i.td{outline:2px solid var(--ink2);outline-offset:1px}
+.hl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.gr{margin:10px 0 0;font-size:14px;font-weight:600}.snote{font-size:12px;margin:14px 2px}.skel.sm{height:90px}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
 .act.ex{color:var(--ok);font-weight:500}.act.ex.on{background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .bh .say{display:flex;align-items:center;gap:6px}.bh .say svg{width:16px;height:16px}.bh .say.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bh .say+.go{margin-left:0}
@@ -431,7 +440,7 @@ const TX={
   simple:"In plain words",xCaution:"What it doesn't show yet",
   xBy:"Made automatically from the abstract and Simple English Wikipedia. No AI.",xWhat:"What they studied",xFound:"What they found",xTerms:"The hard words",xTrust:"How much to trust it",xField:f=>`This study is in ${f}.`,
   trustNone:"The abstract gives no clear clue about the type of study.",cautionNone:"A single paper is rarely the final answer; wait for other studies to confirm it.",
-  trends:"Trends",trendsSub:"What's rising this week compared with the previous month",tRising:"Rising this week",tPopular:"Most studied topics this week",tTop:"Most cited papers of the past month",tNew:"new",
+  trends:"Stats",trendsSub:"Science in numbers, what's rising, and your reading",tvSci:"Science",tvTrend:"Trends",tvMe:"You",sciHead:"The last 7 days in science",sciTotal:"new papers",sciPerDay:"per day",sciOA:"free to read",sciLangs:"languages",sciDaily:"Papers per day",sciFields:"By field",sciCountries:"Countries with the most papers",sciJournals:"Busiest journals",sciLang:"Languages",sciGreece:(n,r)=>`Greece: ${n.toLocaleString("en")} papers this week (no. ${r} worldwide)`,other:"Other",meHead:"Your reading",meRead30:"read in 30 days",meBest:"best streak",meSaved:"saved",meLiked:"liked",me30:"Last 30 days",meSrc:"Where you read",meTop:"Topics you read most",meNone:"Read a few papers and your stats will show up here.",sciSrc:"Source: OpenAlex (open data). The last 1–2 days are still being filled in.",tRising:"Rising this week",tPopular:"Most studied topics this week",tTop:"Most cited papers of the past month",tNew:"new",
   figPaper:"Figure from the paper",figTopic:"Topic picture · Wikipedia",card:"Share as image",
   openFeed:"Open feed",briefSub:"What was published in each science, day by day",noData:"No papers indexed for this day yet. Indexes lag by a day or two, so try an earlier date.",
   translated:"Machine-translated",original:"Show original",showTr:"Show translation",feedSub:"Newest papers, grouped by day",
@@ -470,7 +479,7 @@ const TX={
   simple:"Με απλά λόγια",xCaution:"Τι δεν δείχνει ακόμα",
   xBy:"Φτιαγμένο αυτόματα από την περίληψη και το Simple Wikipedia. Χωρίς AI.",xWhat:"Τι μελέτησαν",xFound:"Τι βρήκαν",xTerms:"Οι δύσκολες λέξεις",xTrust:"Πόσο να το εμπιστευτείς",xField:f=>`Η μελέτη ανήκει στο πεδίο «${f}».`,
   trustNone:"Η περίληψη δεν δίνει σαφείς ενδείξεις για το είδος της μελέτης.",cautionNone:"Ένα μεμονωμένο άρθρο σπάνια είναι η τελική απάντηση· περίμενε να το επιβεβαιώσουν κι άλλες μελέτες.",
-  trends:"Τάσεις",trendsSub:"Τι ανεβαίνει αυτή την εβδομάδα σε σχέση με τον προηγούμενο μήνα",tRising:"Ανεβαίνουν αυτή την εβδομάδα",tPopular:"Τα θέματα με τις περισσότερες μελέτες",tTop:"Οι δημοσιεύσεις του μήνα με τις περισσότερες αναφορές",tNew:"νέο",
+  trends:"Στατιστικά",trendsSub:"Η επιστήμη σε αριθμούς, τι ανεβαίνει, και η ανάγνωσή σου",tvSci:"Επιστήμη",tvTrend:"Τάσεις",tvMe:"Εσύ",sciHead:"Οι τελευταίες 7 μέρες στην επιστήμη",sciTotal:"νέες δημοσιεύσεις",sciPerDay:"την ημέρα",sciOA:"διαβάζονται δωρεάν",sciLangs:"γλώσσες",sciDaily:"Δημοσιεύσεις ανά ημέρα",sciFields:"Ανά επιστήμη",sciCountries:"Χώρες με τις περισσότερες δημοσιεύσεις",sciJournals:"Τα πιο πολυάσχολα περιοδικά",sciLang:"Γλώσσες",sciGreece:(n,r)=>`Ελλάδα: ${n.toLocaleString("el")} δημοσιεύσεις αυτή την εβδομάδα (${r}η στον κόσμο)`,other:"Άλλα",meHead:"Η ανάγνωσή σου",meRead30:"διάβασες σε 30 μέρες",meBest:"καλύτερο σερί",meSaved:"αποθηκευμένες",meLiked:"σου άρεσαν",me30:"Τελευταίες 30 μέρες",meSrc:"Από πού διαβάζεις",meTop:"Θέματα που διαβάζεις περισσότερο",meNone:"Διάβασε μερικές δημοσιεύσεις και εδώ θα δεις τα στατιστικά σου.",sciSrc:"Πηγή: OpenAlex (ανοιχτά δεδομένα). Οι τελευταίες 1–2 μέρες συμπληρώνονται ακόμα.",tRising:"Ανεβαίνουν αυτή την εβδομάδα",tPopular:"Τα θέματα με τις περισσότερες μελέτες",tTop:"Οι δημοσιεύσεις του μήνα με τις περισσότερες αναφορές",tNew:"νέο",
   figPaper:"Εικόνα από τη δημοσίευση",figTopic:"Εικόνα θέματος · Wikipedia",card:"Κοινοποίηση ως εικόνα",
   openFeed:"Άνοιγμα ροής",briefSub:"Τι δημοσιεύτηκε σε κάθε επιστήμη, μέρα με τη μέρα",noData:"Δεν έχουν καταχωριστεί ακόμα δημοσιεύσεις για αυτή τη μέρα. Οι βάσεις καθυστερούν μία με δύο μέρες· δοκίμασε προηγούμενη ημερομηνία.",
   translated:"Αυτόματη μετάφραση",original:"Πρωτότυπο",showTr:"Μετάφραση",feedSub:"Οι νεότερες δημοσιεύσεις, ανά ημέρα",
@@ -927,11 +936,12 @@ function cite(it,kind){const T=it.orig?.title||it.title,doi=doiOf(it),y=(it.date
  return`${as}${as?" ":""}(${y}). ${T.replace(/\.$/,"")}. ${it.venue?it.venue+". ":""}${doi?"https://doi.org/"+doi:it.url||""}`.trim()}
 const RD=()=>{try{return JSON.parse(localStorage.syn_read||"{}")}catch{return{}}};
 const RSEEN=new Set();
-function readOne(id){if(RSEEN.has(id))return;RSEEN.add(id);const r=RD();r[day(0)]=(r[day(0)]||0)+1;
+function readOne(id,it){if(RSEEN.has(id))return;RSEEN.add(id);
+ if(it)try{const m=RM();m.src[it.src]=(m.src[it.src]||0)+1;if(it.topic){m.top[it.topic]=(m.top[it.topic]||0)+1;const e=Object.entries(m.top);if(e.length>60)m.top=Object.fromEntries(e.sort((a,b)=>b[1]-a[1]).slice(0,40))}localStorage.syn_rmeta=JSON.stringify(m)}catch{}const r=RD();r[day(0)]=(r[day(0)]||0)+1;
  for(const k of Object.keys(r))if(k<day(60))delete r[k];try{localStorage.syn_read=JSON.stringify(r)}catch{}renderFresh()}
 function streak(){const r=RD();let n=0,i=r[day(0)]?0:1;while(r[day(i)]){n++;i++}return n}
 const rio=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;
- if(e.isIntersecting){el._rt=setTimeout(()=>{rio.unobserve(el);readOne(el._it.id)},3500)}else clearTimeout(el._rt)}),{threshold:.55});
+ if(e.isIntersecting){el._rt=setTimeout(()=>{rio.unobserve(el);readOne(el._it.id,el._it)},3500)}else clearTimeout(el._rt)}),{threshold:.55});
 function statsBox(){const r=RD(),wk=[...Array(7)].map((_,i)=>r[day(6-i)]||0),mx=Math.max(1,...wk);
  return`<div class="stats"><div><b>${r[day(0)]||0}</b><span>${t("stToday")}</span></div><div><b>${wk.reduce((a,b)=>a+b,0)}</b><span>${t("stWeek")}</span></div><div><b>🔥</b><span>${t("stStreak")}: ${t("stDays")(streak())}</span></div></div>
  <div class="wk">${wk.map((v,i)=>`<i style="height:${6+Math.round(34*v/mx)}px" title="${dShort(day(6-i))}: ${v}"></i>`).join("")}</div><p class="na">${t("stTip")}</p>`}
@@ -1035,7 +1045,11 @@ $("#bprev").onclick=()=>{S.briefOff++;reset()};
 $("#bnext").onclick=()=>{if(S.briefOff>0){S.briefOff--;reset()}};
 
 // ---------- trends ----------
-async function trendsView(){const g=S.gen;setHead(t("trends"),t("trendsSub"));
+function trendsView(){setHead(t("trends"),t("trendsSub"));S.tv=S.tv||localStorage.syn_tv||"sci";
+ const seg=document.createElement("div");seg.className="seg tvs";seg.innerHTML=["sci","trend","me"].map(k=>`<button data-v="${k}" class="${S.tv===k?"on":""}">${t("tv"+k[0].toUpperCase()+k.slice(1).replace("rend","rend"))}</button>`).join("");
+ seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.tv=b.dataset.v;try{localStorage.syn_tv=S.tv}catch{}reset()});$("#top").append(seg);
+ return S.tv==="me"?meStats():S.tv==="trend"?trendTopics():sciStats()}
+async function trendTopics(){const g=S.gen;
  const fl=follows(),fs=FIELDS.filter(f=>f.k!=="all"&&fl&&fl.length&&fl.includes(f.k));
  const ff=fs.length?",primary_topic.field.id:"+fs.flatMap(f=>f.oa.split("|")).map(x=>"fields/"+x).join("|"):"";
  const base="has_abstract:true,type:article|preprint|review"+ff,A="https://api.openalex.org/works?mailto=synapse@example.com&filter=";
@@ -1056,6 +1070,53 @@ async function trendsView(){const g=S.gen;setHead(t("trends"),t("trendsSub"));
   $("#feed").append(c)};
  if(rising.length)card(t("tRising"),rising,"up");card(t("tPopular"),popular,"pop");
  const items=(top.results||[]).map(oaWork);if(items.length){const h=document.createElement("h2");h.className="th2";h.textContent=t("tTop");$("#feed").append(h);list(items)}}
+
+// ---------- stats ----------
+const nf=n=>Math.round(n).toLocaleString(LOC());
+const flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):"";
+const region=c=>{try{return new Intl.DisplayNames([L],{type:"region"}).of(c)}catch{return c}};
+function scard(title,cls=""){const c=document.createElement("section");c.className="bcard tcard sc "+cls;c.style.setProperty("--fc","var(--acc)");c.innerHTML=`<div class="bh"><h3>${title}</h3></div><div class="sb"></div>`;$("#feed").append(c);return c.querySelector(".sb")}
+function bars(box,rows,onClick){const max=Math.max(...rows.map(r=>r.n),1);
+ box.innerHTML=`<ol class="tl2">${rows.map((r,i)=>`<li data-i="${i}" title="${esc(r.name)}: ${nf(r.n)}"><span class="tn"></span><span class="tr"><i style="width:${Math.max(3,r.n/max*100)}%"></i></span><span class="tv">${r.label||nf(r.n)}</span></li>`).join("")}</ol>`;
+ box.querySelectorAll("li").forEach(li=>{const r=rows[+li.dataset.i];li.querySelector(".tn").textContent=r.name;if(onClick&&r.go)li.onclick=()=>onClick(r);else li.style.cursor="default"})}
+function cols(box,rows){const max=Math.max(...rows.map(r=>r.n),1),top=rows.reduce((a,r,i)=>r.n>rows[a].n?i:a,0);
+ box.innerHTML=`<div class="cols">${rows.map((r,i)=>`<div title="${esc(r.tip)}: ${nf(r.n)}"><em>${i===top||i===rows.length-1?nf(r.n):""}</em><i style="height:${Math.max(3,Math.round(r.n/max*100))}%"></i><span>${esc(r.name)}</span></div>`).join("")}</div>`}
+function tiles(box,ts){box.innerHTML=`<div class="tiles">${ts.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`}
+async function sciStats(){const g=S.gen,A="https://api.openalex.org/works?mailto=synapse@example.com&filter=",F=`from_publication_date:${day(7)},to_publication_date:${day(1)},type:article|preprint|review`;
+ const gb=k=>oaGet(A+F+"&group_by="+k).then(j=>j.group_by||[]);
+ const h=document.createElement("h2");h.className="th2 first";h.textContent=t("sciHead");$("#feed").append(h);
+ const tb=scard("","hero"),db=scard(t("sciDaily")),fb=scard(t("sciFields")),cb=scard(t("sciCountries")),jb=scard(t("sciJournals")),lb=scard(t("sciLang"));
+ [tb,db,fb,cb,jb,lb].forEach(b=>b.innerHTML='<div class="skel sm"></div>');
+ const note=document.createElement("p");note.className="na snote";note.textContent=t("sciSrc");$("#feed").append(note);
+ const fail=b=>{if(g===S.gen)b.innerHTML=`<span class="na">${t("none")}</span>`};
+ const [days,oa,langs]=await Promise.all([gb("publication_date").catch(()=>null),gb("open_access.is_oa").catch(()=>null),gb("language").catch(()=>null)]);if(g!==S.gen)return;
+ if(days){const ds=[...Array(7)].map((_,i)=>day(7-i)),m=Object.fromEntries(days.map(x=>[x.key,x.count])),tot=ds.reduce((a,d)=>a+(m[d]||0),0);
+  const yes=(oa||[]).find(x=>String(x.key)==="true")?.count||0,all=(oa||[]).reduce((a,x)=>a+x.count,0)||1;
+  tiles(tb,[[nf(tot),t("sciTotal")],[nf(tot/7),t("sciPerDay")],[oa?Math.round(yes/all*100)+"%":"–",t("sciOA")],[langs?nf(langs.length):"–",t("sciLangs")]]);
+  cols(db,ds.map(d=>({name:new Date(d+"T12:00:00Z").toLocaleDateString(LOC(),{weekday:"short"}),tip:dShort(d),n:m[d]||0})))}else{fail(tb);fail(db)}
+ if(langs){const tot=langs.reduce((a,x)=>a+x.count,0)||1;bars(lb,langs.slice(0,6).map(x=>({name:langName(x.key)||x.key,n:x.count,label:Math.max(1,Math.round(x.count/tot*100))+"%"})))}else fail(lb);
+ gb("primary_topic.field.id").then(rs=>{if(g!==S.gen)return;const agg={};let oth=0;
+  rs.forEach(x=>{const id=String(x.key).split("/").pop(),f=FIELDS.find(f=>f.k!=="all"&&f.oa&&f.oa.split("|").includes(id));if(f)agg[f.k]=(agg[f.k]||0)+x.count;else oth+=x.count});
+  const rows=Object.entries(agg).map(([k,n])=>{const f=FIELDS.find(f=>f.k===k);return{name:fname(f),n,go:f}}).sort((a,b)=>b.n-a.n);if(oth)rows.push({name:t("other"),n:oth});
+  bars(fb,rows,r=>{S.field=r.go;S.q="";setView("feed");reset();scrollTo({top:0})})}).catch(()=>fail(fb));
+ gb("authorships.countries").then(rs=>{if(g!==S.gen)return;const cs=rs.map(x=>({c:String(x.key).split("/").pop().toUpperCase(),n:x.count}));
+  bars(cb,cs.slice(0,10).map(x=>({name:`${flag(x.c)} ${region(x.c)}`,n:x.n})));
+  const gi=cs.findIndex(x=>x.c==="GR");if(gi>=0){const p=document.createElement("p");p.className="gr";p.textContent="🇬🇷 "+t("sciGreece")(cs[gi].n,gi+1);cb.append(p)}}).catch(()=>fail(cb));
+ gb("primary_location.source.id").then(rs=>{if(g!==S.gen)return;bars(jb,rs.filter(x=>x.key_display_name&&x.key!=="unknown").slice(0,8).map(x=>({name:x.key_display_name,n:x.count})))}).catch(()=>fail(jb))}
+function bestStreak(){const r=RD(),ks=Object.keys(r).filter(k=>r[k]).sort();let b=0,c=0,prev=null;
+ for(const k of ks){c=prev&&Date.parse(k)-Date.parse(prev)===864e5?c+1:1;b=Math.max(b,c);prev=k}return b}
+const RM=()=>{try{return JSON.parse(localStorage.syn_rmeta||'{"src":{},"top":{}}')}catch{return{src:{},top:{}}}};
+function meStats(){const r=RD(),m=RM(),d30=[...Array(30)].map((_,i)=>day(29-i)),n30=d30.reduce((a,d)=>a+(r[d]||0),0);
+ const h=document.createElement("h2");h.className="th2 first";h.textContent=t("meHead");$("#feed").append(h);
+ tiles(scard("","hero"),[[nf(n30),t("meRead30")],["🔥 "+streak(),t("stStreak")],[nf(bestStreak()),t("meBest")],[nf(Object.keys(store("syn_saved")).length),t("meSaved")]]);
+ const hb=scard(t("me30")),mx=Math.max(1,...d30.map(d=>r[d]||0));
+ hb.innerHTML=`<div class="heat">${d30.map(d=>{const v=r[d]||0;return`<i title="${esc(dShort(d))}: ${v}" style="--a:${v?.25+.75*v/mx:0}"${d===day(0)?' class="td"':""}></i>`}).join("")}</div><div class="hl"><span>${esc(dShort(d30[0]))}</span><span>${t("today")}</span></div>`;
+ const src=Object.entries(m.src||{}).sort((a,b)=>b[1]-a[1]);
+ if(src.length)bars(scard(t("meSrc")),src.map(([k,n])=>({name:SRC[k]?.name||k,n})));
+ const tp=Object.entries(m.top||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ if(tp.length){const b=scard(t("meTop"));bars(b,tp.map(([k,n])=>({name:k,n,go:1})),x=>{$$(".q").forEach(q=>q.value=x.name);S.q=x.name;S.field=FIELDS[0];setView("feed");reset();scrollTo({top:0})});
+  if(L==="el")b.querySelectorAll(".tn").forEach((n,i)=>trInto(n,tp[i][0]))}
+ if(!n30){const p=document.createElement("p");p.className="na snote";p.textContent=t("meNone");$("#feed").append(p)}}
 
 // ---------- guide ----------
 function guide(force){const top=$("#top");
