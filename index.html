@@ -235,6 +235,13 @@ main{min-width:0;padding-bottom:40px}
 .tl2 .tv{text-align:right;font-size:13px;font-weight:600;color:var(--fc);font-variant-numeric:tabular-nums}
 .th2{font:600 17px var(--serif);margin:26px 2px 0}
 .tbox .fl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tbox .fl a{padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 10%,transparent);text-decoration:none;font-size:13px}.act.fd.on{color:var(--acc)}
+.act.rl.on,.act.fd.on{color:var(--acc)}
+.tbox .cite button{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.tbox ul.rel{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.tbox ul.rel a{font-weight:600;text-decoration:none;color:inherit;display:block;line-height:1.35}.tbox ul.rel a:hover{color:var(--acc)}.tbox ul.rel small{color:var(--mute);font-size:12px}
+.setrow{flex-wrap:wrap;gap:8px}.stk{font-size:13px;font-weight:600;white-space:nowrap}
+.setcol{display:grid;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.setcol>span{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{display:grid;gap:2px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,transparent)}.stats b{font-size:20px}.stats span{font-size:12px;color:var(--mute)}
+.wk{display:flex;align-items:flex-end;gap:6px;height:44px}.wk i{flex:1;border-radius:4px;background:var(--acc);opacity:.75}
 .act.ex{color:var(--ok);font-weight:500}.act.ex.on{background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .bh .say{display:flex;align-items:center;gap:6px}.bh .say svg{width:16px;height:16px}.bh .say.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bh .say+.go{margin-left:0}
@@ -356,12 +363,14 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <div class="setrow"><span data-t="textSize"></span><div class="seg" id="fsz"><button data-z="0">A</button><button data-z="1">A</button><button data-z="2">A</button></div></div>
  <div class="setrow"><span data-t="theme"></span><div class="seg" id="thm"><button data-m="auto" data-t="thAuto"></button><button data-m="light" data-t="thLight"></button><button data-m="dark" data-t="thDark"></button></div></div>
  <div class="setrow"><span data-t="notifs"></span><button class="btn ghost sm" id="spush"></button></div>
+ <div class="setcol"><span data-t="progress"></span><div id="sstats"></div></div>
  <div class="row"><button class="btn" id="sclose" data-t="done"></button></div>
 </div></div>
 <div class="story" id="story"></div>
 <button class="newpill" id="newpill"></button>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
  <symbol id="i-feed" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></symbol>
  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h4M8 17h7"/></symbol>
  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
@@ -406,7 +415,7 @@ const TX={
   gRead:"How to read a paper",gReadT:"The question: what they set out to study. What they found: the main result. What we don't know yet: the limits, or where the result may not hold. We shorten the sentences and swap jargon for everyday words. The newest papers are marked \"New\". Tap a term or a label to see what it means, or \"In plain words\" for a simple explanation.",
   gBrief:"Daily brief",gBriefT:"For each science: the overall picture of the day, where it's heading (topics rising compared with the past month), what changes (key findings) and the limits we know.",
   gCare:"What to keep in mind",gCareT:"Everything is made automatically from the abstracts and Wikipedia, without AI. Greek is machine-translated. Indexes lag by 1–2 days. Always check the paper itself.",
-  findOn:"Find it on",findTip:"Search for this paper on other sites: full text, the authors' profiles, related work.",terms:"Terms",noDef:"No explanation found for this term.",listen:"Listen",gGloss:"Labels on papers",
+  related:"Related",relHead:"Related papers",noRel:"No related papers found yet.",citeApa:"Copy citation (APA)",citeBib:"Copy BibTeX",citeCopied:"Citation copied",progress:"Your reading",stToday:"Today",stWeek:"This week",stStreak:"Streak",stDays:n=>`${n} ${n===1?"day":"days"}`,stTip:"A paper counts as read when you spend a few seconds on it.",streakTip:n=>`${n}-day reading streak`,findOn:"Find it on",findTip:"Search for this paper on other sites: full text, the authors' profiles, related work.",terms:"Terms",noDef:"No explanation found for this term.",listen:"Listen",gGloss:"Labels on papers",
   g_preprint:["Preprint","Shared before peer review. Results may change; treat as early evidence."],
   g_meta:["Meta-analysis","Pools the numbers from many earlier studies. Usually the strongest kind of evidence."],
   g_sysrev:["Systematic review","Collects all studies on a question with a fixed method, so nothing is cherry-picked."],
@@ -445,7 +454,7 @@ const TX={
   gRead:"Πώς διαβάζεις μια δημοσίευση",gReadT:"Το ερώτημα: τι εξετάζουν. Τι βρήκαν: το βασικό αποτέλεσμα. Τι δεν ξέρουμε ακόμα: τα όρια, ή πού μπορεί να μην ισχύει. Κόβουμε τις μεγάλες προτάσεις και αλλάζουμε την ορολογία με απλές λέξεις. Οι πιο νέες δημοσιεύσεις έχουν την ένδειξη «Νέο». Πάτα έναν όρο ή μια ετικέτα για να δεις τι σημαίνει, ή «Με απλά λόγια» για μια απλή εξήγηση.",
   gBrief:"Ημερήσια σύνοψη",gBriefT:"Για κάθε επιστήμη: η γενική εικόνα της ημέρας, πού πάμε (θέματα που ανεβαίνουν σε σχέση με τον τελευταίο μήνα), τι αλλάζει (βασικά ευρήματα) και τα όρια που ξέρουμε.",
   gCare:"Τι να προσέχεις",gCareT:"Όλα φτιάχνονται αυτόματα από τις περιλήψεις και το Wikipedia, χωρίς AI. Τα ελληνικά είναι αυτόματη μετάφραση. Οι βάσεις καθυστερούν 1–2 μέρες. Έλεγχε πάντα την ίδια τη δημοσίευση.",
-  findOn:"Βρες το σε",findTip:"Ψάξε τη δημοσίευση σε άλλα sites: πλήρες κείμενο, προφίλ των συγγραφέων, σχετικές εργασίες.",terms:"Όροι",noDef:"Δεν βρέθηκε εξήγηση για αυτόν τον όρο.",listen:"Άκου",gGloss:"Οι ετικέτες στις δημοσιεύσεις",
+  related:"Σχετικά",relHead:"Σχετικές δημοσιεύσεις",noRel:"Δεν βρέθηκαν σχετικές δημοσιεύσεις ακόμα.",citeApa:"Αντιγραφή παραπομπής (APA)",citeBib:"Αντιγραφή BibTeX",citeCopied:"Η παραπομπή αντιγράφηκε",progress:"Η ανάγνωσή σου",stToday:"Σήμερα",stWeek:"Αυτή την εβδομάδα",stStreak:"Σερί",stDays:n=>`${n} ${n===1?"μέρα":"μέρες"}`,stTip:"Μια δημοσίευση μετράει ως διαβασμένη όταν μείνεις σε αυτή λίγα δευτερόλεπτα.",streakTip:n=>`${n} μέρες συνεχόμενης ανάγνωσης`,findOn:"Βρες το σε",findTip:"Ψάξε τη δημοσίευση σε άλλα sites: πλήρες κείμενο, προφίλ των συγγραφέων, σχετικές εργασίες.",terms:"Όροι",noDef:"Δεν βρέθηκε εξήγηση για αυτόν τον όρο.",listen:"Άκου",gGloss:"Οι ετικέτες στις δημοσιεύσεις",
   g_preprint:["Προδημοσίευση","Δημοσιεύτηκε πριν την κρίση από ειδικούς. Τα αποτελέσματα μπορεί να αλλάξουν· είναι πρώιμη ένδειξη."],
   g_meta:["Μετα-ανάλυση","Συνδυάζει τα δεδομένα πολλών προηγούμενων μελετών. Συνήθως η ισχυρότερη μορφή τεκμηρίωσης."],
   g_sysrev:["Συστηματική ανασκόπηση","Συγκεντρώνει όλες τις μελέτες για ένα ερώτημα με σταθερή μέθοδο, ώστε να μη διαλέγονται μόνο οι βολικές."],
@@ -795,6 +804,7 @@ function post(it){
    <span class="trn">${t("translated")}<button class="tt"></button></span>
    <button class="act lk${lk[it.id]?" on":""}" title="${t("like")}" aria-label="${t("like")}">${ico("heart")}</button>
    <button class="act sv${sv[it.id]?" on":""}" title="${t("save")}" aria-label="${t("save")}">${ico("save")}</button>
+   <button class="act rl" title="${t("relHead")}">${ico("link")}<span>${t("related")}</span></button>
    <button class="act fd" title="${t("findOn")}" aria-label="${t("findOn")}">${ico("search")}</button>
    <button class="act im" title="${t("card")}" aria-label="${t("card")}">${ico("image")}</button>
    <button class="act sh" title="${t("share")}" aria-label="${t("share")}">${ico("share")}</button>
@@ -802,15 +812,19 @@ function post(it){
  el.querySelector(".venue").textContent=it.venue;
  // explainers: term chips (Wikipedia) and study-type badges (built-in glossary) open in one inline box
  const box=el.querySelector(".tbox");let openK=null;
- const show=async(k,fn)=>{el.querySelectorAll(".term,.ev,.ex,.fd").forEach(b=>b.classList.toggle("on",b.dataset.k2===k&&openK!==k));
+ const show=async(k,fn)=>{el.querySelectorAll(".term,.ev,.ex,.fd,.rl").forEach(b=>b.classList.toggle("on",b.dataset.k2===k&&openK!==k));
   if(openK===k){openK=null;box.hidden=true;return}openK=k;box.hidden=false;box.innerHTML=`<span class="na">${t("loading")}</span>`;
   const r=await fn();if(openK!==k)return;
   if(r&&r.sections){box.innerHTML=r.sections.map(([h])=>`<h5>${esc(h)}</h5><p></p>`).join("")+`<small class="aiby">${t("xBy")}</small>`;
    box.querySelectorAll("p").forEach((x,i)=>x.textContent=r.sections[i][1]);box.classList.add("ai");return}
   box.classList.remove("ai");
-  if(r&&r.links){box.innerHTML=`<b>${t("findOn")}</b><p class="na">${t("findTip")}</p><div class="fl">${r.links.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}</div>`;return}
+  if(r&&r.links){box.innerHTML=`<b>${t("findOn")}</b><p class="na">${t("findTip")}</p><div class="fl">${r.links.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}</div><div class="fl cite"><button data-c="apa">${t("citeApa")}</button><button data-c="bib">${t("citeBib")}</button></div>`;
+   box.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(cite(it,b.dataset.c));toast(t("citeCopied"))}catch{}});return}
+  if(r&&r.rel){box.innerHTML=r.rel.length?`<b>${t("relHead")}</b><ul class="rel">${r.rel.map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"></a><small>${esc(x.m)}</small></li>`).join("")}</ul>`:`<span class="na">${t("noRel")}</span>`;
+   box.querySelectorAll(".rel a").forEach((a,i)=>a.textContent=r.rel[i].t);return}
   box.innerHTML=r?`<b></b><p></p>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${r.src||"Wikipedia"} ↗</a>`:""}`:`<span class="na">${t("noDef")}</span>`;
   if(r){box.querySelector("b").textContent=r.title;box.querySelector("p").textContent=r.text}};
+ el.querySelector(".rl").onclick=e=>{e.currentTarget.dataset.k2="rl";show("rl",()=>related(it))};
  el.querySelector(".fd").onclick=e=>{e.currentTarget.dataset.k2="fd";const q=encodeURIComponent(it.orig?.title||it.title);
   show("fd",async()=>({links:[["Google Scholar",`https://scholar.google.com/scholar?q=${q}`],["ResearchGate",`https://www.researchgate.net/search/publication?q=${q}`],["Academia.edu",`https://www.academia.edu/search?q=${q}`],["Semantic Scholar",`https://www.semanticscholar.org/search?q=${q}`],["Google Books",`https://www.google.com/search?tbm=bks&q=${q}`]]}))};
  el.querySelector(".ex").onclick=e=>{e.currentTarget.dataset.k2="ex";show("ex",()=>explain(it))};
@@ -825,6 +839,7 @@ function post(it){
  const apply=async(withAbs)=>{const list=nodes.filter(([n])=>withAbs||n.dataset.k!=="abs");
   const out=await Promise.all(list.map(([,s])=>tr(s)));if(!showTr)return;
   list.forEach(([n],i)=>n.textContent=out[i]);el.classList.add("tr");el.querySelector(".tt").textContent=t("original")};
+ el._it=it;rio.observe(el);
  el._vis=[()=>showFigure(el,it)];if(L==="el")el._vis.push(()=>{trd=true;apply(false)});tio.observe(el);
  el.querySelector(".tt").onclick=()=>{showTr=!showTr;
   if(showTr){apply(el.classList.contains("open"))}else{nodes.forEach(([n,s])=>n.textContent=s||"");el.querySelector(".tt").textContent=t("showTr")}};
@@ -889,13 +904,44 @@ function show(batch){
   touched.forEach(dayStats)}
  batch.forEach(i=>{if(i.topic)S.topics[i.topic]=(S.topics[i.topic]||0)+1})}
 
+// ---------- related papers, citations, reading streak ----------
+const doiOf=it=>((it.id||"")+" "+(it.url||"")).match(/10\.\d{4,9}\/[^\s?#]+/)?.[0];
+const RC={};
+function related(it){return RC[it.id]=RC[it.id]||(async()=>{
+ const sel="select=id,doi,display_name,publication_year,primary_location,cited_by_count",doi=doiOf(it),wid=(it.id||"").match(/openalex\.org\/(W\d+)/)?.[1];
+ let res=[];
+ try{if(doi||wid){const w=await oaFetch(`https://api.openalex.org/works/${wid||"doi:"+doi}?select=related_works`);const ids=(w.related_works||[]).slice(0,6).map(x=>x.split("/").pop());
+  if(ids.length)res=(await oaFetch(`https://api.openalex.org/works?filter=openalex:${ids.join("|")}&${sel}&per_page=6`)).results||[]}}catch{}
+ if(!res.length)try{const q=(it.title||"").replace(/[^\p{L}\p{N}\s-]/gu," ").split(/\s+/).filter(w=>w.length>3).slice(0,8).join(" ");
+  res=((await oaFetch(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=has_abstract:true&${sel}&per_page=7`)).results||[]).filter(r=>(r.display_name||"").toLowerCase()!==(it.title||"").toLowerCase()).slice(0,6)}catch{}
+ let rel=res.filter(r=>r.display_name).map(r=>({t:r.display_name,u:r.doi||r.id,m:[r.primary_location?.source?.display_name,r.publication_year,r.cited_by_count?t("citations")(r.cited_by_count):""].filter(Boolean).join(" · ")}));
+ if(L==="el"){const tt=await Promise.all(rel.map(x=>tr(x.t).catch(()=>x.t)));rel.forEach((x,i)=>x.t=tt[i]||x.t)}
+ return{rel}})()}
+function cite(it,kind){const T=it.orig?.title||it.title,doi=doiOf(it),y=(it.date||"").slice(0,4)||"n.d.",au=it.authors||[];
+ const split=n=>{const p=n.trim().split(/\s+/);return{last:p.pop()||"",first:p}};
+ if(kind==="bib"){const a=au.map(n=>{const x=split(n);return x.last+(x.first.length?", "+x.first.join(" "):"")}).join(" and ");
+  const key=(split(au[0]||"anon").last+y+((T.match(/[A-Za-z]{4,}/)||["paper"])[0])).toLowerCase().replace(/[^a-z0-9]/g,"");
+  return`@article{${key},\n  title = {${T}},\n  author = {${a}},\n  journal = {${it.venue||""}},\n  year = {${y}}${doi?`,\n  doi = {${doi}}`:""}${!doi&&it.url?`,\n  url = {${it.url}}`:""}\n}`}
+ const n=au.map(x=>{const p=split(x);return p.last+(p.first.length?", "+p.first.map(f=>f[0]+".").join(" "):"")});
+ const as=n.length>20?n.slice(0,19).join(", ")+", … "+n[n.length-1]:n.length>1?n.slice(0,-1).join(", ")+", & "+n[n.length-1]:n[0]||"";
+ return`${as}${as?" ":""}(${y}). ${T.replace(/\.$/,"")}. ${it.venue?it.venue+". ":""}${doi?"https://doi.org/"+doi:it.url||""}`.trim()}
+const RD=()=>{try{return JSON.parse(localStorage.syn_read||"{}")}catch{return{}}};
+const RSEEN=new Set();
+function readOne(id){if(RSEEN.has(id))return;RSEEN.add(id);const r=RD();r[day(0)]=(r[day(0)]||0)+1;
+ for(const k of Object.keys(r))if(k<day(60))delete r[k];try{localStorage.syn_read=JSON.stringify(r)}catch{}renderFresh()}
+function streak(){const r=RD();let n=0,i=r[day(0)]?0:1;while(r[day(i)]){n++;i++}return n}
+const rio=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;
+ if(e.isIntersecting){el._rt=setTimeout(()=>{rio.unobserve(el);readOne(el._it.id)},3500)}else clearTimeout(el._rt)}),{threshold:.55});
+function statsBox(){const r=RD(),wk=[...Array(7)].map((_,i)=>r[day(6-i)]||0),mx=Math.max(1,...wk);
+ return`<div class="stats"><div><b>${r[day(0)]||0}</b><span>${t("stToday")}</span></div><div><b>${wk.reduce((a,b)=>a+b,0)}</b><span>${t("stWeek")}</span></div><div><b>🔥</b><span>${t("stStreak")}: ${t("stDays")(streak())}</span></div></div>
+ <div class="wk">${wk.map((v,i)=>`<i style="height:${6+Math.round(34*v/mx)}px" title="${dShort(day(6-i))}: ${v}"></i>`).join("")}</div><p class="na">${t("stTip")}</p>`}
 // which papers this device has already shown, so new ones stand out
 const FS=(()=>{try{return new Set(JSON.parse(localStorage.syn_fseen||"[]"))}catch{return new Set()}})();
 function mark(el,i){if(!S.fsFirst&&!FS.has(i.id)){el.classList.add("unseen");i._unseen=1;S.unseen++}FS.add(i.id);return el}
 function saveFS(){try{localStorage.syn_fseen=JSON.stringify([...FS].slice(-4000))}catch{}}
 function renderFresh(){const b=$("#fresh");if(S.view!=="feed"){b.hidden=true;return}b.hidden=false;
  const m=Math.round((Date.now()-S.loadedAt)/6e4);
- b.innerHTML=`<span class="live"></span><span class="ft">${t("updated")(m<1?t("justNow"):t("minAgo")(m))}${S.unseen?` · <b>${t("unseenN")(S.unseen)}</b>`:""}</span><button class="qk">${ico("cards")}<span>${t("quick")}</span></button><button class="rf" aria-label="${t("refresh")}" title="${t("refresh")}">${ico("refresh")}</button>`;
+ b.innerHTML=`<span class="live"></span><span class="ft">${t("updated")(m<1?t("justNow"):t("minAgo")(m))}${S.unseen?` · <b>${t("unseenN")(S.unseen)}</b>`:""}</span>${streak()?`<span class="stk" title="${esc(t("streakTip")(streak()))}">🔥 ${streak()}</span>`:""}<button class="qk">${ico("cards")}<span>${t("quick")}</span></button><button class="rf" aria-label="${t("refresh")}" title="${t("refresh")}">${ico("refresh")}</button>`;
  b.querySelector(".rf").onclick=()=>{hidePill();reset();scrollTo({top:0})};
  b.querySelector(".qk").onclick=()=>{const un=S.items.filter(i=>i._unseen);story(un.length?un:S.items)}}
 function hidePill(){$("#newpill").style.display="none"}
@@ -1128,7 +1174,7 @@ async function pushBtn(){const st=await pushState(),b=$("#spush");b.textContent=
 $$("#fsz button").forEach(b=>b.onclick=()=>{localStorage.syn_z=b.dataset.z;applyZ()});
 $$("#thm button").forEach(b=>b.onclick=()=>{localStorage.syn_theme=b.dataset.m;applyTheme()});
 $("#sclose").onclick=()=>closeModal();
-$$('[data-act="settings"]').forEach(b=>b.onclick=()=>{applyZ();applyTheme();pushBtn();openModal("#smodal")});
+$$('[data-act="settings"]').forEach(b=>b.onclick=()=>{applyZ();applyTheme();pushBtn();$("#sstats").innerHTML=statsBox();openModal("#smodal")});
 
 // ---------- back button (Android) and browser history ----------
 function navPush(tag){try{if(history.state?.syn===tag)return;history.pushState({syn:tag},"")}catch{}}
