@@ -36,6 +36,11 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(503).json({ error: "no-key" });
+  if (req.method === "GET" && req.query && req.query.check) {
+    // health check: one tiny call, answer cached at the edge for 10 minutes so it cannot use up the free limit
+    try { const j = await gemini('Reply as JSON: {"ok": true}', key); res.setHeader("Cache-Control", "s-maxage=600"); return res.status(200).json({ ok: !!j.ok }); }
+    catch (e) { return res.status(502).json({ ok: false, error: String(e.message || e) }); }
+  }
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   const origin = req.headers.origin || "";
   if (origin && !ALLOWED_ORIGIN.test(origin)) return res.status(403).json({ error: "origin" });
