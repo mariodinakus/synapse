@@ -1305,10 +1305,11 @@ const repoIn=x=>{const m=String(x||"").match(/https?:\/\/(?:www\.)?(github\.com|
  const r=m[3].replace(/\.git$/,"").replace(/[.)\],;:]+$/,"");return/^(orgs|topics|features|about|pricing|sponsors)$/i.test(m[2])||!r?null:{host:m[1].toLowerCase(),o:m[2],r}};
 const CODE={};
 function codeOf(it){if(CODE[it.id])return CODE[it.id];
- return CODE[it.id]=(async()=>{let repo=repoIn(it.abstract)||repoIn(it.orig?.abstract),spaces=[];const ax=(it.arxiv||"").replace(/v\d+$/,"");
-  if(ax){const[p,rp]=await Promise.all([oaFetch(`https://huggingface.co/api/papers/${ax}`).catch(()=>null),oaFetch(`https://huggingface.co/api/arxiv/${ax}/repos`).catch(()=>null)]);
-   if(!repo&&p&&p.githubRepo)repo=repoIn(p.githubRepo);spaces=((rp&&rp.spaces)||[]).map(x=>x.id).filter(Boolean).slice(0,3)}
-  return repo||spaces.length?{repo,spaces}:null})()}
+ return CODE[it.id]=(async()=>{let repo=repoIn(it.abstract)||repoIn(it.orig?.abstract);const ax=(it.arxiv||"").replace(/v\d+$/,"");
+  // Hugging Face Papers: the repository the authors registered (404 = paper not listed there, nothing to do)
+  if(!repo&&ax){const u=`https://huggingface.co/api/papers/${ax}`;let r=null;try{r=await fetchT(u,{},8000)}catch{try{r=await fetchT(proxy(u),{},12000)}catch{}}
+   if(r&&r.ok)try{const p=await r.json();repo=repoIn(p.githubRepo)||repoIn(p.summary)}catch{}}
+  return repo?{repo,spaces:[]}:null})()}
 
 // ---------- Greece: papers with authors from Greek institutions ----------
 const GRF={k:"gr",n:"🇬🇷 Greece",el:"🇬🇷 Ελλάδα",c:"#1d4ed8",only:["openalex"],oaf:()=>"authorships.institutions.country_code:gr"+(S.inst?",authorships.institutions.lineage:"+S.inst:"")};

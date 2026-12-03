@@ -10,6 +10,9 @@ const FIELDS = {
   24: ["Immunology & microbes", "Ανοσολογία & μικρόβια"], 17: ["Computer science", "Πληροφορική"], 20: ["Economics", "Οικονομικά"], 33: ["Social sciences", "Κοινωνικές επιστήμες"], 16: ["Chemistry", "Χημεία"],
 };
 const QF = [27, 13, 28, 32, 19, 31, 23, 24, 33, 20];
+// OpenAlex's language tag is not always right: keep only text that reads as English
+const english = x => { const w = x.split(/\s+/), sw = (x.match(/\b(the|and|of|to|in|is|was|were|with|for|that|this|we|are|on|by|from)\b/gi) || []).length;
+  return (x.match(/[A-Za-z]/g) || []).length / Math.max(1, (x.match(/\p{L}/gu) || []).length) > .97 && sw / w.length > .08 && !/[àâçéèêëîïôûùüÿœ]{1}.*[àâçéèêëîïôûùüÿœ]/i.test(x.slice(0, 300)); };
 const iso = d => d.toISOString().slice(0, 10);
 // small seeded random numbers, so everyone gets the same quiz on the same day
 const rng = s => () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
@@ -30,7 +33,7 @@ module.exports = async (req, res) => {
       const seed = +d.replace(/-/g, ""), R = rng(seed), end = new Date(new Date(d + "T00:00:00Z") - 864e5), start = new Date(+end - 20 * 864e5);
       const j = await getJSON(`https://api.openalex.org/works?filter=from_publication_date:${iso(start)},to_publication_date:${iso(end)},has_abstract:true,type:article,language:en,primary_topic.field.id:${QF.map(x => "fields/" + x).join("|")}&sample=40&seed=${seed}&per_page=40&select=id,doi,display_name,abstract_inverted_index,primary_location,publication_date,primary_topic&mailto=synapse@example.com`);
       const ps = (j.results || []).map(w => ({ title: w.display_name, abstract: abstractOf(w.abstract_inverted_index), url: w.doi || w.id, venue: w.primary_location?.source?.display_name || "", date: w.publication_date, field: +String(w.primary_topic?.field?.id || "").split("/").pop() }))
-        .filter(p => p.title && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 14);
+        .filter(p => p.title && english(p.title + " " + p.abstract) && p.title !== p.title.toUpperCase() && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 14);
       let qs = [], ai = false;
       if (ps.length && process.env.GEMINI_API_KEY) {
         try {
