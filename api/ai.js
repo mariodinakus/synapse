@@ -1,7 +1,7 @@
 // AI explanations with Google's Gemini API (free tier). The key lives only in the Vercel project
 // as GEMINI_API_KEY and is never sent to the browser. Without a key, or when the free daily limit
 // is used up, this answers 503 and the app falls back to its built-in explanations.
-const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"]);
+const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(["gemini-flash-lite-latest", "gemini-flash-latest"]);
 const ALLOWED_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*vercel\.app$|^https?:\/\/localhost(:\d+)?$|^capacitor:\/\/localhost$/;
 const cache = new Map();
 
@@ -25,10 +25,12 @@ async function models(key) {
     const ver = n => parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [])[1] || 0);
     const list = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
       .map(m => m.name.replace(/^models\//, ""))
-      .filter(n => /^gemini-.*flash/.test(n) && !/image|tts|audio|live|vision|thinking|exp|embedding/.test(n))
+      .filter(n => /^gemini-.*flash/.test(n) && !/image|tts|audio|live|vision|thinking|exp|embedding|omni|latest/.test(n))
       .sort((a, b) => ver(b) - ver(a) || /lite/.test(a) - /lite/.test(b) || /preview/.test(a) - /preview/.test(b));
     console.log("gemini models:", r.status, list.join(", "));
-    found = [...new Set(MODELS.slice(0, 1).concat(list.slice(0, 6), MODELS))];
+    // lite models first: on the free tier they are faster and far less often busy, and plenty for plain-words explanations
+    const lite = list.filter(n => /lite/.test(n)), full = list.filter(n => !/lite/.test(n));
+    found = [...new Set([...(process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []), "gemini-flash-lite-latest", ...lite.slice(0, 3), "gemini-flash-latest", ...full.slice(0, 2)])];
   } catch { found = MODELS; }
   return found;
 }
@@ -36,13 +38,13 @@ async function models(key) {
 async function gemini(text, key) {
   let last = "";const t0 = Date.now();
   for (const m of await models(key)) {
-    if (Date.now() - t0 > 40000) break; // stay well inside the function time limit
+    if (Date.now() - t0 > 45000) break; // stay well inside the function time limit
     let r;
     try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 4096 } }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(14000),
     }); } catch (e) { console.log("gemini", m, "timeout/error", String(e)); last = 504; continue; }
     console.log("gemini", m, r.status, Date.now() - t0 + "ms");
     // model not available (404/400), busy (503/500) or its free limit used up (429): try the next model
