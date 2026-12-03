@@ -84,7 +84,7 @@ Reply as JSON: {"items":[{"i":0,"headline":"","news":"","paper":"","verdict":"fa
       if (lab && people && it.verdict !== "different") { it.verdict = "hyped"; it.rule = "lab"; }
     }
     const py = Date.parse(it.paper?.date || ""), ny = Date.parse(it.date);
-    if (it.paper?.title && py && ny - py > 400 * 864e5 && it.verdict !== "hyped") { it.verdict = "old"; it.rule = "old"; }
+    if (it.paper?.title && py && ny - py > 540 * 864e5 && it.verdict !== "hyped" && it.rule !== "lab") { it.verdict = "old"; it.rule = "old"; }
   }
   items = items.map(x => (x.paper && delete x.paper.abstract, x));
   const body = { ai, items, at: new Date().toISOString() };
