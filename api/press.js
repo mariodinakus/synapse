@@ -21,8 +21,11 @@ async function feed([src, url]) {
 }
 // the first DOI an article quotes (its "journal reference" / "more information" box)
 async function doiIn(link) {
-  const h = await getText(link, 7000);
-  const m = h.replace(/&#x2F;|%2F/gi, "/").match(/\b(10\.\d{4,9}\/[^\s"'<>&]+)/);
+  const h = (await getText(link, 7000)).replace(/&#x2F;|%2F/gi, "/");
+  // prefer the article's own reference box over DOIs quoted elsewhere on the page
+  const at = ["journal_references", "Journal Reference", "Journal reference", "More information", "More Information"].map(k => h.indexOf(k)).filter(i => i >= 0).sort((x, y) => x - y)[0];
+  const re = /\b(10\.\d{4,9}\/[^\s"'<>&]+)/;
+  const m = (at != null && h.slice(at, at + 6000).match(re)) || h.match(re);
   return m ? m[1].replace(/[.,;)\]]+$/, "").toLowerCase() : null;
 }
 
