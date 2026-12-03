@@ -21,6 +21,8 @@ async function search(q, n = 25, extra = "", sort = "") {
   return r.filter(x => x.title && x.abstract.length > 200 && english(x.abstract) && !seen.has(x.url) && seen.add(x.url));
 }
 const list = ps => ps.map((x, i) => `#${i} [${x.venue || "?"}, ${x.year}${x.review ? ", review" : ""}${x.preprint ? ", preprint (not peer-reviewed)" : ""}; cited ${x.cites}]\nTitle: ${x.title}\nAbstract: ${clip(x.abstract, 900)}`).join("\n\n");
+// words that mix Greek with Latin or Cyrillic letters are model typos: drop those lines
+const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff][a-z]|[a-z][\u0370-\u03ff]/i.test(xs.join(" "));
 const pub = x => ({ title: x.title, url: x.url, venue: x.venue, year: x.year, cites: x.cites, preprint: x.preprint, review: x.review });
 
 async function check(q, k, key, L) {
@@ -32,8 +34,8 @@ async function check(q, k, key, L) {
   return {
     mode: "check", query, claim, verdict: ["true", "mostly_true", "exaggerated", "misleading", "false", "unclear"].includes(g.verdict) ? g.verdict : "unclear",
     verdict_text: clip(g.verdict_text, 300), explain: clip(g.explain, 900),
-    flags: listOf(g, "flags").filter(f => f && f.text).slice(0, 6).map(f => ({ k: clip(f.k, 20), text: clip(f.text, 250) })),
-    studies: listOf(g, "studies").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ i }) => ps[i] && !used.has(i) && used.add(i)).slice(0, 6).map(({ x, i }) => ({ ...pub(ps[i]), stance: clip(x.stance, 12), note: clip(x.note, 300) })),
+    flags: listOf(g, "flags").filter(f => f && f.text && !bad(f.text)).slice(0, 6).map(f => ({ k: clip(f.k, 20), text: clip(f.text, 250) })),
+    studies: listOf(g, "studies").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && !bad(x.note || "") && !used.has(i) && used.add(i)).slice(0, 6).map(({ x, i }) => ({ ...pub(ps[i]), stance: clip(x.stance, 12), note: clip(x.note, 300) })),
   };
 }
 
@@ -46,7 +48,7 @@ async function debate(t, a, k, key, L) {
   const used = new Set();
   return {
     mode: "debate", query, summary: clip(g.summary, 800),
-    items: listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && !used.has(i) && used.add(i) && /agree|disagree|mixed/.test(x.stance || "")).slice(0, 8).map(({ x, i }) => ({ ...pub(ps[i]), stance: x.stance, note: clip(x.note, 300) })),
+    items: listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && !bad(x.note || "") && !used.has(i) && used.add(i) && /agree|disagree|mixed/.test(x.stance || "")).slice(0, 8).map(({ x, i }) => ({ ...pub(ps[i]), stance: x.stance, note: clip(x.note, 300) })),
   };
 }
 
@@ -61,7 +63,7 @@ async function timeline(q, k, key, L) {
   const ps = top.slice(0, 40);
   const g = await gemini(`Topic: ${claim || q}\nThese are the most cited papers on it:\n\n${list(ps)}\n\nBuild a short history of this topic for curious non-experts, in ${L}: pick 7-12 milestone papers (real turning points: first discovery, key method, first use in people, big trials…), in chronological order. Use only what the abstracts say.\nReply as JSON: {"intro":"2-3 plain sentences: what this topic is and how it grew","items":[{"i":0,"headline":"plain ${L} title of the milestone, max 10 words","what":"1-2 sentences: what happened and why it mattered"}]}`, key, { budget: 40000, full: true, maxTokens: 4096 });
   const used = new Set();
-  const items = listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && x.headline && !used.has(i) && used.add(i)).map(({ x, i }) => ({ ...pub(ps[i]), headline: clip(x.headline, 140), what: clip(x.what, 400) })).sort((a, b) => a.year - b.year);
+  const items = listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && x.headline && !bad(x.headline, x.what || "") && !used.has(i) && used.add(i)).map(({ x, i }) => ({ ...pub(ps[i]), headline: clip(x.headline, 140), what: clip(x.what, 400) })).sort((a, b) => a.year - b.year);
   return { mode: "timeline", query, intro: clip(g.intro, 700), years: byYear, items };
 }
 
