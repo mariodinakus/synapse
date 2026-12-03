@@ -15,9 +15,26 @@ function prompt(task, p, lang) {
   return `Explain this scientific paper to a curious teenager, in ${L}. Use plain everyday words, short sentences, no jargon (explain any technical term in a few words). Be accurate: only use what the abstract says, do not invent numbers or claims.\n\n${paper}\n\nReply as JSON with these keys, each 1-3 short sentences:\n{"simple": "what they studied and what they found, in plain words", "why": "why it matters for people or for science", "analogy": "an everyday comparison that makes the idea click", "caution": "what we still don't know or why to be careful (small sample, animals, early preprint, etc.)"}`;
 }
 
+// model names change over time: ask Google which "flash" text models exist now and use the newest ones
+let found = null;
+async function models(key) {
+  if (found) return found;
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+    const j = await r.json();
+    const ver = n => parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [])[1] || 0);
+    const list = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map(m => m.name.replace(/^models\//, ""))
+      .filter(n => /^gemini-.*flash/.test(n) && !/image|tts|audio|live|vision|thinking|exp|embedding/.test(n))
+      .sort((a, b) => ver(b) - ver(a) || /lite/.test(a) - /lite/.test(b) || /preview/.test(a) - /preview/.test(b));
+    found = [...new Set(MODELS.slice(0, 1).concat(list.slice(0, 6), MODELS))];
+  } catch { found = MODELS; }
+  return found;
+}
+
 async function gemini(text, key) {
   let last = "";
-  for (const m of MODELS) {
+  for (const m of await models(key)) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
