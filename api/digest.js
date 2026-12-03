@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
         try {
           const g = await gemini(prompt(ps, p, n, lang, fname), process.env.GEMINI_API_KEY, { budget: 40000, full: true, maxTokens: 6144 });
           const used = new Set();
-          items = listOf(g, "items", "papers").map((x, j) => ({ x, i: idxOf(x, j) })).filter(({ x, i }) => ps[i] && !used.has(i) && used.add(i) && x.headline && x.simple && !/[Ѐ-ӿ]/.test(x.headline + x.simple) && !(lang === "el" && /[Ͱ-Ͽ][a-z]|[a-z][Ͱ-Ͽ]/i.test(x.headline + " " + x.simple + " " + (x.why || ""))))
+          items = listOf(g, "items", "papers").map((x, j) => ({ x, i: idxOf(x, j) })).filter(({ x, i }) => ps[i] && !used.has(i) && used.add(i) && x.headline && x.simple && !/[\u0400-\u04ff\u0590-\u06ff\u3040-\u9fff]/.test(x.headline + x.simple) && !(lang === "el" && /[Ͱ-Ͽ][a-z]|[a-z][Ͱ-Ͽ]/i.test(x.headline + " " + x.simple + " " + (x.why || ""))))
             .slice(0, n).map(({ x, i }) => { const q = ps[i]; return { headline: clip(x.headline, 160), simple: clip(x.simple, 500), why: clip(x.why, 300), title: q.title, url: q.url, venue: q.venue, date: q.date, cites: q.cites, authors: q.authors, topic: q.topic, preprint: q.preprint }; });
           overview = clip(g.overview, 700); ai = items.length >= 2;
         } catch (e) { console.log("digest ai", String(e)); }

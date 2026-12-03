@@ -10,7 +10,7 @@ const FEEDS = [
   ["Phys.org", "https://phys.org/rss-feed/"],
   ["MedicalXpress", "https://medicalxpress.com/rss-feed/"],
 ];
-const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
+const bad = (...xs) => /[\u0400-\u04ff\u0590-\u06ff\u3040-\u9fff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
 // in Greek mode a sentence with no Greek letters was left untranslated
 const notL = (L, s) => L === "Greek" && !/[\u0370-\u03ff]/.test(s || "");
 const ent = s => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, " ").trim();
@@ -59,10 +59,14 @@ module.exports = async (req, res) => {
   if (key && items.length) try {
     const g = await gemini(`You are a careful science journalist writing for curious non-experts, in ${L}. Below are science news stories; some have the abstract of the research paper they are about.
 
-${items.map((x, i) => `#${i} [${x.src}] Headline: ${x.title}\nTeaser: ${x.text}${x.paper?.abstract ? `\nPaper (${x.paper.venue || "?"}${x.paper.preprint ? ", preprint" : ""}): ${x.paper.title}\nAbstract: ${clip(x.paper.abstract, 900)}` : "\nPaper: not available"}`).join("\n\n")}
+${items.map((x, i) => `#${i} [${x.src}] Headline: ${x.title}\nTeaser: ${x.text}${x.paper?.abstract ? `\nPaper (${x.paper.venue || "?"}, published ${x.paper.date || "?"}${x.paper.preprint ? ", preprint" : ""}): ${x.paper.title}\nAbstract: ${clip(x.paper.abstract, 900)}` : "\nPaper: not available"}`).join("\n\n")}
 
-For every story write: a plain headline (max 11 words), "news": one sentence on what the story claims, and, only when there is an abstract, "paper": one sentence on what the paper actually found (study type, who/what was studied, size when given) and "verdict": "fair" if the story matches the paper, "hyped" if it overstates it (e.g. mice or cells presented as people, correlation as cause, tiny sample), "different" if it is about something else. Copy names exactly.
-Reply as JSON: {"items":[{"i":0,"headline":"","news":"","paper":"","verdict":"fair|hyped|different"}]}`, key, { budget: 40000, maxTokens: 5000 });
+For every story write: a plain headline (max 11 words), "news": one sentence on what the story claims, and, only when there is an abstract, "paper": one sentence on what the paper actually found (study type, who/what was studied, size when given) and "verdict". Be strict, like a science editor who hates hype:
+- "hyped" if the headline or teaser claims more than the abstract shows: results in cells, test tubes or animals told as if about people ("your body", "human"), a correlation told as a cause, a simulation or model told as a real-world result, a small or early study told as a breakthrough, "could/may" turned into "does".
+- "different" if the paper studies another question than the story (a different finding, an old review, or a paper from years earlier that is only background).
+- "fair" only when the headline matches what the abstract actually shows.
+Copy names exactly.
+Reply as JSON: {"items":[{"i":0,"headline":"","news":"","paper":"","verdict":"fair|hyped|different"}]}`, key, { budget: 45000, maxTokens: 6000, full: true });
     for (const [n, x] of listOf(g, "items").entries()) {
       const i = idxOf(x, n), it = items[i];
       if (!it || !x.headline || bad(x.headline, x.news || "", x.paper || "") || notL(L, x.headline)) continue;

@@ -22,7 +22,7 @@ async function search(q, n = 25, extra = "", sort = "") {
 }
 const list = ps => ps.map((x, i) => `#${i} [${x.venue || "?"}, ${x.year}${x.review ? ", review" : ""}${x.preprint ? ", preprint (not peer-reviewed)" : ""}; cited ${x.cites}]\nTitle: ${x.title}\nAbstract: ${clip(x.abstract, 900)}`).join("\n\n");
 // words that mix Greek with Latin or Cyrillic letters are model typos: drop those lines
-const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff][a-z]|[a-z][\u0370-\u03ff]/i.test(xs.join(" "));
+const bad = (...xs) => /[\u0400-\u04ff\u0590-\u06ff\u3040-\u9fff]|[\u0370-\u03ff][a-z]|[a-z][\u0370-\u03ff]/i.test(xs.join(" "));
 const pub = x => ({ title: x.title, url: x.url, venue: x.venue, year: x.year, cites: x.cites, preprint: x.preprint, review: x.review });
 
 async function check(q, k, key, L) {

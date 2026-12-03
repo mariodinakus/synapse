@@ -2,7 +2,7 @@
 // GET /api/foryou?k=topic1|topic2|...&lang=el|en   (topics in English, at most 5; cached 12h per topic set)
 const { gemini, getJSON, abstractOf, clip, listOf, idxOf } = require("./_gemini");
 const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
+const bad = (...xs) => /[\u0400-\u04ff\u0590-\u06ff\u3040-\u9fff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
 // in Greek mode a sentence with no Greek letters was left untranslated
 const notL = (L, s) => L === "Greek" && !/[\u0370-\u03ff]/.test(s || "");
 const SEL = "&select=id,doi,display_name,abstract_inverted_index,primary_location,publication_date,cited_by_count,type&mailto=synapse@example.com";

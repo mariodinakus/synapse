@@ -6,7 +6,7 @@
 const { gemini, getJSON, getText, clip, listOf, idxOf } = require("./_gemini");
 
 const SCI = /scien|physic|chemi|biolog|medic|vaccin|disease|astronom|planet|space|satellit|rocket|moon|mars|comet|telescope|nobel|invent|discover|patent|computer|internet|mathemat|theor|element|atom|nuclear|dna|gene|fossil|dinosaur|evolution|surgery|transplant|virus|bacteri|engineer|aircraft|flight|electric|radio|television|laborator|experiment|antibiot|penicillin|robot|laser|quantum/i;
-const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
+const bad = (...xs) => /[\u0400-\u04ff\u0590-\u06ff\u3040-\u9fff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
 // in Greek mode a sentence with no Greek letters was left untranslated
 const notL = (L, s) => L === "Greek" && !/[\u0370-\u03ff]/.test(s || "");
 
