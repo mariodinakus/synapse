@@ -1515,7 +1515,7 @@ const natural=q=>/[Ͱ-Ͽ]/.test(q)||/\?$/.test(q.trim())||q.trim().split(/\s+/).
 const ASK={};
 async function askAI(q){S.ai={q,loading:true};S.q="";if(S.view!=="feed")setView("feed");if(S.field.k!=="all")S.field=FIELDS[0];reset();scrollTo({top:0});const g=S.gen;
  const k=L+"|"+q.toLowerCase();let j=ASK[k];
- if(!j)try{const r=await fetchT(`/api/ask?q=${encodeURIComponent(q)}&lang=${L}`,{},45000);j=r.ok?await r.json():null;if(j)ASK[k]=j}catch{j=null}
+ if(!j)try{const r=await fetchT(`/api/ask?q=${encodeURIComponent(q)}&lang=${L}&v=2`,{},45000);j=r.ok?await r.json():null;if(j)ASK[k]=j}catch{j=null}
  if(g!==S.gen||S.ai?.q!==q)return;
  if(!j){S.ai={q,fail:1,keywords:q};S.q=q}
  else{S.ai={...j,q};S.q=j.kind==="nobel"?"":j.keywords;
