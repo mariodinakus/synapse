@@ -800,8 +800,6 @@ const EVR=[["meta",/meta-analy/i],["sysrev",/systematic review/i],["rct",/random
  ["casecontrol",/case-control/i],["cross",/cross-sectional/i],["animal",/\b(mice|mouse|murine|rats|zebrafish|drosophila|non-human primates?)\b/i],["invitro",/\bin vitro\b|\bcell lines?\b|organoids?/i],
  ["theory",/\b(we prove|theorem|lemma|conjecture)\b/i],["sim",/\b(simulations?|numerical(ly)? (study|experiments?|results))\b/i]];
 // one line under the labels saying in plain words what each one means (preprint, animal study, …)
-function evx(ev,it){const gs=t("gs"),xs=ev.filter(e=>gs[e.k]).map(e=>`<b>${esc(e.label)}:</b> ${esc(gs[e.k])}`);
- if(it&&it.oa)xs.push(`<b>${esc(t("oa"))}:</b> ${esc(gs.oa)}`);return xs.length?`<p class="evx">${xs.join(" · ")}</p>`:""}
 function evidence(it){const a=(it.title||"")+". "+(it.abstract||""),out=[];
  if(it.preprint||/arxiv|biorxiv|medrxiv|ssrn|research square|preprints/i.test(it.venue))out.push({k:"preprint",label:t("g_preprint")[0]});
  for(const[k,re]of EVR){if(re.test(a)){out.push({k,label:t("g_"+k)[0]});if(out.length>=3)break}}
@@ -888,7 +886,7 @@ function post(it){
  const el=document.createElement("article");el.className="post";el.style.setProperty("--fc",fieldColor(it));
  el.innerHTML=`<div class="meta"><span class="dot"></span><span class="venue"></span><span>·</span><span>${esc(SRC[it.src].name)}</span><span>·</span><time>${esc(dAgo(dkey(it.date)))}</time>${!it.isNew&&dkey(it.date)>=day(1)?`<span class="tag fresh">${t("isNew")}</span>`:""}
    ${it.buzz?`<a class="tag buzz" href="https://news.ycombinator.com/item?id=${esc(it.buzz.id)}" target="_blank" rel="noopener">🔥 ${esc(t("hnPts")(it.buzz.pts,it.buzz.cm))}</a>`:""}${it.oa?`<span class="tag oa" title="${esc(t("gs").oa)}">${t("oa")}</span>`:""}${it.orig?`<span class="tag" title="${esc(it.orig.title)}">${esc(t("fromLang")(langName(it.orig.lang)))}</span>`:""}${it.isNew?`<span class="tag new">${t("isNew")}</span>`:""}</div>
-  <div class="evs">${(lv=>lv?`<span class="lv" title="${t("lvlTip")}"><b>${"●".repeat(lv.k)}${"○".repeat(3-lv.k)}</b> ${t("lvl"+lv.k)} · ${lv.min}′</span>`:"")(level(it))}${ev.map(e=>`<button class="ev ev-${e.k}" data-g="${e.k}">${esc(e.label)}</button>`).join("")}</div>${evx(ev,it)}
+  <div class="evs">${(lv=>lv?`<span class="lv" title="${t("lvlTip")}"><b>${"●".repeat(lv.k)}${"○".repeat(3-lv.k)}</b> ${t("lvl"+lv.k)} · ${lv.min}′</span>`:"")(level(it))}${ev.map(e=>`<button class="ev ev-${e.k}" data-g="${e.k}">${esc(e.label)}</button>`).join("")}</div>
   <h3 class="ttl"><a href="${esc(it.url)}" target="_blank" rel="noopener" data-x></a></h3>
   <div class="au">${au}${it.topic?` · <span data-x class="tp"></span>`:""}</div>
   ${d.lead?`<dl class="sum">
@@ -1399,7 +1397,7 @@ async function weeklyBox(w){const g=S.gen;w=w||lastSun();let box=$("#top .wk5");
  ol.innerHTML=j.items.map((x,i)=>`<li><span class="rk">${i+1}</span><div><a class="wt" href="${esc(x.url)}" target="_blank" rel="noopener"></a>
   <small><span class="v"></span> · <a href="https://news.ycombinator.com/item?id=${esc(x.hn)}" target="_blank" rel="noopener" title="${esc(t("g_hn")[1])}">▲ ${esc(t("hnPts")(x.pts,x.cm))}</a></small>
   <p class="ws"></p>${x.why?`<p class="ww"><b>${t("wkWhy")}</b> <span></span></p>`:""}</div></li>`).join("");
- j.items.forEach((x,i)=>{const li=ol.children[i],a=li.querySelector(".wt");li.querySelector(".v").textContent=x.venue+(/arxiv|biorxiv|medrxiv|osf|ssrn|preprint/i.test(x.venue)?` · ${t("g_preprint")[0]}: ${t("gs").preprint}`:"");
+ j.items.forEach((x,i)=>{const li=ol.children[i],a=li.querySelector(".wt");li.querySelector(".v").textContent=x.venue;
   if(x.plain){a.textContent=x.plain;a.title=x.title}else trInto(a,x.title);
   const p=li.querySelector(".ws");if(x.simple)p.textContent=x.simple;else{const d=digest(x.abstract);if(d.f||d.lead)trInto(p,d.f||d.lead);else p.remove()}
   if(x.why)li.querySelector(".ww span").textContent=x.why});
@@ -1578,7 +1576,7 @@ function story(items,start=0){if(!items.length)return;const ov=$("#story");let i
   ov.innerHTML=`<div class="st-in"><div class="st-bar"><i style="width:${(i+1)/items.length*100}%"></i></div>
    <div class="st-top"><span>${i+1} / ${items.length}</span><button class="st-x" aria-label="Close">×</button></div>
    <div class="st-body"><div class="st-meta"><span class="dot"></span><span class="v"></span><span>·</span><span>${esc(dAgo(dkey(it.date)))}</span></div>
-    <h2 class="st-t"></h2><div class="evs">${ev.map(e=>`<span class="ev ev-${e.k}">${esc(e.label)}</span>`).join("")}</div>${evx(ev)}
+    <h2 class="st-t"></h2><div class="evs">${ev.map(e=>`<span class="ev ev-${e.k}">${esc(e.label)}</span>`).join("")}</div>
     ${d.f?`<h4 class="f">${t("found")}</h4><p class="big" data-s="f"></p>`:""}${d.lead?`<h4 class="q">${t("question")}</h4><p data-s="lead"></p>`:""}${d.l?`<h4 class="l">${t("limits")}</h4><p data-s="l"></p>`:""}
     ${!d.lead?`<p class="na">${t("noAbs")}</p>`:""}</div>
    <div class="st-acts"><button class="btn ghost st-p"${i?"":" disabled"}>${t("prev")}</button><button class="btn ghost st-s${sv[it.id]?" on":""}">${t("save")}</button><a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">${t("openP")}</a><button class="btn st-n">${t("next")}</button></div></div>`;
