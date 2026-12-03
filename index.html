@@ -750,7 +750,7 @@ const oaWork=w=>{const inv=w.abstract_inverted_index,ws=[];if(inv)for(const[k,v]
  return item({src:"openalex",id:w.doi||w.id,title:w.display_name,abstract:ws.join(" "),authors:(w.authorships||[]).map(a=>a.author.display_name),authIds:(w.authorships||[]).map(a=>(a.author.id||"").split("/").pop()),
  arxiv:((w.doi||"").match(/10\.48550\/arxiv\.(\d{4}\.\d{4,5})/i)||(w.locations||[]).map(l=>(l.landing_page_url||"").match(/arxiv\.org\/abs\/(\d{4}\.\d{4,5}(v\d+)?)/)).find(Boolean)||[])[1]||"",
  venue:w.primary_location?.source?.display_name||"OpenAlex",date:w.publication_date,url:w.open_access?.oa_url||w.doi||w.id,oa:!!w.open_access?.is_oa,cites:w.cited_by_count,
- topic:w.primary_topic?.subfield?.display_name||w.primary_topic?.field?.display_name||"",preprint:w.type==="preprint",retracted:!!w.is_retracted,lang:w.language||"",
+ topic:w.primary_topic?.subfield?.display_name||w.primary_topic?.field?.display_name||"",preprint:w.type==="preprint",retracted:!!w.is_retracted,lang:String(w.language||"").split("/").pop(),
  terms:[...(w.keywords||[]).sort((a,b)=>b.score-a.score).map(k=>k.display_name),...(w.concepts||[]).filter(c=>c.level>=2&&c.score>=.4).map(c=>c.display_name)]})};
 // search text: what the user typed, or the followed topics when "My topics" is open
 const Q=()=>S.q||(S.field.kw?S.field.kw.map(k=>`"${k}"`).join(" OR "):"");
@@ -1339,12 +1339,13 @@ async function sciStats(){const g=S.gen,A="https://api.openalex.org/works?mailto
  otherStats(g,{xb,mb,pb,gfb,yb});
  const note=document.createElement("p");note.className="na snote";note.textContent=t("sciSrc");$("#feed").append(note);
  const fail=b=>{if(g===S.gen)b.innerHTML=`<span class="na">${t("none")}</span>`};
- const [days,oa,langs]=await Promise.all([gb("publication_date").catch(()=>null),gb("open_access.is_oa").catch(()=>null),gb("language").catch(()=>null)]);if(g!==S.gen)return;
+ const perDay=()=>Promise.all([...Array(7)].map((_,i)=>day(7-i)).map(d=>oaGet(A+`from_publication_date:${d},to_publication_date:${d},type:article|preprint|review&per_page=1&select=id`).then(j=>({key:d,count:j.meta?.count||0})))).then(r=>r.some(x=>x.count)?r:null);
+ const [days,oa,langs]=await Promise.all([perDay().catch(()=>null),gb("open_access.is_oa").catch(()=>null),gb("language").catch(()=>null)]);if(g!==S.gen)return;
  if(days){S.oaWeek=days.filter(x=>x.key>=day(7)&&x.key<=day(1)).reduce((a,x)=>a+x.count,0);S.dbRows&&S.dbRows();const ds=[...Array(7)].map((_,i)=>day(7-i)),m=Object.fromEntries(days.map(x=>[x.key,x.count])),tot=ds.reduce((a,d)=>a+(m[d]||0),0);
   const yes=(oa||[]).find(x=>String(x.key)==="true")?.count||0,all=(oa||[]).reduce((a,x)=>a+x.count,0)||1;
   tiles(tb,[[nf(tot),t("sciTotal")],[nf(tot/7),t("sciPerDay")],[oa?Math.round(yes/all*100)+"%":"–",t("sciOA")],[langs?nf(langs.length):"–",t("sciLangs")]]);
   cols(db,ds.map(d=>({name:new Date(d+"T12:00:00Z").toLocaleDateString(LOC(),{weekday:"short"}),tip:dShort(d),n:m[d]||0})))}else{fail(tb);fail(db)}
- if(langs){const tot=langs.reduce((a,x)=>a+x.count,0)||1;bars(lb,langs.slice(0,6).map(x=>({name:langName(x.key)||x.key,n:x.count,label:Math.max(1,Math.round(x.count/tot*100))+"%"})))}else fail(lb);
+ if(langs){const tot=langs.reduce((a,x)=>a+x.count,0)||1;bars(lb,langs.slice(0,6).map(x=>({name:langName(String(x.key).split("/").pop())||x.key_display_name||x.key,n:x.count,label:Math.max(1,Math.round(x.count/tot*100))+"%"})))}else fail(lb);
  gb("primary_topic.field.id").then(rs=>{if(g!==S.gen)return;const agg={};let oth=0;
   rs.forEach(x=>{const id=String(x.key).split("/").pop(),f=FIELDS.find(f=>f.k!=="all"&&f.oa&&f.oa.split("|").includes(id));if(f)agg[f.k]=(agg[f.k]||0)+x.count;else oth+=x.count});
   const rows=Object.entries(agg).map(([k,n])=>{const f=FIELDS.find(f=>f.k===k);return{name:fname(f),n,go:f}}).sort((a,b)=>b.n-a.n);if(oth)rows.push({name:t("other"),n:oth});
