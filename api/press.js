@@ -75,6 +75,17 @@ Reply as JSON: {"items":[{"i":0,"headline":"","news":"","paper":"","verdict":"fa
     }
     ai = true;
   } catch (e) { console.log("press gemini", String(e)); }
+  // fixed rules on top of the model: lab or animal work told as if about people, and stories quoting an old paper
+  for (const it of items) {
+    const A = (it.paper?.abstract || "").toLowerCase();
+    if (A) {
+      const lab = /\b(in vitro|cell lines?|cultured cells|mice|mouse|murine|rats?|zebrafish|drosophila|organoids?|yeast)\b/.test(A) && !/\b(patients|participants|volunteers|human subjects|cohort|adults|children|biobank)\b/.test(A);
+      const people = /\b(human|humans|your body|people|patients|men|women)\b/i.test(it.title + " " + it.text);
+      if (lab && people && it.verdict !== "different") { it.verdict = "hyped"; it.rule = "lab"; }
+    }
+    const py = Date.parse(it.paper?.date || ""), ny = Date.parse(it.date);
+    if (it.paper?.title && py && ny - py > 400 * 864e5 && it.verdict !== "hyped") { it.verdict = "old"; it.rule = "old"; }
+  }
   items = items.map(x => (x.paper && delete x.paper.abstract, x));
   const body = { ai, items, at: new Date().toISOString() };
   if (items.length && (ai || !key)) { if (mem.size > 10) mem.clear(); mem.set(ck, body); }
