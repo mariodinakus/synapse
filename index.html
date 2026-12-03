@@ -7,13 +7,13 @@
 <title>SYNAPSE</title>
 <meta name="description" content="Live feed of new research papers: the question, what they found, and what they didn't — with a daily brief per science.">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d0e11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a10" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,500;7..72,600&family=Noto+Serif+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>
 :root{
  --bg:#f6f5f1;--card:#fff;--ink:#16181d;--ink2:#3b404a;--mute:#6b717c;--line:#e5e2db;--soft:#eeece6;
@@ -350,9 +350,89 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  .post{padding:14px 14px 8px}
  .bars{grid-template-columns:minmax(0,1fr) 70px 32px}
  .toast{bottom:84px}}
+
+/* ===================== ART LAB theme ===================== */
+:root{
+ --bg:#f3efe6;--card:rgba(255,255,255,.72);--card-solid:#fffdf8;--ink:#14121c;--ink2:#36323f;--mute:#6e6979;--line:rgba(20,18,28,.10);--soft:rgba(20,18,28,.05);
+ --acc:#5b3cff;--acc2:#ff4f7b;--acc3:#00b3a4;--acc-soft:rgba(91,60,255,.10);--ok:#0b8a5c;--warn:#b25d00;--like:#e5335f;
+ --grad:linear-gradient(120deg,#5b3cff 0%,#ff4f7b 55%,#ffb347 100%);
+ --sans:Manrope,Inter,system-ui,-apple-system,sans-serif;--display:"Noto Serif Display",Literata,Georgia,serif;
+ --glass:saturate(150%) blur(18px);--shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px -18px rgba(40,20,90,.35)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+ --bg:#0a0a10;--card:rgba(24,22,36,.62);--card-solid:#14131d;--ink:#f1eff8;--ink2:#cfcbe0;--mute:#8f8aa3;--line:rgba(255,255,255,.09);--soft:rgba(255,255,255,.05);
+ --acc:#a08bff;--acc2:#ff6f96;--acc3:#2fe0cf;--acc-soft:rgba(160,139,255,.14);--ok:#4fd8a2;--warn:#f0b45a;--like:#ff7d9c;
+ --grad:linear-gradient(120deg,#a08bff 0%,#ff6f96 55%,#ffc46b 100%);--shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 40px -22px rgba(0,0,0,.8)}}
+:root[data-theme=dark]{
+ --bg:#0a0a10;--card:rgba(24,22,36,.62);--card-solid:#14131d;--ink:#f1eff8;--ink2:#cfcbe0;--mute:#8f8aa3;--line:rgba(255,255,255,.09);--soft:rgba(255,255,255,.05);
+ --acc:#a08bff;--acc2:#ff6f96;--acc3:#2fe0cf;--acc-soft:rgba(160,139,255,.14);--ok:#4fd8a2;--warn:#f0b45a;--like:#ff7d9c;
+ --grad:linear-gradient(120deg,#a08bff 0%,#ff6f96 55%,#ffc46b 100%);--shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 40px -22px rgba(0,0,0,.8)}
+body{background:var(--bg);font-family:var(--sans);letter-spacing:-.005em}
+/* living background: slow colour fields + paper grain */
+.lab-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lab-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform;animation:drift 26s ease-in-out infinite alternate}
+.lab-bg i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,#7c5cff,transparent 65%)}
+.lab-bg i:nth-child(2){width:40vmax;height:40vmax;right:-14vmax;top:18vh;background:radial-gradient(circle,#ff5c8a,transparent 65%);animation-duration:32s;animation-delay:-8s}
+.lab-bg i:nth-child(3){width:38vmax;height:38vmax;left:20vw;bottom:-18vmax;background:radial-gradient(circle,#18c8b6,transparent 65%);animation-duration:38s;animation-delay:-16s;opacity:.4}
+:root[data-theme=light] .lab-bg i{opacity:.32}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .lab-bg i{opacity:.32}}
+.lab-bg:after{content:"";position:absolute;inset:-50%;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,4vh,0) scale(1.12)}100%{transform:translate3d(-4vw,8vh,0) scale(.95)}}
+@media(prefers-reduced-motion:reduce){.lab-bg i{animation:none}.post,.bcard{animation:none!important}}
+/* glass surfaces */
+.post,.bcard,.panel,.aib,.wk5,.chip,.nbar,.guide,.qz,.colbar,.sheet{background:var(--card)!important;border:1px solid var(--line)!important;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);box-shadow:var(--shadow)}
+.post{border-radius:22px!important;padding:18px 20px 12px!important;transition:transform .25s ease,box-shadow .25s ease}
+@media(hover:hover){.post:hover{transform:translateY(-2px);box-shadow:var(--shadow),0 18px 40px -24px color-mix(in srgb,var(--acc) 55%,transparent)}}
+.bcard,.panel,.aib,.wk5{border-radius:22px!important}
+.bcard{border-top:1px solid var(--line)!important;position:relative;overflow:hidden}
+.bcard:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--fc,var(--acc)),transparent)}
+.sheet{background:var(--card-solid)!important}
+.head{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;backdrop-filter:saturate(160%) blur(20px)!important;-webkit-backdrop-filter:saturate(160%) blur(20px)!important;border-bottom:1px solid var(--line)}
+/* display type */
+.hrow h1{font:italic 600 34px/1.05 var(--display)!important;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:2px}
+@media(max-width:600px){.hrow h1{font-size:25px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.post h2,.post .ti,.st-t,.wkl a.wt,.dgl h5,.tll h5,.aib h2{letter-spacing:-.012em}
+.aib h2,.th2,.bh h3{font-family:var(--display)!important;font-style:italic;font-weight:600!important}
+.aib{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 12%,transparent),color-mix(in srgb,var(--acc2) 8%,transparent) 60%,transparent),var(--card)!important;border-color:color-mix(in srgb,var(--acc) 30%,var(--line))!important}
+/* brand */
+.brand{letter-spacing:.32em!important;font-weight:800!important}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand svg circle:first-child{animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{r:3.2}50%{r:4.2}}
+/* navigation */
+.nav{border-radius:14px!important;transition:background .2s,color .2s}
+.nav.on{background:var(--card)!important;box-shadow:var(--shadow),0 0 0 1px var(--line)!important}
+.nav.on svg{color:var(--acc)}
+.tab.on{color:var(--ink)!important}
+.tab.on:after{background:var(--grad)!important;height:3px!important;border-radius:3px}
+/* chips: gradient ring on the active one */
+.chip{border-radius:18px!important}
+.chip.on{border-color:transparent!important;background:linear-gradient(var(--card-solid),var(--card-solid)) padding-box,var(--grad) border-box!important;border:1.5px solid transparent!important}
+/* buttons */
+.btn{background:var(--ink);color:var(--bg);border-radius:99px;box-shadow:0 6px 18px -10px rgba(20,10,60,.6);transition:transform .15s ease,filter .15s}
+.btn:not(.ghost):not(:disabled):hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.seg{background:var(--soft)!important;border:1px solid var(--line)!important;border-radius:99px!important;padding:3px!important}
+.seg button{border-radius:99px!important}
+.seg button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:0 4px 14px -8px rgba(0,0,0,.6)}
+.search{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:99px!important;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);padding:10px 16px!important}
+.search:focus-within{border-color:transparent!important;background:linear-gradient(var(--card-solid),var(--card-solid)) padding-box,var(--grad) border-box!important;border:1.5px solid transparent!important}
+.act.on,.lk.on{color:var(--like)}
+.ev,.tag{border-radius:99px!important}
+.dgl .rk,.wkl .rk{background:var(--grad)!important;color:#fff!important;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--acc2) 70%,transparent)}
+.tlc rect{fill:url(#labg)}
+.nbbar i,.tll li:before{background:var(--grad)!important}
+.exs button,.lvb button,.pc{backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);background:var(--card)!important}
+.lvb button.on,.pc.on{background:var(--grad)!important;color:#fff!important;border-color:transparent!important}
+.toast{border-radius:99px!important;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.post,.bcard,.aib{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+@media(pointer:coarse){.post,.chip,.bcard{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:color-mix(in srgb,var(--card-solid) 88%,transparent)!important}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="lab-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="labg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5b3cff"/><stop offset="1" stop-color="#ff4f7b"/></linearGradient></defs></svg>
 <div class="app">
 <nav class="left">
  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="7" cy="9" r="3.2" fill="var(--acc)"/><circle cx="21" cy="19" r="3.2" fill="var(--ink)"/><path d="M9.6 10.8c3 1.4 5.6 4 8.6 6.4" stroke="var(--mute)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>SYNAPSE</span></div>
