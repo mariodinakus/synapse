@@ -22,8 +22,16 @@ const rng = s => () => { s = (s * 1664525 + 1013904223) % 4294967296; return s /
 
 function prompt(ps, lang) {
   const L = lang === "el" ? "Greek" : "English";
-  return `Make a "real or fake finding?" science quiz for curious non-experts, in ${L}.\n\n${ps.map((p, i) => `#${i}\nTitle: ${p.title}\nAbstract: ${clip(p.abstract, 1500)}`).join("\n\n")}\n\nPick the 10 papers whose main result a teenager can understand. For each one write:\n- "real": the paper's actual main finding, one plain sentence (max 28 words), no jargon, faithful to the abstract.\n- "fake": a believable but WRONG version in the same style and length (flip the direction of the effect, change who or what was studied, or exaggerate it). It must be clearly false given the abstract.\n- "explain": one short sentence saying what the study really found and how.\nReply as JSON: {"qs":[{"i":0,"real":"...","fake":"...","explain":"..."}, ...]}`;
+  return `Make a "real or fake finding?" science quiz for curious non-experts, in ${L}.\n\n${ps.map((p, i) => `#${i}\nTitle: ${p.title}\nAbstract: ${clip(p.abstract, 1500)}`).join("\n\n")}\n\nPick the 10 papers whose main result a teenager can understand. For each one write:\n- "true_statement": what the paper ACTUALLY found, one plain sentence (max 28 words), no jargon, faithful to the abstract.\n- "false_statement": a believable but WRONG version in the same style and length (flip the direction of the effect, change who or what was studied, or exaggerate it). It must contradict the abstract.\n- "explain": one short sentence saying what the study really found and how. It must agree with true_statement.\nDouble-check that true_statement is the one the abstract supports.\nReply as JSON: {"qs":[{"i":0,"true_statement":"...","false_statement":"...","explain":"..."}, ...]}`;
 }
+
+// second, independent check: does each statement agree with its abstract? Drops questions where the model mixed them up
+function checkPrompt(items) {
+  return `For each item, read the abstract and decide whether the statement is SUPPORTED by the abstract or CONTRADICTED / not supported by it. Statements may be in Greek.\n\n${items.map((x, k) => `#${k}\nAbstract: ${clip(x.abstract, 1100)}\nStatement: ${x.s}`).join("\n\n")}\n\nReply as JSON: {"v":[{"k":0,"supported":true}, ...]} with one entry per item.`;
+}
+
+// titles in other languages that OpenAlex marks as English
+const foreignTitle = x => /\b(dan|dalam|pada|yang|untuk|terhadap|dengan|de la|del|los|las|para|com|uma|não|des|une|und|der|die|dei|della)\b/i.test(x);
 
 const mem = new Map();
 module.exports = async (req, res) => {
@@ -36,15 +44,23 @@ module.exports = async (req, res) => {
       const seed = +d.replace(/-/g, "") * 100 + r, R = rng(seed), end = new Date(new Date(d + "T00:00:00Z") - 864e5), start = new Date(+end - 30 * 864e5);
       const j = await getJSON(`https://api.openalex.org/works?filter=from_publication_date:${iso(start)},to_publication_date:${iso(end)},has_abstract:true,type:article,language:en,primary_topic.field.id:${QF.map(x => "fields/" + x).join("|")}&sample=50&seed=${seed}&per_page=50&select=id,doi,display_name,abstract_inverted_index,primary_location,publication_date,primary_topic&mailto=synapse@example.com`);
       const ps = (j.results || []).map(w => ({ title: w.display_name, abstract: abstractOf(w.abstract_inverted_index), url: w.doi || w.id, venue: w.primary_location?.source?.display_name || "", date: w.publication_date, field: +String(w.primary_topic?.field?.id || "").split("/").pop() }))
-        .filter(p => p.title && !/zenodo|figshare|ssrn|preprints\.org/i.test(p.venue + " " + p.url) && english(p.title + " " + p.abstract) && p.title !== p.title.toUpperCase() && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 18);
+        .filter(p => p.title && p.venue && !foreignTitle(p.title) && !/zenodo|figshare|ssrn|preprints\.org|researchgate|rg\.2\./i.test(p.venue + " " + p.url) && english(p.title + " " + p.abstract) && p.title !== p.title.toUpperCase() && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 18);
       let qs = [], ai = false;
       if (ps.length && process.env.GEMINI_API_KEY) {
         try {
-          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 50000, full: true, maxTokens: 8192 });
-          const raw = listOf(g, "qs", "questions", "items");
-          qs = raw.map((q, n) => ({ ...q, i: idxOf(q, n) })).filter(q => ps[q.i] && good(q.real, lang) && good(q.fake, lang) && (!q.explain || good(q.explain, lang))).slice(0, 10).map(q => { const p = ps[q.i], truth = R() < .5;
+          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 35000, full: true, maxTokens: 8192 });
+          const pick = (q, ...k) => k.map(x => q[x]).find(Boolean);
+          let cand = listOf(g, "qs", "questions", "items").map((q, n) => ({ i: idxOf(q, n), real: pick(q, "true_statement", "real", "true"), fake: pick(q, "false_statement", "fake", "false"), explain: q.explain }))
+            .filter(q => ps[q.i] && good(q.real, lang) && good(q.fake, lang) && (!q.explain || good(q.explain, lang)));
+          // verify: the true statement must be supported and the false one contradicted
+          const items = cand.flatMap(q => [{ abstract: ps[q.i].abstract, s: q.real }, { abstract: ps[q.i].abstract, s: q.fake }]);
+          const v = listOf(await gemini(checkPrompt(items), process.env.GEMINI_API_KEY, { budget: 20000, maxTokens: 2048 }), "v", "items", "results");
+          const ok = {}; v.forEach((x, n) => { ok[idxOf({ i: x.k ?? x.i }, n)] = x.supported === true || x.supported === "true"; });
+          const before = cand.length; cand = cand.filter((q, n) => ok[2 * n] === true && ok[2 * n + 1] === false);
+          console.log("quiz check", before, "->", cand.length);
+          qs = cand.slice(0, 10).map(q => { const p = ps[q.i], truth = R() < .5;
             return { type: "tf", claim: clip(truth ? q.real : q.fake, 300), truth, real: clip(q.real, 300), explain: clip(q.explain, 300), title: p.title, url: p.url, venue: p.venue, date: p.date }; });
-          ai = qs.length >= 4;
+          ai = qs.length >= 3;
           if (!ai) console.log("quiz ai: unusable answer", JSON.stringify(g).slice(0, 400));
         } catch (e) { console.log("quiz ai", String(e)); }
       }

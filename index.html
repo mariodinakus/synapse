@@ -1408,7 +1408,7 @@ const QZ=()=>{try{return JSON.parse(localStorage.syn_quiz||"{}")}catch{return{}}
 // rounds of 10 questions, up to 20 a day; the next round is fetched while you play, and the place you reached is remembered
 const QZR={};
 function qzRound(d,r){const k=d+L+r;if(QZR[k])return QZR[k];
- return QZR[k]=fetchT(`/api/quiz?d=${d}&lang=${L}&r=${r}&v=3`,{},70000).then(x=>x.json()).then(j=>{if(!j.qs||!j.qs.length)throw 0;return j}).catch(e=>{delete QZR[k];throw e})}
+ return QZR[k]=fetchT(`/api/quiz?d=${d}&lang=${L}&r=${r}&v=4`,{},70000).then(x=>x.json()).then(j=>{if(!j.qs||!j.qs.length)throw 0;return j}).catch(e=>{delete QZR[k];throw e})}
 async function quizView(){setHead(t("qzTitle"),t("qzSub"));const g=S.gen,f=$("#feed");
  f.innerHTML=`<div class="qz"><div class="qzs"></div><div class="qzc"><p class="na">${t("qzLoad")}</p></div></div>`;
  const score=()=>{const s=QZ();f.querySelector(".qzs").innerHTML=`<div><b>${s.pts||0}</b><span>${t("qzPts")}</span></div><div><b>${s.best||0}</b><span>${t("qzBest")}</span></div><div><b>${s.n?Math.round(100*(s.ok||0)/s.n)+"%":"–"}</b><span>${t("qzAcc")}</span></div>`};score();
