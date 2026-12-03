@@ -15,7 +15,7 @@
       "src": "runners/synapse.js",
       "event": "check",
       "repeat": true,
-      "interval": 360,
+      "interval": 180,
       "autoStart": true
     }
   }

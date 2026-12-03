@@ -406,7 +406,7 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  <h2 data-t="settings"></h2>
  <div class="setrow"><span data-t="textSize"></span><div class="seg" id="fsz"><button data-z="0">A</button><button data-z="1">A</button><button data-z="2">A</button></div></div>
  <div class="setrow"><span data-t="theme"></span><div class="seg" id="thm"><button data-m="auto" data-t="thAuto"></button><button data-m="light" data-t="thLight"></button><button data-m="dark" data-t="thDark"></button></div></div>
- <div class="setrow"><span data-t="notifs"></span><button class="btn ghost sm" id="spush"></button></div>
+ <div class="setrow"><span data-t="notifs"></span><span style="display:flex;gap:6px"><button class="btn ghost sm" id="stest" data-t="notifTry"></button><button class="btn ghost sm" id="spush"></button></span></div>
  <div class="setcol"><span data-t="progress"></span><div id="sstats"></div></div>
  <div class="row"><button class="btn" id="sclose" data-t="done"></button></div>
 </div></div>
@@ -460,7 +460,7 @@ const TX={
   today:"Today",yesterday:"Yesterday",daysAgo:n=>`${n} days ago`,themes:"Main themes",isNew:"New",
   followTitle:"Follow sciences",followSub:"Choose the fields for your feed and daily brief. You'll be notified when new papers appear in them.",saveFollow:"Save",alerts:"Turn on alerts",
   alertsOn:"Alerts are on",alertsBlocked:"Alerts are blocked in browser settings",alertsNA:"Alerts aren't supported in this browser",
-  notifBar:"New papers in the fields you follow. You get a notification up to twice a day, even when SYNAPSE is closed (Android app).",fieldsHead:"Sciences · new in the last 2 days",nNew:n=>`<i>${n.toLocaleString("en")}</i> new`,updated:s=>`Updated ${s}`,justNow:"just now",minAgo:n=>n<60?`${n} min ago`:`${Math.round(n/60)} h ago`,unseenN:n=>`${n} you haven't seen`,refresh:"Refresh",newerPill:n=>`↑ ${n} new paper${n===1?"":"s"}`,gMini:"<b>First time here?</b> See how to read a paper in 30 seconds.",gOpen:"Open",ptrPull:"Pull to refresh",ptrRelease:"Release to refresh",notifTitle:n=>`${n} new paper${n===1?"":"s"} in your fields`,check:"Check now",noNotif:"No new papers yet. They'll appear here.",
+  notifBar:"New papers in the fields and scientists you follow. Up to twice a day, even when SYNAPSE is closed: in the Android app, or in Chrome after “Add to home screen”.",notifTry:"Test notification",notifTest:"SYNAPSE notifications work 🎉",notifTestBody:"This is how new papers in your sciences will reach you.",fieldsHead:"Sciences · new in the last 2 days",nNew:n=>`<i>${n.toLocaleString("en")}</i> new`,updated:s=>`Updated ${s}`,justNow:"just now",minAgo:n=>n<60?`${n} min ago`:`${Math.round(n/60)} h ago`,unseenN:n=>`${n} you haven't seen`,refresh:"Refresh",newerPill:n=>`↑ ${n} new paper${n===1?"":"s"}`,gMini:"<b>First time here?</b> See how to read a paper in 30 seconds.",gOpen:"Open",ptrPull:"Pull to refresh",ptrRelease:"Release to refresh",notifTitle:n=>`${n} new paper${n===1?"":"s"} in your fields`,check:"Check now",noNotif:"No new papers yet. They'll appear here.",
   foot:"SYNAPSE pulls live from OpenAlex, arXiv, Europe PMC and bioRxiv/medRxiv. The three summary lines are sentences picked automatically from each abstract; Greek text is machine-translated. Always check the paper itself.",
   bOverview:"Overall picture",bWhere:"Where it's heading",bChanges:"What changes · key findings",bLimits:"The limits we know",
   ovText:(n,p,g,k)=>`${n.toLocaleString("en")} papers.`+(g?` <b>${p}</b> are in <span data-s="0"></span>`+(g>2?`, followed by <span data-s="1"></span> and <span data-s="2"></span>.`:g>1?`, followed by <span data-s="1"></span>.`:"."):"")+(k?` Frequent keywords: <span data-k></span>.`:""),
@@ -506,7 +506,7 @@ const TX={
   today:"Σήμερα",yesterday:"Χθες",daysAgo:n=>`πριν ${n} μέρες`,themes:"Κύρια θέματα",isNew:"Νέο",
   followTitle:"Επίλεξε επιστήμες",followSub:"Διάλεξε τα πεδία για τη ροή και την ημερήσια σύνοψή σου. Θα ειδοποιείσαι όταν εμφανίζονται νέες δημοσιεύσεις.",saveFollow:"Αποθήκευση",alerts:"Ενεργοποίηση ειδοποιήσεων",
   alertsOn:"Οι ειδοποιήσεις είναι ενεργές",alertsBlocked:"Οι ειδοποιήσεις είναι μπλοκαρισμένες στον browser",alertsNA:"Ο browser δεν υποστηρίζει ειδοποιήσεις",
-  notifBar:"Νέες δημοσιεύσεις στις επιστήμες που ακολουθείς. Ειδοποίηση έως 2 φορές την ημέρα, ακόμα κι όταν το SYNAPSE είναι κλειστό (εφαρμογή Android).",fieldsHead:"Επιστήμες · νέα των τελευταίων 2 ημερών",nNew:n=>`<i>${n.toLocaleString("el")}</i> νέα`,updated:s=>`Ενημερώθηκε ${s}`,justNow:"μόλις τώρα",minAgo:n=>n<60?`πριν ${n} λεπ.`:`πριν ${Math.round(n/60)} ώρ.`,unseenN:n=>`${n} που δεν έχεις δει`,refresh:"Ανανέωση",newerPill:n=>`↑ ${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"}`,gMini:"<b>Πρώτη φορά εδώ;</b> Δες σε 30 δευτερόλεπτα πώς διαβάζεις μια δημοσίευση.",gOpen:"Άνοιγμα",ptrPull:"Τράβα για ανανέωση",ptrRelease:"Άφησε για ανανέωση",notifTitle:n=>`${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"} στις επιστήμες σου`,check:"Έλεγχος τώρα",noNotif:"Δεν υπάρχουν νέες δημοσιεύσεις ακόμα. Θα εμφανιστούν εδώ.",
+  notifBar:"Νέες δημοσιεύσεις στις επιστήμες και στους επιστήμονες που ακολουθείς. Έως 2 φορές την ημέρα, ακόμα κι όταν το SYNAPSE είναι κλειστό: στην εφαρμογή Android, ή στον Chrome αφού κάνεις «Προσθήκη στην αρχική οθόνη».",notifTry:"Δοκιμαστική ειδοποίηση",notifTest:"Οι ειδοποιήσεις του SYNAPSE δουλεύουν 🎉",notifTestBody:"Έτσι θα σου έρχονται οι νέες δημοσιεύσεις στις επιστήμες σου.",fieldsHead:"Επιστήμες · νέα των τελευταίων 2 ημερών",nNew:n=>`<i>${n.toLocaleString("el")}</i> νέα`,updated:s=>`Ενημερώθηκε ${s}`,justNow:"μόλις τώρα",minAgo:n=>n<60?`πριν ${n} λεπ.`:`πριν ${Math.round(n/60)} ώρ.`,unseenN:n=>`${n} που δεν έχεις δει`,refresh:"Ανανέωση",newerPill:n=>`↑ ${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"}`,gMini:"<b>Πρώτη φορά εδώ;</b> Δες σε 30 δευτερόλεπτα πώς διαβάζεις μια δημοσίευση.",gOpen:"Άνοιγμα",ptrPull:"Τράβα για ανανέωση",ptrRelease:"Άφησε για ανανέωση",notifTitle:n=>`${n} ${n===1?"νέα δημοσίευση":"νέες δημοσιεύσεις"} στις επιστήμες σου`,check:"Έλεγχος τώρα",noNotif:"Δεν υπάρχουν νέες δημοσιεύσεις ακόμα. Θα εμφανιστούν εδώ.",
   foot:"Το SYNAPSE αντλεί ζωντανά από OpenAlex, arXiv, Europe PMC και bioRxiv/medRxiv. Οι τρεις γραμμές σύνοψης είναι προτάσεις που επιλέγονται αυτόματα από κάθε περίληψη· τα ελληνικά είναι αυτόματη μετάφραση. Έλεγχε πάντα την ίδια τη δημοσίευση.",
   bOverview:"Γενική εικόνα",bWhere:"Πού πάμε",bChanges:"Τι αλλάζει · βασικά ευρήματα",bLimits:"Τα όρια που ξέρουμε",
   ovText:(n,p,g,k)=>`${n.toLocaleString("el")} ${n===1?"δημοσίευση":"δημοσιεύσεις"}.`+(g?` Το <b>${p}</b> αφορά <span data-s="0"></span>`+(g>2?`, ακολουθούν <span data-s="1"></span> και <span data-s="2"></span>.`:g>1?`, ακολουθεί <span data-s="1"></span>.`:"."):"")+(k?` Συχνές λέξεις-κλειδιά: <span data-k></span>.`:""),
@@ -1082,6 +1082,7 @@ function reset(){S.gen++;S.loading=false;S.items=[];S.loadedAt=Date.now();S.unse
   bar.innerHTML=`<span>${t("notifBar")}</span><button class="btn ghost sm">${t("check")}</button>`;
   pushState().then(st=>{if(st!=="off")return;const pb=document.createElement("button");pb.className="btn sm";pb.textContent=t("alerts");pb.onclick=async()=>{await askPush();reset()};bar.append(pb)});
   $("#feed").append(bar);bar.querySelector("button").onclick=async()=>{await poll(true);reset()};
+  const tb=document.createElement("button");tb.className="btn ghost sm";tb.textContent=t("notifTry");tb.onclick=testNotify;bar.append(tb);
   list(n);$("#status").textContent=n.length?"":t("noNotif");
   n.forEach(i=>i.isNew=false);store("syn_notifs",n);badge();return}
  if(S.view==="quiz")return quizView();
@@ -1538,15 +1539,26 @@ function aiBox(){const a=S.ai,box=document.createElement("section");box.classNam
 // the Notification API while the tab is open. Either way: at most about two notifications a day.
 const CAP=(()=>{try{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.nativePromise?c:null}catch{return null}})();
 const RUN="app.synapse.science.check";
-const BR=(m,o)=>CAP?CAP.nativePromise("BackgroundRunner",m,o||{}):Promise.reject("web");
-function runnerCfg(){if(!CAP)return;const fl=follows()||[],kw=kws();
- BR("dispatchEvent",{label:RUN,event:"config",details:{on:(fl.length>0||kw.length>0)&&localStorage.syn_push==="1",oa:fl.length?merged(fl).oa:"",kw,lang:L}}).catch(()=>{})}
+const BR=(m,o)=>CAP?CAP.nativePromise("CapacitorBackgroundRunner",m,o||{}):Promise.reject("web");
+function runnerCfg(){swCfg();if(!CAP)return;const fl=follows()||[],kw=kws();
+ BR("dispatchEvent",{label:RUN,event:"config",details:{on:(fl.length>0||kw.length>0||AUS().length>0)&&localStorage.syn_push==="1",oa:fl.length?merged(fl).oa:"",kw,au:AUS().map(a=>a.id),lang:L}}).catch(()=>{})}
 async function pushState(){if(CAP){try{const r=await BR("checkPermissions");return r.notifications==="granted"?(localStorage.syn_push==="1"?"on":"off"):r.notifications==="denied"?"blocked":"off"}catch{return"na"}}
  if(!("Notification" in window))return"na";return Notification.permission==="granted"?"on":Notification.permission==="denied"?"blocked":"off"}
 async function askPush(){if(CAP){try{const r=await BR("requestPermissions",{apis:["notifications"]});if(r.notifications==="granted")localStorage.syn_push="1"}catch{}runnerCfg()}
- else if("Notification" in window)try{await Notification.requestPermission()}catch{}
+ else if("Notification" in window){try{await Notification.requestPermission()}catch{}swCfg()}
  return pushState()}
-function sysNotify(title,body){try{const n=new Notification(title,{body,tag:"synapse"});n.onclick=()=>{window.focus();setView("notifs");reset()}}catch{}}
+async function sysNotify(title,body){const o={body,tag:"synapse",icon:"/icon-192.png",badge:"/icon-192.png",data:{url:"/#notifs"}};
+ try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,o);return true}}catch{}
+ try{const n=new Notification(title,o);n.onclick=()=>{window.focus();setView("notifs");reset()};return true}catch{return false}}
+// installed web app (Chrome): the service worker checks for new papers every few hours even when SYNAPSE is closed
+async function swCfg(){try{const r=await navigator.serviceWorker?.ready;if(!r)return;const fl=follows()||[],kw=kws(),au=AUS().map(a=>a.id);
+  const on=(fl.length||kw.length||au.length)&&"Notification" in window&&Notification.permission==="granted";
+  const c=await caches.open("synapse-cfg"),old=await c.match("/__cfg").then(x=>x?x.json():{}).catch(()=>({}));await c.put("/__cfg",new Response(JSON.stringify({last:old.last||0,on:!!on,oa:fl.length?merged(fl).oa:"",kw,au,lang:L,seen:JSON.parse(localStorage.syn_seen||"[]").slice(-400)})));
+  if(on&&r.periodicSync)try{const st=await navigator.permissions.query({name:"periodic-background-sync"});if(st.state==="granted")await r.periodicSync.register("synapse-check",{minInterval:4*36e5})}catch{}}catch{}}
+async function testNotify(){const st=await pushState();if(st==="off"){await askPush()}
+ const ti=t("notifTest"),bd=t("notifTestBody");
+ if(CAP){try{await BR("dispatchEvent",{label:RUN,event:"notify",details:{title:ti,body:bd}});return}catch{toast(t("pushNA"));return}}
+ if(!(await sysNotify(ti,bd)))toast(t("pushBlocked"))}
 const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
 function badge(){const n=notifs().filter(i=>i.isNew).length;$$(".cnt").forEach(c=>{c.textContent=n>99?"99+":n;c.style.display=n?"block":"none"});document.title=(n?`(${n}) `:"")+"SYNAPSE"}
 async function poll(announce=true){const fl=follows()||[],kw=kws(),aus=AUS();if((!fl.length&&!kw.length&&!aus.length)||S.polling)return;S.polling=1;
@@ -1558,7 +1570,7 @@ async function poll(announce=true){const fl=follows()||[],kw=kws(),aus=AUS();if(
  S.polling=0;
  let seen;try{seen=new Set(JSON.parse(localStorage.syn_seen||"[]"))}catch{seen=new Set()}
  const first=!seen.size,fresh=got.filter(i=>i.title&&!seen.has(i.id));
- fresh.forEach(i=>seen.add(i.id));localStorage.syn_seen=JSON.stringify([...seen].slice(-3000));
+ fresh.forEach(i=>seen.add(i.id));localStorage.syn_seen=JSON.stringify([...seen].slice(-3000));swCfg();
  if(first||!fresh.length)return;
  fresh.forEach(i=>i.isNew=true);store("syn_notifs",[...fresh,...notifs()].slice(0,100));badge();
   if(!announce)return;
@@ -1598,7 +1610,7 @@ async function pushBtn(){const st=await pushState(),b=$("#spush");b.textContent=
  b.onclick=async()=>{if(st==="on"&&CAP){localStorage.syn_push="0";runnerCfg()}else await askPush();pushBtn()}}
 $$("#fsz button").forEach(b=>b.onclick=()=>{localStorage.syn_z=b.dataset.z;applyZ()});
 $$("#thm button").forEach(b=>b.onclick=()=>{localStorage.syn_theme=b.dataset.m;applyTheme()});
-$("#sclose").onclick=()=>closeModal();
+$("#sclose").onclick=()=>closeModal();$("#stest").onclick=testNotify;
 $$('[data-act="settings"]').forEach(b=>b.onclick=()=>{applyZ();applyTheme();pushBtn();$("#sstats").innerHTML=statsBox();openModal("#smodal")});
 
 // ---------- back button (Android) and browser history ----------
@@ -1630,6 +1642,8 @@ $$("[data-view]").forEach(b=>b.onclick=()=>{const v=b.dataset.view;
 new IntersectionObserver(e=>{if(e[0].isIntersecting)load()},{rootMargin:"900px"}).observe($("#status"));
 applyLang();setView("feed");reset();trends();badge();
 if(/^#c=/.test(location.hash))openShared(location.hash.slice(3));
+const openNotifs=()=>{setView("notifs");reset();scrollTo({top:0})};if(location.hash==="#notifs"){try{history.replaceState(null,"",location.pathname)}catch{}openNotifs()}
+navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.open==="notifs")openNotifs()});
 if(!follows())openFollow();else setTimeout(()=>poll(true),4000);
 setInterval(()=>poll(true),20*60*1000);
 setInterval(()=>{if(S.view==="feed"&&!document.hidden)renderFresh()},60000);
@@ -1642,7 +1656,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;
  addEventListener("touchstart",e=>{y0=scrollY<=0&&S.view==="feed"&&!$("#modal").classList.contains("on")?e.touches[0].clientY:null;dy=0},{passive:true});
  addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>10){P.style.height=Math.min(dy/2,60)+"px";P.textContent=dy>130?t("ptrRelease"):t("ptrPull")}},{passive:true});
  addEventListener("touchend",()=>{if(y0!==null&&dy>130){hidePill();reset()}y0=null;dy=0;P.style.height="0"},{passive:true})}
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").then(()=>swCfg()).catch(()=>{});
 </script>
 </body>
 </html>

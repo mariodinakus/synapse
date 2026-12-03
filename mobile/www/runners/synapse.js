@@ -35,6 +35,7 @@ addEventListener("check", async (resolve, reject, args) => {
     const base = "https://api.openalex.org/works?sort=publication_date:desc&per_page=30&select=id,title,primary_topic&filter=from_publication_date:" + since + ",has_abstract:true,type:article|preprint|review";
     const urls = [];
     if (cfg.oa) urls.push(base + ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|"));
+    if (cfg.au && cfg.au.length) urls.push(base + ",authorships.author.id:" + cfg.au.join("|"));
     if (cfg.kw && cfg.kw.length) urls.push(base + "&search=" + encodeURIComponent(cfg.kw.map(k => '"' + k + '"').join(" OR ")));
     let results = [];
     for (const u of urls) { try { const j = await (await fetch(u)).json(); results = results.concat(j.results || []); } catch (e) {} }
@@ -48,7 +49,7 @@ addEventListener("check", async (resolve, reject, args) => {
     if (gr) { first = await el(first); if (topic) topic = await el(topic); }
     CapacitorNotifications.schedule([{
       id: Math.floor(now / 1000) % 2000000000,
-      title: gr ? n + " νέες δημοσιεύσεις στις επιστήμες σου" : n + " new papers in your fields",
+      title: gr ? n + " νέες δημοσιεύσεις για σένα" : n + " new papers for you",
       body: (topic ? topic + ": " : "") + first,
       autoCancel: true
     }]);
