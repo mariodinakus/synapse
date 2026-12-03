@@ -23,13 +23,13 @@ async function gemini(text, key) {
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 900 } }),
     });
-    if (r.status === 404 || r.status === 400) { last = `${m}: ${r.status}`; continue; } // model name not available: try the next one
-    if (!r.ok) { const e = new Error(`gemini ${r.status}`); e.status = r.status; throw e; }
+    // model not available (404/400), busy (503/500) or its free limit used up (429): try the next model
+    if (!r.ok) { last = r.status; if ([400, 404, 429, 500, 503].includes(r.status)) continue; const e = new Error(`gemini ${r.status}`); e.status = r.status; throw e; }
     const j = await r.json();
     const out = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
     return JSON.parse(out.replace(/^```(json)?|```$/g, "").trim());
   }
-  const e = new Error("no model " + last); e.status = 502; throw e;
+  const e = new Error("gemini " + last); e.status = last === 429 || last === 503 ? 429 : 502; throw e;
 }
 
 module.exports = async (req, res) => {
