@@ -3,7 +3,7 @@
 //   apod:      NASA's astronomy picture of the day, explained in plain words
 //   launches:  the next rocket launches (The Space Devs, Launch Library 2)
 // GET /api/today?lang=el|en   (Gemini is optional: without it the raw sources are returned)
-const { gemini, getJSON, clip, listOf, idxOf } = require("./_gemini");
+const { gemini, getJSON, getText, clip, listOf, idxOf } = require("./_gemini");
 
 const SCI = /scien|physic|chemi|biolog|medic|vaccin|disease|astronom|planet|space|satellit|rocket|moon|mars|comet|telescope|nobel|invent|discover|patent|computer|internet|mathemat|theor|element|atom|nuclear|dna|gene|fossil|dinosaur|evolution|surgery|transplant|virus|bacteri|engineer|aircraft|flight|electric|radio|television|laborator|experiment|antibiot|penicillin|robot|laser|quantum/i;
 const bad = (...xs) => /[Ѐ-ӿ]|[Ͱ-Ͽ][a-z]|[a-z][Ͱ-Ͽ]/i.test(xs.join(" "));
@@ -18,8 +18,18 @@ async function onThisDay(mm, dd) {
   const seen = new Set();
   return rows.filter(r => r.year && r.text && !seen.has(r.text) && seen.add(r.text));
 }
+// the NASA API is often slow: fall back to reading the APOD web page itself
+async function apodPage() {
+  const h = await getText("https://apod.nasa.gov/apod/astropix.html", 8000), strip = x => String(x || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
+  const img = (h.match(/<IMG SRC="([^"]+)"/i) || [])[1], vid = (h.match(/<iframe[^>]+src="([^"]+)"/i) || [])[1];
+  const title = strip((h.match(/<center>\s*<b>([\s\S]*?)<\/b>/i) || [])[1]);
+  const text = strip((h.match(/Explanation:\s*<\/b>([\s\S]*?)<p>\s*<center>/i) || h.match(/Explanation:([\s\S]*?)<p>/i) || [])[1]);
+  if (!title || (!img && !vid)) throw new Error("apod page");
+  return { date: "", title, text: clip(text, 1400), img: img ? new URL(img, "https://apod.nasa.gov/apod/").href : "", video: vid || "", credit: "" };
+}
 async function apod() {
-  const j = await getJSON(`https://api.nasa.gov/planetary/apod?api_key=${process.env.NASA_API_KEY || "DEMO_KEY"}&thumbs=true`, 10000);
+  const j = await getJSON(`https://api.nasa.gov/planetary/apod?api_key=${process.env.NASA_API_KEY || "DEMO_KEY"}&thumbs=true`, 7000).catch(() => null);
+  if (!j || (!j.url && !j.hdurl)) return apodPage();
   return { date: j.date, title: j.title || "", text: clip(j.explanation, 1400), img: j.media_type === "image" ? (j.url || j.hdurl) : (j.thumbnail_url || ""), video: j.media_type === "video" ? j.url : "", credit: clip(j.copyright, 80) };
 }
 async function launches() {
