@@ -26,7 +26,9 @@ async function models(key) {
 // full: try the stronger (non-lite) models first; for rare, cached jobs where quality matters more than speed
 async function gemini(text, key, { budget = 45000, maxTokens = 4096, full = false } = {}) {
   let last = ""; const t0 = Date.now(), ms = await models(key);
-  const order = full ? [...ms.filter(m => !/lite/.test(m)), ...ms.filter(m => /lite/.test(m))] : ms;
+  // full: two stronger models first, each with a short timeout (on the free tier they are often busy), then the lite ones
+  const strong = ms.filter(m => !/lite/.test(m)), lite = ms.filter(m => /lite/.test(m));
+  const order = full ? [...strong.slice(0, 2), ...lite, ...strong.slice(2)] : ms;
   for (const m of order) {
     if (Date.now() - t0 > budget) break; // stay well inside the function time limit
     let r;
@@ -35,7 +37,7 @@ async function gemini(text, key, { budget = 45000, maxTokens = 4096, full = fals
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: maxTokens } }),
-        signal: AbortSignal.timeout(Math.min(20000, Math.max(5000, budget - (Date.now() - t0)))),
+        signal: AbortSignal.timeout(Math.min(full && !/lite/.test(m) ? 12000 : 20000, Math.max(5000, budget - (Date.now() - t0)))),
       });
     } catch (e) { console.log("gemini", m, "timeout/error", String(e)); last = 504; continue; }
     console.log("gemini", m, r.status, Date.now() - t0 + "ms");

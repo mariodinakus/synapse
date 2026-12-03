@@ -48,13 +48,13 @@ module.exports = async (req, res) => {
       let qs = [], ai = false;
       if (ps.length && process.env.GEMINI_API_KEY) {
         try {
-          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 35000, full: true, maxTokens: 8192 });
+          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 45000, full: true, maxTokens: 8192 });
           const pick = (q, ...k) => k.map(x => q[x]).find(Boolean);
           let cand = listOf(g, "qs", "questions", "items").map((q, n) => ({ i: idxOf(q, n), real: pick(q, "true_statement", "real", "true"), fake: pick(q, "false_statement", "fake", "false"), explain: q.explain }))
             .filter(q => ps[q.i] && good(q.real, lang) && good(q.fake, lang) && (!q.explain || good(q.explain, lang)));
           // verify: the true statement must be supported and the false one contradicted
           const items = cand.flatMap(q => [{ abstract: ps[q.i].abstract, s: q.real }, { abstract: ps[q.i].abstract, s: q.fake }]);
-          const v = listOf(await gemini(checkPrompt(items), process.env.GEMINI_API_KEY, { budget: 20000, maxTokens: 2048 }), "v", "items", "results");
+          const v = listOf(await gemini(checkPrompt(items), process.env.GEMINI_API_KEY, { budget: 25000, maxTokens: 2048 }), "v", "items", "results");
           const ok = {}; v.forEach((x, n) => { ok[idxOf({ i: x.k ?? x.i }, n)] = x.supported === true || x.supported === "true"; });
           const before = cand.length; cand = cand.filter((q, n) => ok[2 * n] === true && ok[2 * n + 1] === false);
           console.log("quiz check", before, "->", cand.length);
