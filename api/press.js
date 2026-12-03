@@ -10,7 +10,9 @@ const FEEDS = [
   ["Phys.org", "https://phys.org/rss-feed/"],
   ["MedicalXpress", "https://medicalxpress.com/rss-feed/"],
 ];
-const bad = (...xs) => /[Ѐ-ӿ]|[Ͱ-Ͽ][a-z]|[a-z][Ͱ-Ͽ]/i.test(xs.join(" "));
+const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
+// in Greek mode a sentence with no Greek letters was left untranslated
+const notL = (L, s) => L === "Greek" && !/[\u0370-\u03ff]/.test(s || "");
 const ent = s => String(s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, " ").trim();
 const tag = (x, t) => ent((x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`, "i")) || [])[1]);
 
@@ -63,7 +65,7 @@ For every story write: a plain headline (max 11 words), "news": one sentence on 
 Reply as JSON: {"items":[{"i":0,"headline":"","news":"","paper":"","verdict":"fair|hyped|different"}]}`, key, { budget: 40000, maxTokens: 5000 });
     for (const [n, x] of listOf(g, "items").entries()) {
       const i = idxOf(x, n), it = items[i];
-      if (!it || !x.headline || bad(x.headline, x.news || "", x.paper || "")) continue;
+      if (!it || !x.headline || bad(x.headline, x.news || "", x.paper || "") || notL(L, x.headline)) continue;
       it.headline = clip(x.headline, 140); it.news = clip(x.news, 300);
       if (it.paper?.abstract && x.paper) { it.paper_l = clip(x.paper, 350); it.verdict = ["fair", "hyped", "different"].includes(x.verdict) ? x.verdict : ""; }
     }

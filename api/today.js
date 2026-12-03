@@ -6,7 +6,9 @@
 const { gemini, getJSON, getText, clip, listOf, idxOf } = require("./_gemini");
 
 const SCI = /scien|physic|chemi|biolog|medic|vaccin|disease|astronom|planet|space|satellit|rocket|moon|mars|comet|telescope|nobel|invent|discover|patent|computer|internet|mathemat|theor|element|atom|nuclear|dna|gene|fossil|dinosaur|evolution|surgery|transplant|virus|bacteri|engineer|aircraft|flight|electric|radio|television|laborator|experiment|antibiot|penicillin|robot|laser|quantum/i;
-const bad = (...xs) => /[Ѐ-ӿ]|[Ͱ-Ͽ][a-z]|[a-z][Ͱ-Ͽ]/i.test(xs.join(" "));
+const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
+// in Greek mode a sentence with no Greek letters was left untranslated
+const notL = (L, s) => L === "Greek" && !/[\u0370-\u03ff]/.test(s || "");
 
 async function onThisDay(mm, dd) {
   const j = await getJSON(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`, 10000);
@@ -60,15 +62,15 @@ B) Picture of the day: ${pic ? `"${pic.title}": ${pic.text}` : "none"}
 C) Upcoming rocket launches:
 ${lch.map((x, i) => `#${i} ${x.name} by ${x.agency}: ${x.about || x.mission}`).join("\n") || "none"}
 
-Pick the 5 most interesting events in science, medicine, technology, space or mathematics from A (skip wars, politics, sport, celebrities; births/deaths only of scientists, inventors, doctors). For each write a headline (max 9 words) and 1-2 sentences on why it mattered. Copy names of people, places and things exactly as written (keep Latin spelling if unsure).
-Reply as JSON: {"onthisday":[{"i":0,"headline":"","story":""}],"apod":{"title":"","text":"2-3 short sentences: what we see and why it is interesting"},"launches":[{"i":0,"about":"1 short sentence: what this mission is for"}]}`, key, { budget: 35000, maxTokens: 3000 });
+Pick the 5 most interesting events in science, medicine, technology, space or mathematics from A (skip wars, politics, sport, celebrities; births/deaths only of scientists, inventors, doctors). For each write a headline (max 9 words) and 1-2 sentences on why it mattered. Write everything in ${L}: translate place names and common words; keep only the names of people and spacecraft in Latin letters exactly as written.
+Reply as JSON: {"onthisday":[{"i":0,"headline":"","story":""}],"apod":{"title":"","text":"2-3 short sentences: what we see and why it is interesting"},"launches":[{"i":0,"about":"1 short sentence: what this mission is for"}]} with one launches entry for EVERY launch in C`, key, { budget: 35000, maxTokens: 3000 });
     const used = new Set();
-    const picks = listOf(g, "onthisday").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => pool[i] && x.headline && !bad(x.headline, x.story || "") && !used.has(i) && used.add(i)).slice(0, 5)
+    const picks = listOf(g, "onthisday").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => pool[i] && x.headline && !bad(x.headline, x.story || "") && !notL(L, x.headline) && !notL(L, x.story) && !used.has(i) && used.add(i)).slice(0, 5)
       .map(({ x, i }) => ({ ...pool[i], headline: clip(x.headline, 120), story: clip(x.story, 400) }));
     if (picks.length) body.onthisday = picks.sort((a, b) => a.year - b.year);
-    if (pic && g.apod?.text && !bad(g.apod.title || "", g.apod.text)) body.apod = { ...pic, title_l: clip(g.apod.title, 140), text_l: clip(g.apod.text, 600) };
+    if (pic && g.apod?.text && !bad(g.apod.title || "", g.apod.text) && !notL(L, g.apod.text)) body.apod = { ...pic, title_l: clip(g.apod.title, 140), text_l: clip(g.apod.text, 600) };
     const la = listOf(g, "launches");
-    body.launches = lch.map((x, n) => { const y = la.find(z => idxOf(z, -1) === n); return y && y.about && !bad(y.about) ? { ...x, about_l: clip(y.about, 250) } : x; });
+    body.launches = lch.map((x, n) => { const y = la.find(z => idxOf(z, -1) === n); return y && y.about && !bad(y.about) && !notL(L, y.about) ? { ...x, about_l: clip(y.about, 250) } : x; });
     body.ai = true;
   } catch (e) { console.log("today gemini", String(e)); }
   const okAll = body.ai || !key;

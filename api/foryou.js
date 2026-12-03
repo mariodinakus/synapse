@@ -2,7 +2,9 @@
 // GET /api/foryou?k=topic1|topic2|...&lang=el|en   (topics in English, at most 5; cached 12h per topic set)
 const { gemini, getJSON, abstractOf, clip, listOf, idxOf } = require("./_gemini");
 const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-const bad = (...xs) => /[Ѐ-ӿ]|[Ͱ-Ͽ][a-z]|[a-z][Ͱ-Ͽ]/i.test(xs.join(" "));
+const bad = (...xs) => /[\u0400-\u04ff]|[\u0370-\u03ff\u1f00-\u1fff][a-z\u00c0-\u024f]|[a-z\u00c0-\u024f][\u0370-\u03ff\u1f00-\u1fff]/i.test(xs.join(" "));
+// in Greek mode a sentence with no Greek letters was left untranslated
+const notL = (L, s) => L === "Greek" && !/[\u0370-\u03ff]/.test(s || "");
 const SEL = "&select=id,doi,display_name,abstract_inverted_index,primary_location,publication_date,cited_by_count,type&mailto=synapse@example.com";
 
 const mem = new Map();
@@ -31,7 +33,7 @@ Reply as JSON: {"intro":"1-2 friendly sentences on the week in their topics","it
         const used = new Set();
         body = {
           intro: bad(g.intro || "") ? "" : clip(g.intro, 400), topics: ks,
-          items: listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && x.headline && !bad(x.headline, x.why || "") && !used.has(i) && used.add(i)).slice(0, 8)
+          items: listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && x.headline && !bad(x.headline, x.why || "") && !notL(L, x.headline) && !used.has(i) && used.add(i)).slice(0, 8)
             .map(({ x, i }) => ({ title: ps[i].title, url: ps[i].url, venue: ps[i].venue, date: ps[i].date, preprint: ps[i].preprint, topic: ps[i].k, headline: clip(x.headline, 140), why: clip(x.why, 400) })),
         };
       }

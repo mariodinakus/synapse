@@ -1341,7 +1341,7 @@ function xcard(host,icon,title,src){const c=document.createElement("section");c.
 const relT=iso=>{const ms=new Date(iso)-Date.now(),h=Math.round(ms/36e5),d=Math.round(ms/864e5);const tm=new Date(iso).toLocaleString(LOC(),{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
  return (ms<0?tx("τώρα","now"):h<1?tx("σε λίγα λεπτά","in minutes"):h<36?tx(`σε ${h} ώρες`,`in ${h} h`):tx(`σε ${d} μέρες`,`in ${d} days`))+" · "+tm};
 function todayCard(host){const g=S.gen,c=xcard(host,"🗓️",tx("Σαν σήμερα στην επιστήμη","Today in science"),"Wikipedia · NASA · Wikimedia · The Space Devs");
- fetchT(`/api/today?lang=${L}&v=2`,{},60000).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(g!==S.gen)return;const bb=c.querySelector(".bb");
+ fetchT(`/api/today?lang=${L}&v=3`,{},60000).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(g!==S.gen)return;const bb=c.querySelector(".bb");
   if(!j||(!j.onthisday?.length&&!j.apod&&!j.launches?.length)){bb.innerHTML=`<p class="bempty">${t("none")}</p>`;return}
   const A=j.apod;let h="";
   if(A&&(A.img||A.video))h+=`<figure class="apod">${A.img?`<a href="${esc(A.url||"https://apod.nasa.gov/apod/astropix.html")}" target="_blank" rel="noopener"><img src="${esc(A.img)}" alt="" loading="lazy"></a>`:""}<figcaption><b>${A.src==="wiki"?"📷 "+tx("Η εικόνα της ημέρας (Wikimedia Commons)","Picture of the day (Wikimedia Commons)"):"🔭 "+tx("Η εικόνα της ημέρας από τη NASA","NASA picture of the day")}</b><h5 class="at"></h5><p class="ax"></p>${A.video?`<a href="${esc(A.video)}" target="_blank" rel="noopener">▶ ${tx("Δες το βίντεο","Watch the video")}</a>`:""}${A.credit?`<small>© ${esc(A.credit)}</small>`:""}</figcaption></figure>`;
