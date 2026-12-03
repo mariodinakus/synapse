@@ -1142,7 +1142,7 @@ function briefCard(f,days,host){const g=S.gen;const c=document.createElement("se
 // AI briefs (Gemini, cached on the server): the most important papers of a day, a month or a year
 const DG={};
 function digestGet(P,param,f){const oa=f?f.oa:"",k=[P,param,oa,L].join("|");
- return DG[k]=DG[k]||fetchT(`/api/digest?p=${P}&d=${param}&oa=${encodeURIComponent(oa)}&fn=${encodeURIComponent(f?f.n:"")}&lang=${L}&v=1`,{},70000).then(r=>r.json()).then(j=>{if(!j.ai)delete DG[k];return j}).catch(e=>{delete DG[k];return null})}
+ return DG[k]=DG[k]||fetchT(`/api/digest?p=${P}&d=${param}&oa=${encodeURIComponent(oa)}&fn=${encodeURIComponent(f?f.n:"")}&lang=${L}&v=2`,{},70000).then(r=>r.json()).then(j=>{if(!j.ai)delete DG[k];return j}).catch(e=>{delete DG[k];return null})}
 function digestHTML(dg){const fmt=n=>(+n||0).toLocaleString(LOC());
  return `${dg.overview?`<p class="dgo">${esc(dg.overview)}</p>`:""}<ol class="dgl">${dg.items.map((x,i)=>`<li><span class="rk">${i+1}</span><div><h5>${esc(x.headline)}</h5><p>${esc(x.simple)}</p>${x.why?`<p class="wy"><b>${t("bWhy")}:</b> ${esc(x.why)}</p>`:""}<small><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> · ${esc(x.venue)}${x.preprint?" · "+t("bPre"):""} · ${esc(dShort(x.date))}${x.cites?" · "+t("bCites")(fmt(x.cites)):""}</small></div></li>`).join("")}</ol><p class="dgby">${t("bAIBy")}</p>`}
 function digestCard(f,P,param,host){const g=S.gen,c=document.createElement("section");c.className="bcard";c.style.setProperty("--fc",f?f.c:"var(--acc)");
