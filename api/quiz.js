@@ -13,6 +13,8 @@ const QF = [27, 13, 28, 32, 19, 31, 23, 24, 33, 20];
 // OpenAlex's language tag is not always right: keep only text that reads as English
 const english = x => { const w = x.split(/\s+/), sw = (x.match(/\b(the|and|of|to|in|is|was|were|with|for|that|this|we|are|on|by|from)\b/gi) || []).length;
   return (x.match(/[A-Za-z]/g) || []).length / Math.max(1, (x.match(/\p{L}/gu) || []).length) > .97 && sw / w.length > .08 && !/[àâçéèêëîïôûùüÿœ]{1}.*[àâçéèêëîïôûùüÿœ]/i.test(x.slice(0, 300)); };
+// a usable quiz sentence: complete, long enough, and in the right alphabet (no stray Cyrillic/Hebrew letters)
+const good = (x, lang) => { x = String(x || "").trim(); return x.length >= 35 && /[.!;·…»")]$/.test(x) && !/[\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff]/.test(x) && (lang !== "el" || /[\u0370-\u03ff]/.test(x)); };
 const iso = d => d.toISOString().slice(0, 10);
 // small seeded random numbers, so everyone gets the same quiz on the same day
 const rng = s => () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
@@ -33,13 +35,13 @@ module.exports = async (req, res) => {
       const seed = +d.replace(/-/g, ""), R = rng(seed), end = new Date(new Date(d + "T00:00:00Z") - 864e5), start = new Date(+end - 20 * 864e5);
       const j = await getJSON(`https://api.openalex.org/works?filter=from_publication_date:${iso(start)},to_publication_date:${iso(end)},has_abstract:true,type:article,language:en,primary_topic.field.id:${QF.map(x => "fields/" + x).join("|")}&sample=40&seed=${seed}&per_page=40&select=id,doi,display_name,abstract_inverted_index,primary_location,publication_date,primary_topic&mailto=synapse@example.com`);
       const ps = (j.results || []).map(w => ({ title: w.display_name, abstract: abstractOf(w.abstract_inverted_index), url: w.doi || w.id, venue: w.primary_location?.source?.display_name || "", date: w.publication_date, field: +String(w.primary_topic?.field?.id || "").split("/").pop() }))
-        .filter(p => p.title && english(p.title + " " + p.abstract) && p.title !== p.title.toUpperCase() && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 14);
+        .filter(p => p.title && !/zenodo|figshare|ssrn|preprints\.org/i.test(p.venue + " " + p.url) && english(p.title + " " + p.abstract) && p.title !== p.title.toUpperCase() && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 14);
       let qs = [], ai = false;
       if (ps.length && process.env.GEMINI_API_KEY) {
         try {
-          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 40000 });
+          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 50000, full: true });
           const raw = listOf(g, "qs", "questions", "items");
-          qs = raw.map((q, n) => ({ ...q, i: idxOf(q, n) })).filter(q => ps[q.i] && q.real && q.fake).slice(0, 8).map(q => { const p = ps[q.i], truth = R() < .5;
+          qs = raw.map((q, n) => ({ ...q, i: idxOf(q, n) })).filter(q => ps[q.i] && good(q.real, lang) && good(q.fake, lang) && (!q.explain || good(q.explain, lang))).slice(0, 8).map(q => { const p = ps[q.i], truth = R() < .5;
             return { type: "tf", claim: clip(truth ? q.real : q.fake, 300), truth, real: clip(q.real, 300), explain: clip(q.explain, 300), title: p.title, url: p.url, venue: p.venue, date: p.date }; });
           ai = qs.length >= 4;
           if (!ai) console.log("quiz ai: unusable answer", JSON.stringify(g).slice(0, 400));

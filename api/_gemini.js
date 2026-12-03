@@ -23,9 +23,11 @@ async function models(key) {
 }
 
 // one JSON answer from the first model that gives one; throws with .status 429 (limit/busy) or 502
-async function gemini(text, key, { budget = 45000, maxTokens = 4096 } = {}) {
-  let last = ""; const t0 = Date.now();
-  for (const m of await models(key)) {
+// full: try the stronger (non-lite) models first; for rare, cached jobs where quality matters more than speed
+async function gemini(text, key, { budget = 45000, maxTokens = 4096, full = false } = {}) {
+  let last = ""; const t0 = Date.now(), ms = await models(key);
+  const order = full ? [...ms.filter(m => !/lite/.test(m)), ...ms.filter(m => /lite/.test(m))] : ms;
+  for (const m of order) {
     if (Date.now() - t0 > budget) break; // stay well inside the function time limit
     let r;
     try {

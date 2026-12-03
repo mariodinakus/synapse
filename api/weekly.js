@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
       console.log("weekly", iso(ed.sun), lang, items.length, "papers");
       if (items.length && process.env.GEMINI_API_KEY) {
         try {
-          const j = await gemini(prompt(items, lang), process.env.GEMINI_API_KEY, { budget: 40000 });
+          const j = await gemini(prompt(items, lang), process.env.GEMINI_API_KEY, { budget: 50000, full: true });
           listOf(j, "items", "papers").forEach((x, n) => { const p = items[idxOf(x, n)]; if (p) Object.assign(p, { plain: clip(x.title, 160), simple: clip(x.simple, 500), why: clip(x.why, 300) }); });
           ai = items.some(p => p.simple);
           if (!ai) console.log("weekly ai: unusable answer", JSON.stringify(j).slice(0, 400));

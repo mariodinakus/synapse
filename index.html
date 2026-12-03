@@ -1378,7 +1378,7 @@ async function weeklyBox(w){const g=S.gen;w=w||lastSun();let box=$("#top .wk5");
  box.innerHTML=`<div class="wkh"><h2 class="th2 first">${t("wkHead")}</h2><div class="wkn"><button class="wp" aria-label="${t("wkPrev")}" title="${t("wkPrev")}">${ico("left")}</button><button class="wn" aria-label="${t("wkNext")}" title="${t("wkNext")}"${w>=lastSun()?" disabled":""}>${ico("right")}</button></div></div><p class="wksub">${t("wkLoad")}</p>`;
  box.querySelector(".wp").onclick=()=>weeklyBox(addDays(w,-7));box.querySelector(".wn").onclick=()=>weeklyBox(addDays(w,7));
  const k=w+L;let j=WK[k];
- if(!j)try{j=await(await fetchT(`/api/weekly?w=${w}&lang=${L}`,{},60000)).json();if(j.items)WK[k]=j}catch{}
+ if(!j)try{j=await(await fetchT(`/api/weekly?w=${w}&lang=${L}&v=2`,{},60000)).json();if(j.items)WK[k]=j}catch{}
  if(g!==S.gen||!box.isConnected)return;
  const sub=box.querySelector(".wksub");if(!j?.items?.length){sub.textContent=t("wkNone");return}
  if(w===lastSun()){localStorage.syn_wk_seen=w;const c=$('#chips small[data-c="top"]');if(c)c.textContent=""}
@@ -1400,7 +1400,7 @@ async function quizView(){setHead(t("qzTitle"),t("qzSub"));const g=S.gen,f=$("#f
  f.innerHTML=`<div class="qz"><div class="qzs"></div><div class="qzc"><p class="na">${t("qzLoad")}</p></div></div>`;
  const score=()=>{const s=QZ();f.querySelector(".qzs").innerHTML=`<div><b>${s.pts||0}</b><span>${t("qzPts")}</span></div><div><b>${s.best||0}</b><span>${t("qzBest")}</span></div><div><b>${s.n?Math.round(100*(s.ok||0)/s.n)+"%":"–"}</b><span>${t("qzAcc")}</span></div>`};score();
  const d=new Date().toISOString().slice(0,10);let j=S.qz&&S.qz.date===d&&S.qz.lang===L?S.qz:null;
- if(!j)try{j=await(await fetchT(`/api/quiz?d=${d}&lang=${L}`,{},60000)).json();if(j.qs?.length){j.lang=L;S.qz=j}}catch{}
+ if(!j)try{j=await(await fetchT(`/api/quiz?d=${d}&lang=${L}&v=2`,{},60000)).json();if(j.qs?.length){j.lang=L;S.qz=j}}catch{}
  if(g!==S.gen)return;const c=f.querySelector(".qzc");
  if(!j?.qs?.length){c.innerHTML=`<p class="na">${t("qzFail")}</p><div class="row"><button class="btn">${t("refresh")}</button></div>`;c.querySelector(".btn").onclick=()=>reset();return}
  const qs=j.qs;let i=0,right=0,run=0;
