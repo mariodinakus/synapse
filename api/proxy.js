@@ -1,7 +1,7 @@
 // Server-side proxy: for sources that do not allow browser CORS (arXiv, bioRxiv/medRxiv), and as a fallback for
 // OpenAlex, Semantic Scholar, Crossref and OSF when a direct call fails or is rate-limited. Good responses are cached for 10 minutes.
 // Optional: set OPENALEX_API_KEY in the Vercel project (a free key from openalex.org/settings/api) for a larger budget.
-const ALLOWED = ["export.arxiv.org", "arxiv.org", "api.biorxiv.org", "api.openalex.org", "www.ebi.ac.uk", "api.semanticscholar.org", "api.crossref.org", "api.osf.io", "hn.algolia.com", "huggingface.co", "earthquake.usgs.gov", "services.swpc.noaa.gov", "api.wheretheiss.at"];
+const ALLOWED = ["export.arxiv.org", "arxiv.org", "api.biorxiv.org", "api.openalex.org", "www.ebi.ac.uk", "api.semanticscholar.org", "api.crossref.org", "api.osf.io", "hn.algolia.com", "huggingface.co", "earthquake.usgs.gov", "services.swpc.noaa.gov", "api.wheretheiss.at", "apod.nasa.gov"];
 
 module.exports = async (req, res) => {
   try {
