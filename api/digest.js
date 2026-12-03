@@ -67,6 +67,17 @@ module.exports = async (req, res) => {
       if (ai) { if (mem.size > 150) mem.clear(); mem.set(k, body); }
       console.log("digest", k, ps.length, "candidates", items.length, "items");
     }
+    if (req.query?.script && body.ai) {
+      const sk = k + "|script";
+      let sc = mem.get(sk);
+      if (!sc) {
+        const L = lang === "el" ? "Greek" : "English", per = { day: "today's", month: "this month's", year: "this year's" }[p];
+        const g = await gemini(`Write ${per} SYNAPSE science podcast in ${L}: one friendly host talking to listeners on their way to work or school, about 3 minutes (380-450 words). Start with a short hello and what's coming, then tell each story in plain words with a smooth link to the next, and end with a short goodbye. Spoken language only: no markdown, no lists, no URLs, no emoji, short sentences; write numbers as words people say. Only use these facts:\n\n${body.overview}\n\n${body.items.map((x, i) => `${i + 1}. ${x.headline}. ${x.simple} ${x.why || ""} (${x.venue})`).join("\n")}\n\nReply as JSON: {"script":"..."}`, process.env.GEMINI_API_KEY, { budget: 35000, full: true, maxTokens: 3072 });
+        sc = clip(g.script, 6000);
+        if (sc) mem.set(sk, sc);
+      }
+      body = { ...body, script: sc || "" };
+    }
     res.setHeader("Cache-Control", !body.ai ? "s-maxage=900" : r.done ? "s-maxage=2592000, stale-while-revalidate=86400" : p === "day" ? "s-maxage=21600, stale-while-revalidate=3600" : "s-maxage=43200, stale-while-revalidate=3600");
     res.status(200).json(body);
   } catch (e) {

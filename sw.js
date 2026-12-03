@@ -28,9 +28,10 @@ async function check() {
   const cfg = await r.json();
   if (!cfg.on || Date.now() - (cfg.last || 0) < 9 * 36e5) return;
   const base = `https://api.openalex.org/works?filter=from_publication_date:${day(2)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review`, tail = "&sort=publication_date:desc&per_page=25&select=id,doi,display_name,primary_topic&mailto=synapse@example.com", urls = [];
-  if (cfg.oa) urls.push(base + ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|") + tail);
+  const bt = cfg.issn ? ",primary_location.source.issn:" + cfg.issn : "";
+  if (cfg.oa) urls.push(base + ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|") + bt + tail);
   if (cfg.au && cfg.au.length) urls.push(base + ",authorships.author.id:" + cfg.au.join("|") + tail);
-  if (cfg.kw && cfg.kw.length) urls.push(base + tail + "&search=" + encodeURIComponent(cfg.kw.map(k => `"${k}"`).join(" OR ")));
+  if (cfg.kw && cfg.kw.length) urls.push(base + bt + tail + "&search=" + encodeURIComponent(cfg.kw.map(k => `"${k}"`).join(" OR ")));
   let got = [];
   for (const u of urls) { try { got = got.concat((await (await fetch(u)).json()).results || []); } catch (e) {} }
   const seen = new Set(cfg.seen || []), ids = new Set();
@@ -43,7 +44,7 @@ async function check() {
       const tr = async x => { const j = await (await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=el&dt=t&q=" + encodeURIComponent(x))).json(); return (j[0] || []).map(y => y[0]).join("") || x; };
       title = await tr(title); if (topic) topic = await tr(topic);
     } catch (e) {}
-    await self.registration.showNotification(gr ? `${n} νέες δημοσιεύσεις για σένα` : `${n} new papers for you`, { body: (topic ? topic + ": " : "") + title, tag: "synapse", icon: "/icon-192.png", badge: "/icon-192.png", data: { url: "/#notifs" } });
+    await self.registration.showNotification(cfg.issn ? (gr ? "🚀 Μεγάλο νέο στις επιστήμες σου" : "🚀 Big news in your sciences") : gr ? `${n} νέες δημοσιεύσεις για σένα` : `${n} new papers for you`, { body: (topic ? topic + ": " : "") + title, tag: "synapse", icon: "/icon-192.png", badge: "/icon-192.png", data: { url: "/#notifs" } });
     cfg.last = Date.now();
   }
   await cache.put("/__cfg", new Response(JSON.stringify(cfg)));

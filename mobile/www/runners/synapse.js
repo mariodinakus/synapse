@@ -34,9 +34,10 @@ addEventListener("check", async (resolve, reject, args) => {
     const since = new Date(now - 2 * 864e5).toISOString().slice(0, 10);
     const base = "https://api.openalex.org/works?sort=publication_date:desc&per_page=30&select=id,title,primary_topic&filter=from_publication_date:" + since + ",has_abstract:true,type:article|preprint|review";
     const urls = [];
-    if (cfg.oa) urls.push(base + ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|"));
+    const bt = cfg.issn ? ",primary_location.source.issn:" + cfg.issn : "";
+    if (cfg.oa) urls.push(base + ",primary_topic.field.id:" + cfg.oa.split("|").map(x => "fields/" + x).join("|") + bt);
     if (cfg.au && cfg.au.length) urls.push(base + ",authorships.author.id:" + cfg.au.join("|"));
-    if (cfg.kw && cfg.kw.length) urls.push(base + "&search=" + encodeURIComponent(cfg.kw.map(k => '"' + k + '"').join(" OR ")));
+    if (cfg.kw && cfg.kw.length) urls.push(base + bt + "&search=" + encodeURIComponent(cfg.kw.map(k => '"' + k + '"').join(" OR ")));
     let results = [];
     for (const u of urls) { try { const j = await (await fetch(u)).json(); results = results.concat(j.results || []); } catch (e) {} }
     const seen = kv("seen", []), ids = {};
@@ -49,7 +50,7 @@ addEventListener("check", async (resolve, reject, args) => {
     if (gr) { first = await el(first); if (topic) topic = await el(topic); }
     CapacitorNotifications.schedule([{
       id: Math.floor(now / 1000) % 2000000000,
-      title: gr ? n + " νέες δημοσιεύσεις για σένα" : n + " new papers for you",
+      title: cfg.issn ? (gr ? "🚀 Μεγάλο νέο στις επιστήμες σου" : "🚀 Big news in your sciences") : gr ? n + " νέες δημοσιεύσεις για σένα" : n + " new papers for you",
       body: (topic ? topic + ": " : "") + first,
       autoCancel: true
     }]);
