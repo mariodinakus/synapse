@@ -351,6 +351,19 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;padding:18px 0}
  .bars{grid-template-columns:minmax(0,1fr) 70px 32px}
  .toast{bottom:84px}}
 
+
+/* more to explore */
+.xc .bb{padding-top:4px}.xh{margin:14px 0 8px;font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.apod{margin:6px 0 4px;display:grid;gap:12px}.apod img{width:100%;max-height:380px;object-fit:cover;border-radius:16px;display:block}.apod figcaption b{font-size:12px;color:var(--mute);letter-spacing:.04em}.apod h5{margin:4px 0;font:italic 600 20px/1.25 var(--display)}.apod p{margin:0 0 6px;line-height:1.55}.apod small{color:var(--mute);display:block}
+@media(min-width:760px){.apod{grid-template-columns:1.1fr 1fr;align-items:start}}
+.otd{list-style:none;margin:0;padding:0}.otd li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.otd li:first-child{border-top:0}.otd .yr{flex:none;min-width:52px;height:28px;padding:0 8px;border-radius:99px;display:grid;place-items:center;font:700 13px var(--sans);background:var(--grad);color:#fff}.otd img{float:right;width:64px;height:64px;object-fit:cover;border-radius:12px;margin:0 0 6px 10px}.otd h5{margin:2px 0 4px;font:600 16px/1.35 var(--serif)}.otd p{margin:0 0 4px;line-height:1.5}.otd a{font-size:12.5px;color:var(--mute)}
+.lch{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lch li{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.lch b{display:block}.lch .when{font-size:13px;color:var(--acc)}.lch .go{font-style:normal;font-weight:800;color:var(--ok)}.lch p{margin:4px 0;line-height:1.45;font-size:14.5px}.lch small{color:var(--mute)}
+.lv3{display:grid;gap:14px}@media(min-width:760px){.lv3{grid-template-columns:repeat(3,1fr)}}.lv3>div{padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}.lv3 .xh{margin-top:0}.lv3 p{margin:4px 0;line-height:1.45}.lv3 small{color:var(--mute)}.lv3 .big b{font-size:26px;font-family:var(--display);font-style:italic}
+.qk{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.qk li{display:flex;gap:8px;align-items:center;font-size:14px}.qk .mg{flex:none;min-width:38px;text-align:center;border-radius:8px;padding:2px 6px;font-weight:800;color:#fff;background:color-mix(in srgb,#ff4f7b calc(var(--m)*100%),#ffb347)}.qk a{color:inherit;overflow-wrap:anywhere}.lv3 .gr{font-size:13.5px;color:var(--ink2)}
+.kp{display:flex;align-items:center;gap:10px}.kp b{font-size:22px}.kbar{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.kbar i{display:block;height:100%;background:linear-gradient(90deg,#18c8b6,#7c5cff,#ff4f7b)}
+.tps{font-size:13px;color:var(--mute);margin:0 0 4px}.dgl .tg{color:var(--acc)}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px}.bdg>div{padding:12px 10px;border:1px solid var(--line);border-radius:16px;text-align:center;display:grid;gap:3px;opacity:.5;filter:grayscale(1)}.bdg>div.on{opacity:1;filter:none;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 14%,transparent),color-mix(in srgb,var(--acc2) 10%,transparent))}.bdg i{font-style:normal;font-size:28px}.bdg b{font-size:13.5px}.bdg span{font-size:11.5px;color:var(--mute)}.bdg em{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.bdg u{display:block;height:100%;background:var(--grad)}
+.sul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.sul li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line)}.sul li:first-child{border-top:0}.sul li b{color:var(--ok)}.sul li.ret b{color:var(--like)}.sul a{color:inherit;font-size:14.5px}.sul small{color:var(--mute)}
 /* ===================== ART LAB theme ===================== */
 :root{
  --bg:#f3efe6;--card:rgba(255,255,255,.72);--card-solid:#fffdf8;--ink:#14121c;--ink2:#36323f;--mute:#6e6979;--line:rgba(20,18,28,.10);--soft:rgba(20,18,28,.05);
@@ -952,7 +965,7 @@ function showFigure(el,it){figure(it).then(f=>{if(!f||el.querySelector(".fig"))r
 function wrapText(x,txt,maxW,maxLines){const words=txt.split(/\s+/),lines=[];let cur="";
  for(const w of words){const tst=cur?cur+" "+w:w;if(x.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w;if(lines.length===maxLines)break}else cur=tst}
  if(lines.length<maxLines&&cur)lines.push(cur);else if(lines.length===maxLines&&cur)lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,"…");return lines}
-async function shareCard(it){toast(t("loading"));const d=digest(it.abstract);let ai=aiMem[L+"|"+it.id];
+async function shareCard(it){ach("share");toast(t("loading"));const d=digest(it.abstract);let ai=aiMem[L+"|"+it.id];
  if(!ai?.simple&&it.abstract){try{await aiExplain(it)}catch{}ai=aiMem[L+"|"+it.id]}
  const[title,find0,topic]=await Promise.all([tr(it.title),ai?.simple?Promise.resolve(ai.simple):tr(d.f||d.lead||""),tr(it.topic||"")]);const find=find0||"";
  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");const fc=fieldColor(it),col=/^#/.test(fc)?fc:"#8b7cff";
@@ -1018,7 +1031,7 @@ function post(it){
   if(r&&r.sections){box.innerHTML=r.sections.map(([h])=>`<h5>${esc(h)}</h5><p></p>`).join("")+`<small class="aiby">${t(r.ai?"aiBy":"xBy")}</small>`;
    box.querySelectorAll("p").forEach((x,i)=>x.textContent=r.sections[i][1]);box.classList.add("ai");
    if(r.ai){const lv=document.createElement("div");lv.innerHTML=`<div class="lvb"><b style="font-size:13px;align-self:center">${t("lvHead")}</b>${["kid","teen","student"].map(x=>`<button type="button" data-l="${x}">${t("lv"+x[0].toUpperCase()+x.slice(1))}</button>`).join("")}</div><p class="lvt" hidden></p>`;box.append(lv);
-    lv.querySelectorAll("[data-l]").forEach(b=>b.onclick=async()=>{const p=lv.querySelector(".lvt"),on=b.classList.contains("on");lv.querySelectorAll("[data-l]").forEach(x=>x.classList.remove("on"));if(on){p.hidden=true;return}b.classList.add("on");p.hidden=false;
+    lv.querySelectorAll("[data-l]").forEach(b=>b.onclick=async()=>{ach("levels");const p=lv.querySelector(".lvt"),on=b.classList.contains("on");lv.querySelectorAll("[data-l]").forEach(x=>x.classList.remove("on"));if(on){p.hidden=true;return}b.classList.add("on");p.hidden=false;
      const k=L+"|lv|"+it.id;let j=aiMem[k];if(!j){p.textContent=t("loading");j=await aiCall({task:"levels",title:it.title,abstract:it.abstract,venue:it.venue,date:it.date});if(j?.kid)aiSave(k,j)}
      if(b.classList.contains("on"))p.textContent=j?.[b.dataset.l]||t("askFail")});
     const f=document.createElement("form");f.className="ask";f.innerHTML=`<input maxlength="300" placeholder="${esc(t("askPh"))}"><button class="btn sm">${t("askGo")}</button><p class="ans" hidden></p>`;
@@ -1265,6 +1278,7 @@ function brief(){const P=S.bp||"day",pd=bperiod(P,S.briefOff);
  seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.p===P)return;S.bp=b.dataset.p;S.briefOff=S.bp==="day"?1:0;reset()});$("#feed").append(seg);
  $("#bdate").textContent=pd.label;$("#bnext").disabled=S.briefOff<=(P==="day"?0:0);
  const fl=follows();const fs=FIELDS.filter(f=>f.k!=="all"&&f.oa&&(!fl||!fl.length||fl.includes(f.k)));
+ if(P==="day"&&S.briefOff<=1){todayCard($("#feed"));newsCard($("#feed"));liveCard($("#feed"))}
  const cards=[digestCard(null,P,pd.param,$("#feed")),...fs.map(f=>P==="day"?briefCard(f,[pd.param],$("#feed")):digestCard(f,P,pd.param,$("#feed")))];
  let i=0;const next=async()=>{while(i<cards.length)await cards[i++].run()};next();next()}
 function speak(c,btn){const ss=speechSynthesis;if(ss.speaking){ss.cancel();if(btn.classList.contains("on")){btn.classList.remove("on");return}}
@@ -1291,6 +1305,83 @@ function renderBrief(c,b,d,showDate){const say=c.querySelector(".say");if(say&&b
  bb.querySelectorAll(".bs").forEach(s=>{const src=s.classList.contains("lim")?b.lims:b.hl;s.querySelectorAll(".hl li").forEach((x,i)=>{trInto(x.querySelector("p"),src[i].s);trInto(x.querySelector("a"),src[i].title)})})}
 $("#bprev").onclick=()=>{S.briefOff++;reset()};
 $("#bnext").onclick=()=>{if(S.briefOff>0){S.briefOff--;reset()}};
+
+
+// ---------- more to explore: today in science, the live planet, a personal newsletter, badges, saved-paper updates ----------
+const tx=(el,en)=>L==="el"?el:en;
+// JSON from a free API; when the browser call is blocked (CORS, rate limit) it goes through our proxy
+const jget=u=>fetchT(u,{},12000).then(r=>r.ok?r.json():Promise.reject(r.status)).catch(()=>fetchT("/api/proxy?url="+encodeURIComponent(u),{},15000).then(r=>r.ok?r.json():Promise.reject(r.status)));
+function xcard(host,icon,title,src){const c=document.createElement("section");c.className="bcard xc";c.innerHTML=`<div class="bh"><span class="dot"></span><h3></h3>${src?`<span class="ssrc">${esc(src)}</span>`:""}</div><div class="bb"><div class="skel sm"></div></div>`;c.querySelector("h3").textContent=icon+" "+title;host.append(c);return c}
+const relT=iso=>{const ms=new Date(iso)-Date.now(),h=Math.round(ms/36e5),d=Math.round(ms/864e5);const tm=new Date(iso).toLocaleString(LOC(),{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+ return (ms<0?tx("τώρα","now"):h<1?tx("σε λίγα λεπτά","in minutes"):h<36?tx(`σε ${h} ώρες`,`in ${h} h`):tx(`σε ${d} μέρες`,`in ${d} days`))+" · "+tm};
+function todayCard(host){const g=S.gen,c=xcard(host,"🗓️",tx("Σαν σήμερα στην επιστήμη","Today in science"),"Wikipedia · NASA · The Space Devs");
+ fetchT(`/api/today?lang=${L}&v=1`,{},60000).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(g!==S.gen)return;const bb=c.querySelector(".bb");
+  if(!j||(!j.onthisday?.length&&!j.apod&&!j.launches?.length)){bb.innerHTML=`<p class="bempty">${t("none")}</p>`;return}
+  const A=j.apod;let h="";
+  if(A&&(A.img||A.video))h+=`<figure class="apod">${A.img?`<a href="https://apod.nasa.gov/apod/astropix.html" target="_blank" rel="noopener"><img src="${esc(A.img)}" alt="" loading="lazy"></a>`:""}<figcaption><b>🔭 ${tx("Η εικόνα της ημέρας από τη NASA","NASA picture of the day")}</b><h5 class="at"></h5><p class="ax"></p>${A.video?`<a href="${esc(A.video)}" target="_blank" rel="noopener">▶ ${tx("Δες το βίντεο","Watch the video")}</a>`:""}${A.credit?`<small>© ${esc(A.credit)}</small>`:""}</figcaption></figure>`;
+  if(j.onthisday?.length)h+=`<h4 class="xh">📜 ${tx("Τέτοια μέρα, παλιότερα","On this day")}</h4><ol class="otd">${j.onthisday.map((x,i)=>`<li data-i="${i}"><span class="yr">${esc(x.year)}</span><div>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:""}<h5></h5><p></p>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Wikipedia ↗</a>`:""}</div></li>`).join("")}</ol>`;
+  if(j.launches?.length)h+=`<h4 class="xh">🚀 ${tx("Επόμενες εκτοξεύσεις","Next launches")}</h4><ul class="lch">${j.launches.map((x,i)=>`<li data-i="${i}"><b>${esc(x.name)}</b><span class="when">${esc(relT(x.net))}${x.status==="Go"?` · <em class="go">GO</em>`:""}</span><p></p><small>${esc([x.agency,x.where].filter(Boolean).join(" · "))}</small></li>`).join("")}</ul>`;
+  bb.innerHTML=h+(j.ai?`<p class="dgby">${t("bAIBy")}</p>`:"");
+  if(A){const at=bb.querySelector(".at"),ax=bb.querySelector(".ax");if(at){if(A.title_l)at.textContent=A.title_l;else trInto(at,A.title);if(A.text_l)ax.textContent=A.text_l;else trInto(ax,A.text.split(/(?<=\.)\s/).slice(0,3).join(" "))}}
+  bb.querySelectorAll(".otd li").forEach(li=>{const x=j.onthisday[+li.dataset.i],h5=li.querySelector("h5"),p=li.querySelector("p");if(x.headline){h5.textContent=x.headline;p.textContent=x.story}else{trInto(h5,x.title);trInto(p,x.text)}});
+  bb.querySelectorAll(".lch li").forEach(li=>{const x=j.launches[+li.dataset.i],p=li.querySelector("p");if(x.about_l)p.textContent=x.about_l;else if(x.about)trInto(p,x.about);else p.remove()})})}
+// the planet right now: earthquakes (USGS), space weather / aurora chance (NOAA), where the space station is
+function liveCard(host){const g=S.gen,c=xcard(host,"🌍",tx("Ο πλανήτης τώρα","The planet right now"),"USGS · NOAA · wheretheiss.at"),bb=c.querySelector(".bb");
+ bb.innerHTML=`<div class="lv3"><div class="lvq"><h4 class="xh">🌋 ${tx("Σεισμοί, τελευταίο 24ωρο","Earthquakes, last 24 h")}</h4><div class="skel sm"></div></div><div class="lvk"><h4 class="xh">🌌 ${tx("Διαστημικός καιρός","Space weather")}</h4><div class="skel sm"></div></div><div class="lvi"><h4 class="xh">🛰️ ${tx("Διεθνής Διαστημικός Σταθμός","Space station")}</h4><div class="skel sm"></div></div></div>`;
+ const put=(sel,html)=>{if(g===S.gen){const b=bb.querySelector(sel);b.querySelector(".skel")?.remove();b.querySelector(".lvv")?.remove();b.insertAdjacentHTML("beforeend",`<div class="lvv">${html}</div>`)}return bb.querySelector(sel+" .lvv")};
+ jget("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson").then(j=>{const fs=(j.features||[]).map(f=>({m:f.properties.mag,p:f.properties.place||"",t:f.properties.time,u:f.properties.url,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}));
+  const big=fs.filter(x=>x.m>=4.5).sort((a,b)=>b.m-a.m),gr=fs.filter(x=>x.lat>34&&x.lat<42.5&&x.lon>19&&x.lon<30.5).sort((a,b)=>b.m-a.m);
+  const box=put(".lvq",`<p class="big"><b>${big.length}</b> ${tx("σεισμοί 4,5+ στον κόσμο","quakes of 4.5+ worldwide")}</p><ul class="qk">${big.slice(0,4).map(x=>`<li><span class="mg" style="--m:${Math.min(1,(x.m-4)/4)}">${x.m.toFixed(1)}</span><a href="${esc(x.u)}" target="_blank" rel="noopener"></a></li>`).join("")}</ul><p class="gr">🇬🇷 ${gr.length?tx(`Ελλάδα και γύρω: ${gr.length} σεισμοί 2,5+, ο μεγαλύτερος ${gr[0].m.toFixed(1)}`,`Greece area: ${gr.length} quakes of 2.5+, largest ${gr[0].m.toFixed(1)}`):tx("Ελλάδα και γύρω: κανένας σεισμός 2,5+","Greece area: no quakes of 2.5+")}</p>`);
+  box?.querySelectorAll(".qk a").forEach((a,i)=>trInto(a,big[i].p))}).catch(()=>put(".lvq",`<span class="na">${t("none")}</span>`));
+ jget("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json").then(j=>{const rows=(j||[]).filter(r=>Array.isArray(r)?!isNaN(+r[1]):r&&(r.Kp!=null||r.kp_index!=null)),last=rows[rows.length-1];if(!last)throw 0;
+  const kp=+(Array.isArray(last)?last[1]:(last.Kp??last.kp_index)),lvl=kp>=7?tx("Ισχυρή γεωμαγνητική καταιγίδα: σέλας ίσως ακόμα και σε μεσαία πλάτη","Strong geomagnetic storm: aurora maybe even at mid latitudes"):kp>=5?tx("Γεωμαγνητική καταιγίδα: σέλας στα βόρεια (Σκανδιναβία, Σκωτία, Καναδάς)","Geomagnetic storm: aurora in the north (Scandinavia, Scotland, Canada)"):kp>=4?tx("Ενεργό: σέλας κοντά στον Αρκτικό Κύκλο","Active: aurora near the Arctic Circle"):tx("Ήσυχος: σέλας μόνο πολύ βόρεια","Quiet: aurora only far north");
+  put(".lvk",`<div class="kp"><b>Kp ${kp.toFixed(1)}</b><span class="kbar"><i style="width:${Math.min(100,kp/9*100)}%"></i></span></div><p>${lvl}</p><small>${tx("Δείκτης Kp από 0 (ήσυχο) έως 9 (ακραία καταιγίδα)","Kp index from 0 (quiet) to 9 (extreme storm)")}</small>`)}).catch(()=>put(".lvk",`<span class="na">${t("none")}</span>`));
+ const iss=()=>jget("https://api.wheretheiss.at/v1/satellites/25544").then(async j=>{let over="";try{const c2=await jget(`https://api.wheretheiss.at/v1/coordinates/${j.latitude.toFixed(2)},${j.longitude.toFixed(2)}`);if(c2.country_code&&c2.country_code!=="??")over=flag(c2.country_code)+" "+region(c2.country_code)}catch{}
+  put(".lvi",`<p class="big">${over?tx("Πάνω από: ","Over: ")+esc(over):tx("Πάνω από ωκεανό 🌊","Over the ocean 🌊")}</p><p>${j.latitude.toFixed(1)}°, ${j.longitude.toFixed(1)}° · ${nf(j.altitude)} km ${tx("ύψος","high")} · ${nf(j.velocity)} km/h</p><small>${tx("Κάνει τον γύρο της Γης κάθε ~92 λεπτά","Circles the Earth every ~92 minutes")}</small>`)}).catch(()=>put(".lvi",`<span class="na">${t("none")}</span>`));
+ iss();const tm=setInterval(()=>{if(g!==S.gen||!c.isConnected)return clearInterval(tm);if(!document.hidden)iss()},20000)}
+// a personal newsletter: this week's papers on the reader's own topics (keywords + most-read topics), written by Gemini
+function myTopics(){const ks=kws().slice(0,3),top=Object.entries(RM().top||{}).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const out=[...ks];for(const x of top){if(out.length>=5)break;if(!out.some(y=>y.toLowerCase()===x.toLowerCase()))out.push(x)}return out}
+function newsCard(host){const g=S.gen,ts=myTopics(),c=xcard(host,"📬",tx("Το προσωπικό σου newsletter","Your personal newsletter"),"OpenAlex · Gemini"),bb=c.querySelector(".bb");
+ if(!ts.length){bb.innerHTML=`<p class="bempty">${tx("Διάβασε μερικές δημοσιεύσεις ή βάλε λέξεις στις ειδοποιήσεις και εδώ θα βγαίνει κάθε μέρα ένα newsletter μόνο για σένα.","Read a few papers or add keywords in notifications, and a newsletter just for you will appear here.")}</p>`;return}
+ bb.innerHTML=`<p class="bempty">${t("bAILoad")}</p>`;
+ fetchT(`/api/foryou?k=${encodeURIComponent(ts.join("|"))}&lang=${L}&v=1`,{},70000).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(g!==S.gen)return;
+  if(!j?.items?.length){bb.innerHTML=`<p class="bempty">${j?tx("Δεν βρέθηκαν νέες δημοσιεύσεις στα θέματά σου αυτή την εβδομάδα.","No new papers on your topics this week."):t("bNoAI")}</p>`;return}
+  bb.innerHTML=`<p class="tps"></p>${j.intro?`<p class="dgo">${esc(j.intro)}</p>`:""}<ol class="dgl">${j.items.map((x,i)=>`<li><span class="rk">${i+1}</span><div><h5>${esc(x.headline)}</h5><p>${esc(x.why)}</p><small><span class="tg"></span> · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> · ${esc(x.venue)}${x.preprint?" · "+t("bPre"):""} · ${esc(dShort(x.date))}</small></div></li>`).join("")}</ol><p class="dgby">${t("bAIBy")}</p>`;
+  const tp=bb.querySelector(".tps");tp.textContent=tx("Τα θέματά σου: ","Your topics: ");const sp=document.createElement("span");tp.append(sp);trInto(sp,ts.join(", "));
+  bb.querySelectorAll(".tg").forEach((n,i)=>trInto(n,j.items[i].topic))})}
+// badges: small goals from what the reader already does, all kept on this device
+const ACH=()=>{try{return JSON.parse(localStorage.syn_ach||"{}")}catch{return{}}};
+function ach(k){const a=ACH();if(a[k])return;a[k]=Date.now();try{localStorage.syn_ach=JSON.stringify(a)}catch{}const b=BADGES().find(x=>x.k===k);if(b)toast(tx("🏅 Νέο επίτευγμα: ","🏅 New badge: ")+b.i+" "+b.n)}
+const totalRead=()=>Object.values(RD()).reduce((a,b)=>a+b,0);
+const BADGES=()=>{const q=QZ(),a=ACH(),sv=Object.keys(store("syn_saved")).length,tp=Object.keys(RM().top||{}).length,tr=totalRead(),bs=bestStreak();return[
+ {k:"r1",i:"👣",n:tx("Πρώτο βήμα","First step"),d:tx("Διάβασε 1 δημοσίευση","Read 1 paper"),ok:tr>=1,p:[tr,1]},
+ {k:"r50",i:"📚",n:tx("Βιβλιοφάγος","Bookworm"),d:tx("50 δημοσιεύσεις","50 papers"),ok:tr>=50,p:[tr,50]},
+ {k:"r250",i:"🧠",n:tx("Ερευνητής","Researcher"),d:tx("250 δημοσιεύσεις","250 papers"),ok:tr>=250,p:[tr,250]},
+ {k:"s3",i:"🔥",n:tx("Ζεσταίνεσαι","Warming up"),d:tx("3 μέρες σερί","3-day streak"),ok:bs>=3,p:[bs,3]},
+ {k:"s14",i:"☄️",n:tx("Ασταμάτητος","Unstoppable"),d:tx("14 μέρες σερί","14-day streak"),ok:bs>=14,p:[bs,14]},
+ {k:"tp",i:"🧭",n:tx("Εξερευνητής","Explorer"),d:tx("15 διαφορετικά θέματα","15 different topics"),ok:tp>=15,p:[tp,15]},
+ {k:"sv",i:"🗂️",n:tx("Συλλέκτης","Collector"),d:tx("10 αποθηκευμένα","10 saved"),ok:sv>=10,p:[sv,10]},
+ {k:"qz",i:"🎯",n:tx("Κουίζ","Quiz"),d:tx("20 ερωτήσεις κουίζ","20 quiz questions"),ok:(q.n||0)>=20,p:[q.n||0,20]},
+ {k:"qr",i:"🏆",n:tx("Αλάνθαστος","Flawless"),d:tx("10 σωστές στη σειρά","10 right in a row"),ok:(q.best||0)>=10,p:[q.best||0,10]},
+ {k:"ai",i:"✨",n:tx("Περίεργος","Curious"),d:tx("Ρώτα το AI στην αναζήτηση","Ask the AI in search"),ok:!!a.ai},
+ {k:"check",i:"🔎",n:tx("Ελεγκτής","Fact-checker"),d:tx("Έλεγξε μια είδηση","Check a news claim"),ok:!!a.check},
+ {k:"timeline",i:"⏳",n:tx("Ιστορικός","Historian"),d:tx("Δες την ιστορία ενός θέματος","See a topic's history"),ok:!!a.timeline},
+ {k:"debate",i:"⚖️",n:tx("Κριτικός","Critic"),d:tx("Δες ποιοι διαφωνούν","See who disagrees"),ok:!!a.debate},
+ {k:"pod",i:"🎧",n:tx("Ακροατής","Listener"),d:tx("Άκου το podcast","Play the podcast"),ok:!!a.pod},
+ {k:"share",i:"📣",n:tx("Πρεσβευτής","Ambassador"),d:tx("Μοιράσου μια δημοσίευση","Share a paper"),ok:!!a.share},
+ {k:"levels",i:"🪜",n:tx("Δάσκαλος","Teacher"),d:tx("Εξήγηση σε 3 επίπεδα","3-level explanation"),ok:!!a.levels}]};
+function badgesCard(){const bs=BADGES(),n=bs.filter(b=>b.ok).length,b=scard(tx(`🏅 Επιτεύγματα · ${n}/${bs.length}`,`🏅 Badges · ${n}/${bs.length}`));
+ b.innerHTML=`<div class="bdg">${bs.map(x=>`<div class="${x.ok?"on":""}" title="${esc(x.d)}"><i>${x.i}</i><b>${esc(x.n)}</b><span>${esc(x.d)}</span>${!x.ok&&x.p?`<em><u style="width:${Math.min(100,x.p[0]/x.p[1]*100)}%"></u></em>`:""}</div>`).join("")}</div>`}
+// saved papers: new citations since you saved them, and a warning if one was retracted
+async function savedUpdates(){const g=S.gen,o=Object.values(store("syn_saved")).filter(x=>/doi\.org\/10\./i.test(x.id||""));if(!o.length)return;
+ const box=document.createElement("section");box.className="bcard xc sup";box.innerHTML=`<div class="bh"><span class="dot"></span><h3>🔔 ${tx("Τι άλλαξε στα αποθηκευμένα","What changed in your saved papers")}</h3></div><div class="bb"><div class="skel sm"></div></div>`;$("#top").append(box);
+ const dois=o.slice(0,50).map(x=>x.id.replace(/^https?:\/\/doi\.org\//i,"").toLowerCase());
+ let rs=[];try{rs=(await oaGet(`https://api.openalex.org/works?filter=doi:${dois.map(encodeURIComponent).join("|")}&per_page=50&select=doi,cited_by_count,is_retracted&mailto=synapse@example.com`)).results||[]}catch{}
+ if(g!==S.gen)return;const by=Object.fromEntries(rs.map(w=>[String(w.doi||"").toLowerCase(),w]));
+ const ch=o.map(x=>{const w=by[x.id.toLowerCase()];if(!w)return null;const d=(w.cited_by_count||0)-(x.cites||0);return w.is_retracted&&!x.retracted?{x,ret:1}:d>0?{x,d,n:w.cited_by_count}:null}).filter(Boolean).sort((a,b)=>(b.ret||0)-(a.ret||0)||b.d-a.d);
+ const bb=box.querySelector(".bb");if(!rs.length){box.remove();return}
+ bb.innerHTML=ch.length?`<ul class="sul">${ch.slice(0,8).map((c,i)=>`<li class="${c.ret?"ret":""}" data-i="${i}">${c.ret?`<b>⚠️ ${tx("Ανακλήθηκε","Retracted")}</b>`:`<b>+${nf(c.d)}</b> ${tx("νέες αναφορές","new citations")} <small>(${nf(c.n)})</small>`}<a href="${esc(c.x.url)}" target="_blank" rel="noopener"></a></li>`).join("")}</ul>`:`<p class="bempty">${tx("Τίποτα νέο ακόμα: καμία νέα αναφορά ή ανάκληση από τότε που τα αποθήκευσες.","Nothing new yet: no new citations or retractions since you saved them.")}</p>`;
+ bb.querySelectorAll(".sul li").forEach(li=>trInto(li.querySelector("a"),ch[+li.dataset.i].x.title))}
 
 // ---------- trends ----------
 function trendsView(){setHead(t("trends"),t("trendsSub"));S.tv=S.tv||localStorage.syn_tv||"sci";
@@ -1384,6 +1475,7 @@ function meStats(){const r=RD(),m=RM(),d30=[...Array(30)].map((_,i)=>day(29-i)),
  const tp=Object.entries(m.top||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);
  if(tp.length){const b=scard(t("meTop"));bars(b,tp.map(([k,n])=>({name:k,n,go:1})),x=>{$$(".q").forEach(q=>q.value=x.name);S.q=x.name;S.field=FIELDS[0];setView("feed");reset();scrollTo({top:0})});
   if(L==="el")b.querySelectorAll(".tn").forEach((n,i)=>trInto(n,tp[i][0]))}
+ badgesCard();
  if(!n30){const p=document.createElement("p");p.className="na snote";p.textContent=t("meNone");$("#feed").append(p)}}
 
 // ---------- guide ----------
@@ -1599,7 +1691,7 @@ function savedView(){const all=store("syn_saved"),cs=COLS();let cur=S.col&&cs.fi
  bar.querySelectorAll("[data-c] span").forEach((e,i)=>e.textContent=cs[i].n);
  bar.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.col=b.dataset.c||null;reset()});
  bar.querySelector(".nw").onclick=()=>{const n=(prompt(t("colName"))||"").trim();if(!n)return;const id=Date.now().toString(36);setCols([...COLS(),{id,n,ids:[]}]);S.col=id;reset()};
- $("#feed").append(bar);
+ $("#feed").append(bar);if(!cur)savedUpdates();
  if(cur){const h=document.createElement("div");h.className="colh";
   h.innerHTML=`<span><b></b><small>${esc(t("colN")(cur.ids.filter(i=>all[i]).length))}</small></span><div><button class="btn sm csh">${ico("share")} ${t("colShare")}</button><button class="btn ghost sm crn">${t("colRename")}</button><button class="btn ghost sm cdl">${t("colDel")}</button></div>`;
   h.querySelector("b").textContent=cur.n;
@@ -1639,7 +1731,7 @@ async function sharedView(){const c=S.shared||{},g=S.gen;setHead(c.n||t("colShar
 // a sentence (Greek letters, a question, or 5+ words) goes to Gemini, which turns it into a paper search, a short answer or a Nobel list
 const natural=q=>/[Ͱ-Ͽ]/.test(q)||/\?$/.test(q.trim())||q.trim().split(/\s+/).length>=5;
 const ASK={};
-async function askAI(q){S.ai={q,loading:true};S.q="";if(S.view!=="feed")setView("feed");if(S.field.k!=="all")S.field=FIELDS[0];reset();scrollTo({top:0});const g=S.gen;
+async function askAI(q){ach("ai");S.ai={q,loading:true};S.q="";if(S.view!=="feed")setView("feed");if(S.field.k!=="all")S.field=FIELDS[0];reset();scrollTo({top:0});const g=S.gen;
  const k=L+"|"+q.toLowerCase();let j=ASK[k];
  if(!j)try{const r=await fetchT(`/api/ask?q=${encodeURIComponent(q)}&lang=${L}&v=2`,{},45000);j=r.ok?await r.json():null;if(j)ASK[k]=j}catch{j=null}
  if(g!==S.gen||S.ai?.q!==q)return;
@@ -1648,7 +1740,7 @@ async function askAI(q){S.ai={q,loading:true};S.q="";if(S.view!=="feed")setView(
   if(j.days&&j.days!==S.days){S.days=j.days;$$("#win button").forEach(x=>x.classList.toggle("on",+x.dataset.d===S.days))}
   if(j.sort&&j.sort!==S.sort&&j.kind!=="nobel"){S.sort=j.sort;$$(".tab").forEach(y=>y.classList.toggle("on",y.dataset.sort===S.sort))}}
  reset();
- if(j&&(j.kind==="check"||j.kind==="timeline")){const g2=S.gen;const r=await research(`mode=${j.kind}&q=${encodeURIComponent(q)}${j.terms?"&k="+encodeURIComponent(j.terms):""}`);
+ if(j&&(j.kind==="check"||j.kind==="timeline")){ach(j.kind);const g2=S.gen;const r=await research(`mode=${j.kind}&q=${encodeURIComponent(q)}${j.terms?"&k="+encodeURIComponent(j.terms):""}`);
   if(S.ai?.q!==q)return;S.ai.res=r||{fail:1};if(g2===S.gen){const b=$("#top .aib");if(b){b.remove();aiBox()}}}}
 function aiBox(){const a=S.ai,box=document.createElement("section");box.className="aib";$("#top").prepend(box);
  const head=h=>`<div class="aih"><h2>✨ ${esc(h)}</h2><button class="x" aria-label="${t("askClear")}" title="${t("askClear")}">×</button></div>`;
@@ -1669,7 +1761,7 @@ const RS={};
 function research(params){const k=L+"|"+params;return RS[k]=RS[k]||fetchT(`/api/research?${params}&lang=${L}`,{},80000).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(!j)delete RS[k];return j})}
 const stc=st=>`<span class="stc st-${esc(st)}">${esc(t("st_"+st)||st)}</span>`;
 const pubLine=x=>`<small><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> · ${esc(x.venue||"")}${x.year?" · "+x.year:""}${x.preprint?" · "+t("bPre"):""}${x.cites?" · "+t("bCites")((+x.cites).toLocaleString(LOC())):""}</small>`;
-async function debateBox(it){const j=await research(`mode=debate&t=${encodeURIComponent(clipS(it.orig?.title||it.title,300))}&a=${encodeURIComponent(clipS(it.orig?.abstract||it.abstract,900))}`);
+async function debateBox(it){ach("debate");const j=await research(`mode=debate&t=${encodeURIComponent(clipS(it.orig?.title||it.title,300))}&a=${encodeURIComponent(clipS(it.orig?.abstract||it.abstract,900))}`);
  if(!j)return{html:`<span class="na">${t("askFail")}</span>`};if(!j.items?.length)return{html:`<span class="na">${t("dbNone")}</span>`};
  return{html:`<b>${t("dbHead")}</b>${j.summary?`<p>${esc(j.summary)}</p>`:""}<ul class="rlist">${j.items.map(x=>`<li><p>${stc(x.stance)}${esc(x.note)}</p>${pubLine(x)}</li>`).join("")}</ul><small class="aiby">${t("aiCheckBy")}</small>`}}
 const clipS=(x,n)=>String(x||"").replace(/\s+/g," ").trim().slice(0,n);
@@ -1684,7 +1776,7 @@ function timelineHTML(j){if(!j.items?.length)return `<p class="ld">${t("tlNone")
  return `${j.intro?`<p>${esc(j.intro)}</p>`:""}${j.years?.length>2?`<h4 class="th4">${t("tlChart")}</h4>${yearChart(j.years)}`:""}<ol class="tll">${j.items.map(x=>`<li><span class="yr">${x.year}</span><h5>${esc(x.headline)}</h5><p>${esc(x.what)}</p>${pubLine(x)}</li>`).join("")}</ol><p class="nbnote">${t("bAIBy")}</p>`}
 // podcast: the AI writes a short script from the brief, the phone's own voice reads it
 let PC=null;
-async function podcast(btn,P,param){const ss=window.speechSynthesis;if(!ss)return;
+async function podcast(btn,P,param){ach("pod");const ss=window.speechSynthesis;if(!ss)return;
  if(PC){ss.cancel();PC.btn.classList.remove("on");PC.btn.textContent=t("pcPlay");const same=PC.btn===btn;PC=null;if(same)return}
  btn.textContent=t("pcLoad");const me=PC={btn};
  let j=null;try{j=await(await fetchT(`/api/digest?p=${P}&d=${param}&oa=&fn=&lang=${L}&v=2&script=1`,{},90000)).json()}catch{}
