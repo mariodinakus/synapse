@@ -491,6 +491,12 @@ const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||"{}"
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const proxy=u=>"/api/proxy?url="+encodeURIComponent(u);
+// every network call gives up after a while, so one slow source can never freeze the feed
+function fetchT(u,o={},ms=15000){const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(tm))}
+// OpenAlex: free daily budget per IP address. If it is used up (429) or blocked, ask again through our server (cached there).
+async function oaFetch(u){let r=null;try{r=await fetchT(u)}catch{}
+ if(!r||!r.ok){try{r=await fetchT(proxy(u),{},20000)}catch{}}
+ if(!r||!r.ok)throw r?r.status:"net";return r.json()}
 const ico=id=>`<svg class="i"><use href="#i-${id}"/></svg>`;
 
 // ---------- translation (Google Translate, batched + cached) ----------
@@ -502,7 +508,7 @@ async function flushTr(){const q=TQ.splice(0);const uniq=[...new Set(q.map(x=>x[
  for(const s of uniq){if(len+s.length>4000&&chunks.at(-1).length){chunks.push([]);len=0}chunks.at(-1).push(s);len+=s.length}
  await Promise.all(chunks.map(async c=>{try{
   const body=new URLSearchParams();c.forEach(s=>body.append("q",s));
-  const r=await fetch("https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=el",{method:"POST",body});
+  const r=await fetchT("https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=el",{method:"POST",body},12000);
   let j=await r.json();if(!Array.isArray(j))j=[j];
   c.forEach((s,i)=>{const v=Array.isArray(j[i])?j[i][0]:j[i];if(typeof v==="string"&&v)TC[s]=v})}catch{}}));
  q.forEach(([s,res])=>res(TC[s]||s));
@@ -589,7 +595,7 @@ async function fromOpenAlex(f){
  if(f.oa)flt+=`,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`;
  if(S.sort==="oa")flt+=",is_oa:true";
  const sort=S.sort==="top"?"cited_by_count:desc":"publication_date:desc";
- const j=await(await fetch(`https://api.openalex.org/works?filter=${flt}${Q()?"&search="+encodeURIComponent(Q()):""}&sort=${sort}&per_page=15&cursor=${S.cur.openalex||"*"}&mailto=synapse@example.com`)).json();
+ const j=await oaFetch(`https://api.openalex.org/works?filter=${flt}${Q()?"&search="+encodeURIComponent(Q()):""}&sort=${sort}&per_page=15&cursor=${S.cur.openalex||"*"}&mailto=synapse@example.com`);
  S.cur.openalex=j.meta?.next_cursor;if(!S.cur.openalex)S.done.openalex=1;
  return(j.results||[]).map(oaWork)}
 async function fromArxiv(f){
@@ -597,7 +603,7 @@ async function fromArxiv(f){
  if(S.sort==="top"){S.done.arxiv=1;return[]}
  const start=S.cur.arxiv||0;
  let q=f.kw?"("+f.kw.map(k=>`all:"${k}"`).join(" OR ")+")":"("+f.ax.map(c=>"cat:"+c).join(" OR ")+")";if(S.q)q+=` AND all:${S.q.split(/\s+/).join(" AND all:")}`;
- const txt=await(await fetch(proxy(`https://export.arxiv.org/api/query?search_query=${encodeURIComponent(q)}&sortBy=submittedDate&sortOrder=descending&start=${start}&max_results=12`))).text();
+ const txt=await(await fetchT(proxy(`https://export.arxiv.org/api/query?search_query=${encodeURIComponent(q)}&sortBy=submittedDate&sortOrder=descending&start=${start}&max_results=12`))).text();
  const x=new DOMParser().parseFromString(txt,"text/xml");const es=[...x.getElementsByTagName("entry")];
  S.cur.arxiv=start+12;if(!es.length)S.done.arxiv=1;
  const g=(e,tg)=>e.getElementsByTagName(tg)[0]?.textContent?.trim()||"";
@@ -608,7 +614,7 @@ async function fromEPMC(f){
  if(f.pmc===undefined)return[];
  let q=`FIRST_PDATE:[${day(S.days)} TO ${day(0)}] AND HAS_ABSTRACT:y AND SRC:MED`;if(f.pmc)q+=" AND "+f.pmc;if(Q())q+=` AND (${Q()})`;if(S.sort==="oa")q+=" AND OPEN_ACCESS:y";
  const sort=S.sort==="top"?"CITED desc":"P_PDATE_D desc";
- const j=await(await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&resultType=core&format=json&pageSize=12&sort=${encodeURIComponent(sort)}&cursorMark=${encodeURIComponent(S.cur.epmc||"*")}`)).json();
+ const j=await(await fetchT(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&resultType=core&format=json&pageSize=12&sort=${encodeURIComponent(sort)}&cursorMark=${encodeURIComponent(S.cur.epmc||"*")}`)).json();
  const nx=j.nextCursorMark;if(!nx||nx===S.cur.epmc)S.done.epmc=1;S.cur.epmc=nx;
  return(j.resultList?.result||[]).map(r=>item({src:"epmc",pmcid:r.isOpenAccess==="Y"?r.pmcid:"",id:r.doi?"https://doi.org/"+r.doi:"pmid:"+r.pmid,title:(r.title||"").replace(/<[^>]+>/g,""),abstract:(r.abstractText||"").replace(/<[^>]+>/g," "),
   authors:(r.authorList?.author||[]).map(a=>a.fullName),venue:r.journalInfo?.journal?.title||r.bookOrReportDetails?.publisher||"PubMed",date:r.firstPublicationDate,
@@ -617,7 +623,7 @@ async function fromEPMC(f){
 async function fromRxiv(f){
  if(!f.rx||S.sort!=="new"&&S.sort!=="oa"){S.done.rxiv=1;return[]}
  const[srv,cat]=f.rx;const c=S.cur.rxiv||0;
- const j=await(await fetch(proxy(`https://api.biorxiv.org/details/${srv}/${day(Math.min(S.days,7))}/${day(0)}/${c}/json`))).json();
+ const j=await(await fetchT(proxy(`https://api.biorxiv.org/details/${srv}/${day(Math.min(S.days,7))}/${day(0)}/${c}/json`))).json();
  const col=j.collection||[];S.cur.rxiv=c+col.length;if(col.length<100)S.done.rxiv=1;
  let out=col.filter(r=>!cat||r.category===cat);
  if(S.q){const q=S.q.toLowerCase();out=out.filter(r=>(r.title+r.abstract).toLowerCase().includes(q))}
@@ -812,7 +818,7 @@ function foreign(x){if(!x||x.length<40)return false;const letters=(x.match(/\p{L
  if(letters&&latin/letters<.6)return true;return(x.match(EN_SW)||[]).length/x.split(/\s+/).length<.07}
 async function englishFirst(items){const xs=items.filter(i=>(i.lang&&i.lang!=="en")||foreign(i.abstract)||(!i.abstract&&foreign(i.title)));
  await Promise.all(xs.map(async i=>{try{const body=new URLSearchParams();body.append("q",i.title||"");body.append("q",(i.abstract||"").slice(0,4800));
-  let j=await(await fetch("https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=en",{method:"POST",body})).json();if(!Array.isArray(j))j=[j];
+  let j=await(await fetchT("https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=en",{method:"POST",body},10000)).json();if(!Array.isArray(j))j=[j];
   const[T,A]=j,v=x=>Array.isArray(x)?x[0]:x,lang=(Array.isArray(A)&&A[1])||(Array.isArray(T)&&T[1])||i.lang||"";
   if(!lang||lang==="en")return;i.orig={title:i.title,abstract:i.abstract,lang};if(v(T))i.title=v(T);if(i.abstract&&v(A))i.abstract=v(A)}catch{}}))}
 const langName=c=>{try{return new Intl.DisplayNames([L],{type:"language"}).of(c)}catch{return c}};
@@ -820,27 +826,27 @@ const langName=c=>{try{return new Intl.DisplayNames([L],{type:"language"}).of(c)
 // ---------- feed engine ----------
 function active(){return Object.keys(SRC).filter(k=>SRC[k].on&&!S.done[k])}
 async function load(){
- if(S.loading||S.polling||S.view!=="feed")return;const srcs=active();
+ if(S.loading||S.view!=="feed")return;const srcs=active();
  if(!srcs.length){$("#status").textContent=S.items.length?t("caught"):t("none");return}
- S.loading=true;const g=S.gen;if(!S.items.length)$("#feed").innerHTML='<div class="skel"></div>'.repeat(3);$("#status").textContent=S.items.length?t("loading"):"";
- const res=await Promise.allSettled(srcs.map(k=>ADAPT[k](S.field)));
+ S.loading=true;const g=S.gen;let skel=!S.items.length,added=0;
+ if(skel)$("#feed").innerHTML='<div class="skel"></div>'.repeat(3);$("#status").textContent=S.items.length?t("loading"):"";
+ await Promise.all(srcs.map(async k=>{let got=[];try{got=await ADAPT[k](S.field)}catch{S.done[k]=1}
+  if(g!==S.gen)return;
+  const batch=(got||[]).filter(i=>{const key=(i.title||"").toLowerCase().slice(0,80);if(!i.title||S.seen.has(key))return false;S.seen.add(key);return true});
+  await englishFirst(batch);if(g!==S.gen||!batch.length)return;
+  if(skel){$("#feed").innerHTML="";skel=false}
+  added+=batch.length;show(batch);saveFS();renderFresh();trends()}));
  if(g!==S.gen)return;
- if(!S.items.length)$("#feed").innerHTML="";
- let batch=[];res.forEach((r,i)=>{if(r.status==="fulfilled")batch.push(...r.value);else S.done[srcs[i]]=1});
- batch=batch.filter(i=>{const k=(i.title||"").toLowerCase().slice(0,80);if(!i.title||S.seen.has(k))return false;S.seen.add(k);return true});
- await englishFirst(batch);if(g!==S.gen)return;
- if(S.sort==="top"){batch.sort((a,b)=>(b.cites||0)-(a.cites||0));batch.forEach(i=>{S.items.push(i);$("#feed").append(mark(post(i),i))})}
- else{
-  // newest first, sources interleaved within each day
-  const by={};batch.forEach(i=>(by[i.src]=by[i.src]||[]).push(i));Object.values(by).forEach(a=>a.sort((x,y)=>y.date.localeCompare(x.date)));
-  const q=Object.values(by),mixed=[];while(q.some(a=>a.length))q.forEach(a=>a.length&&mixed.push(a.shift()));
-  mixed.sort((a,b)=>dkey(b.date).localeCompare(dkey(a.date)));
-  const touched=new Set();mixed.forEach(i=>{S.items.push(i);const k=dkey(i.date);touched.add(k);section(k).querySelector(".dlist").append(mark(post(i),i))});
-  touched.forEach(dayStats)}
- batch.forEach(i=>{if(i.topic)S.topics[i.topic]=(S.topics[i.topic]||0)+1});
- saveFS();renderFresh();trends();S.loading=false;
+ if(skel)$("#feed").innerHTML="";
+ S.loading=false;renderFresh();
  $("#status").textContent=active().length?"":(S.items.length?t("caught"):t("none"));
- if(!batch.length&&active().length)load()}
+ if(!added&&active().length)load()}
+function show(batch){
+ if(S.sort==="top"){batch.sort((a,b)=>(b.cites||0)-(a.cites||0));batch.forEach(i=>{S.items.push(i);$("#feed").append(mark(post(i),i))})}
+ else{batch.sort((a,b)=>b.date.localeCompare(a.date));
+  const touched=new Set();batch.forEach(i=>{S.items.push(i);const k=dkey(i.date);touched.add(k);section(k).querySelector(".dlist").append(mark(post(i),i))});
+  touched.forEach(dayStats)}
+ batch.forEach(i=>{if(i.topic)S.topics[i.topic]=(S.topics[i.topic]||0)+1})}
 
 // which papers this device has already shown, so new ones stand out
 const FS=(()=>{try{return new Set(JSON.parse(localStorage.syn_fseen||"[]"))}catch{return new Set()}})();
@@ -881,7 +887,7 @@ function trends(){const top=Object.entries(S.topics).sort((a,b)=>b[1]-a[1]).slic
 // ---------- daily brief ----------
 const BC={};
 const OASEL="id,doi,display_name,abstract_inverted_index,authorships,primary_location,publication_date,open_access,cited_by_count,primary_topic";
-async function oaGet(u){for(let k=0;k<3;k++){const r=await fetch(u);if(r.status===429){await new Promise(z=>setTimeout(z,900*(k+1)));continue}if(!r.ok)throw r.status;return r.json()}throw 429}
+const oaGet=u=>oaFetch(u);
 const pct=x=>Math.round(x*100)+"%";
 async function briefField(f,d){const key=f.k+d;if(BC[key])return BC[key];
  const common=`has_abstract:true,type:article|preprint|review,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`;
@@ -985,7 +991,7 @@ const kws=()=>{try{return JSON.parse(localStorage.syn_kw||"[]")}catch{return[]}}
 function kwField(){const k=kws();return k.length?{k:"kw",n:"My topics",el:"Τα θέματά μου",c:"#0e7490",oa:"",kw:k,pmc:"",rx:null}:null}
 async function toEn(a){const g=a.filter(x=>/[\u0370-\u03ff\u1f00-\u1fff]/.test(x));if(!g.length)return a;
  try{const body=new URLSearchParams();g.forEach(x=>body.append("q",x));
-  let j=await(await fetch("https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en",{method:"POST",body})).json();if(!Array.isArray(j))j=[j];
+  let j=await(await fetchT("https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en",{method:"POST",body},10000)).json();if(!Array.isArray(j))j=[j];
   const m={};g.forEach((x,i)=>{const v=Array.isArray(j[i])?j[i][0]:j[i];m[x]=typeof v==="string"&&v?v:x});return a.map(x=>m[x]||x)}catch{return a}}
 function chipList(){const fl=follows()||[],kf=kwField();const base=fl.length?[merged(fl),...FIELDS.filter(f=>f.k!=="all")]:FIELDS;return kf?[base[0],kf,...base.slice(1)]:base}
 // papers per field in the last 2 days (one OpenAlex group_by call, cached for 30 minutes)
@@ -1032,12 +1038,12 @@ async function askPush(){if(CAP){try{const r=await BR("requestPermissions",{apis
 function sysNotify(title,body){try{const n=new Notification(title,{body,tag:"synapse"});n.onclick=()=>{window.focus();setView("notifs");reset()}}catch{}}
 const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
 function badge(){const n=notifs().filter(i=>i.isNew).length;$$(".cnt").forEach(c=>{c.textContent=n>99?"99+":n;c.style.display=n?"block":"none"});document.title=(n?`(${n}) `:"")+"SYNAPSE"}
-async function poll(announce=true){const fl=follows()||[],kf=kwField();if((!fl.length&&!kf)||S.loading||S.polling)return;S.polling=1;
- const keep={sort:S.sort,days:S.days,q:S.q,cur:S.cur,done:S.done,field:S.field};
- let got=[];
- for(const f of[fl.length?merged(fl):null,kf].filter(Boolean)){Object.assign(S,{sort:"new",days:3,q:"",cur:{},done:{},field:f});
-  try{const r=await Promise.allSettled([fromOpenAlex(f),fromArxiv(f),fromEPMC(f)]);r.forEach(x=>x.status==="fulfilled"&&got.push(...x.value))}catch{}}
- Object.assign(S,keep);S.polling=0;
+async function poll(announce=true){const fl=follows()||[],kw=kws();if((!fl.length&&!kw.length)||S.polling)return;S.polling=1;
+ const base=`https://api.openalex.org/works?filter=from_publication_date:${day(3)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review`,tail="&sort=publication_date:desc&per_page=25&mailto=synapse@example.com",urls=[];
+ if(fl.length){const f=merged(fl);if(f.oa)urls.push(base+`,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`+tail)}
+ if(kw.length)urls.push(base+tail+"&search="+encodeURIComponent(kw.map(k=>`"${k}"`).join(" OR ")));
+ const got=[];for(const u of urls){try{got.push(...((await oaFetch(u)).results||[]).map(oaWork))}catch{}}
+ S.polling=0;
  let seen;try{seen=new Set(JSON.parse(localStorage.syn_seen||"[]"))}catch{seen=new Set()}
  const first=!seen.size,fresh=got.filter(i=>i.title&&!seen.has(i.id));
  fresh.forEach(i=>seen.add(i.id));localStorage.syn_seen=JSON.stringify([...seen].slice(-3000));
@@ -1111,7 +1117,7 @@ $$("[data-view]").forEach(b=>b.onclick=()=>{const v=b.dataset.view;
 new IntersectionObserver(e=>{if(e[0].isIntersecting)load()},{rootMargin:"900px"}).observe($("#status"));
 applyLang();setView("feed");reset();trends();badge();
 if(!follows())openFollow();else setTimeout(()=>poll(true),4000);
-setInterval(()=>poll(true),5*60*1000);
+setInterval(()=>poll(true),20*60*1000);
 setInterval(()=>{if(S.view==="feed"&&!document.hidden)renderFresh()},60000);
 runnerCfg();
 // coming back to the app: refresh the feed if it is older than 2 hours (or show the "new papers" pill)
