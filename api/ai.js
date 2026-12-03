@@ -20,31 +20,37 @@ let found = null;
 async function models(key) {
   if (found) return found;
   try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(6000) });
     const j = await r.json();
     const ver = n => parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [])[1] || 0);
     const list = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
       .map(m => m.name.replace(/^models\//, ""))
       .filter(n => /^gemini-.*flash/.test(n) && !/image|tts|audio|live|vision|thinking|exp|embedding/.test(n))
       .sort((a, b) => ver(b) - ver(a) || /lite/.test(a) - /lite/.test(b) || /preview/.test(a) - /preview/.test(b));
+    console.log("gemini models:", r.status, list.join(", "));
     found = [...new Set(MODELS.slice(0, 1).concat(list.slice(0, 6), MODELS))];
   } catch { found = MODELS; }
   return found;
 }
 
 async function gemini(text, key) {
-  let last = "";
+  let last = "";const t0 = Date.now();
   for (const m of await models(key)) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+    if (Date.now() - t0 > 40000) break; // stay well inside the function time limit
+    let r;
+    try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 900 } }),
-    });
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 4096 } }),
+      signal: AbortSignal.timeout(25000),
+    }); } catch (e) { console.log("gemini", m, "timeout/error", String(e)); last = 504; continue; }
+    console.log("gemini", m, r.status, Date.now() - t0 + "ms");
     // model not available (404/400), busy (503/500) or its free limit used up (429): try the next model
     if (!r.ok) { last = r.status; if ([400, 404, 429, 500, 503].includes(r.status)) continue; const e = new Error(`gemini ${r.status}`); e.status = r.status; throw e; }
     const j = await r.json();
-    const out = (j.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
-    return JSON.parse(out.replace(/^```(json)?|```$/g, "").trim());
+    const out = (j.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || "").join("");
+    try { return JSON.parse(out.replace(/^```(json)?|```$/g, "").trim()); }
+    catch { console.log("gemini", m, "bad json", j.candidates?.[0]?.finishReason, out.slice(0, 120)); last = 502; continue; }
   }
   const e = new Error("gemini " + last); e.status = last === 429 || last === 503 ? 429 : 502; throw e;
 }
