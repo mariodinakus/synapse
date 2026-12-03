@@ -1,6 +1,7 @@
-// Daily quiz "Real or fake finding?": real recent papers; Gemini writes each paper's true finding in
-// plain words and a believable false twist, and the server shows one of the two. One Gemini call per
-// day and language, cached at the edge. Without AI it falls back to "Which science is this paper from?".
+// Quiz "Real or fake finding?": real recent papers; Gemini writes each paper's true finding in plain
+// words and a believable false twist, and the server shows one of the two. Up to 20 rounds of 10
+// questions a day (?r=0..19), each round one Gemini call per language, cached at the edge for everyone.
+// Without AI it falls back to "Which science is this paper from?".
 const { gemini, getJSON, abstractOf, clip, listOf, idxOf } = require("./_gemini");
 
 // OpenAlex fields that make good questions for non-experts, with their names
@@ -21,35 +22,35 @@ const rng = s => () => { s = (s * 1664525 + 1013904223) % 4294967296; return s /
 
 function prompt(ps, lang) {
   const L = lang === "el" ? "Greek" : "English";
-  return `Make a "real or fake finding?" science quiz for curious non-experts, in ${L}.\n\n${ps.map((p, i) => `#${i}\nTitle: ${p.title}\nAbstract: ${clip(p.abstract, 1500)}`).join("\n\n")}\n\nPick the 8 papers whose main result a teenager can understand. For each one write:\n- "real": the paper's actual main finding, one plain sentence (max 28 words), no jargon, faithful to the abstract.\n- "fake": a believable but WRONG version in the same style and length (flip the direction of the effect, change who or what was studied, or exaggerate it). It must be clearly false given the abstract.\n- "explain": one short sentence saying what the study really found and how.\nReply as JSON: {"qs":[{"i":0,"real":"...","fake":"...","explain":"..."}, ...]}`;
+  return `Make a "real or fake finding?" science quiz for curious non-experts, in ${L}.\n\n${ps.map((p, i) => `#${i}\nTitle: ${p.title}\nAbstract: ${clip(p.abstract, 1500)}`).join("\n\n")}\n\nPick the 10 papers whose main result a teenager can understand. For each one write:\n- "real": the paper's actual main finding, one plain sentence (max 28 words), no jargon, faithful to the abstract.\n- "fake": a believable but WRONG version in the same style and length (flip the direction of the effect, change who or what was studied, or exaggerate it). It must be clearly false given the abstract.\n- "explain": one short sentence saying what the study really found and how.\nReply as JSON: {"qs":[{"i":0,"real":"...","fake":"...","explain":"..."}, ...]}`;
 }
 
 const mem = new Map();
 module.exports = async (req, res) => {
   const lang = req.query?.lang === "en" ? "en" : "el";
   const now = new Date(), today = iso(now), d = /^\d{4}-\d{2}-\d{2}$/.test(req.query?.d || "") && Math.abs(new Date(req.query.d + "T12:00:00Z") - now) < 2 * 864e5 ? req.query.d : today;
-  const k = d + lang;
+  const r = Math.min(19, Math.max(0, parseInt(req.query?.r, 10) || 0)), k = d + lang + r;
   try {
     let body = mem.get(k);
     if (!body) {
-      const seed = +d.replace(/-/g, ""), R = rng(seed), end = new Date(new Date(d + "T00:00:00Z") - 864e5), start = new Date(+end - 20 * 864e5);
-      const j = await getJSON(`https://api.openalex.org/works?filter=from_publication_date:${iso(start)},to_publication_date:${iso(end)},has_abstract:true,type:article,language:en,primary_topic.field.id:${QF.map(x => "fields/" + x).join("|")}&sample=40&seed=${seed}&per_page=40&select=id,doi,display_name,abstract_inverted_index,primary_location,publication_date,primary_topic&mailto=synapse@example.com`);
+      const seed = +d.replace(/-/g, "") * 100 + r, R = rng(seed), end = new Date(new Date(d + "T00:00:00Z") - 864e5), start = new Date(+end - 30 * 864e5);
+      const j = await getJSON(`https://api.openalex.org/works?filter=from_publication_date:${iso(start)},to_publication_date:${iso(end)},has_abstract:true,type:article,language:en,primary_topic.field.id:${QF.map(x => "fields/" + x).join("|")}&sample=50&seed=${seed}&per_page=50&select=id,doi,display_name,abstract_inverted_index,primary_location,publication_date,primary_topic&mailto=synapse@example.com`);
       const ps = (j.results || []).map(w => ({ title: w.display_name, abstract: abstractOf(w.abstract_inverted_index), url: w.doi || w.id, venue: w.primary_location?.source?.display_name || "", date: w.publication_date, field: +String(w.primary_topic?.field?.id || "").split("/").pop() }))
-        .filter(p => p.title && !/zenodo|figshare|ssrn|preprints\.org/i.test(p.venue + " " + p.url) && english(p.title + " " + p.abstract) && p.title !== p.title.toUpperCase() && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 14);
+        .filter(p => p.title && !/zenodo|figshare|ssrn|preprints\.org/i.test(p.venue + " " + p.url) && english(p.title + " " + p.abstract) && p.title !== p.title.toUpperCase() && p.abstract.length > 500 && p.abstract.length < 4000 && p.title.length < 220 && FIELDS[p.field]).slice(0, 18);
       let qs = [], ai = false;
       if (ps.length && process.env.GEMINI_API_KEY) {
         try {
-          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 50000, full: true });
+          const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 50000, full: true, maxTokens: 8192 });
           const raw = listOf(g, "qs", "questions", "items");
-          qs = raw.map((q, n) => ({ ...q, i: idxOf(q, n) })).filter(q => ps[q.i] && good(q.real, lang) && good(q.fake, lang) && (!q.explain || good(q.explain, lang))).slice(0, 8).map(q => { const p = ps[q.i], truth = R() < .5;
+          qs = raw.map((q, n) => ({ ...q, i: idxOf(q, n) })).filter(q => ps[q.i] && good(q.real, lang) && good(q.fake, lang) && (!q.explain || good(q.explain, lang))).slice(0, 10).map(q => { const p = ps[q.i], truth = R() < .5;
             return { type: "tf", claim: clip(truth ? q.real : q.fake, 300), truth, real: clip(q.real, 300), explain: clip(q.explain, 300), title: p.title, url: p.url, venue: p.venue, date: p.date }; });
           ai = qs.length >= 4;
           if (!ai) console.log("quiz ai: unusable answer", JSON.stringify(g).slice(0, 400));
         } catch (e) { console.log("quiz ai", String(e)); }
       }
-      if (!ai) qs = ps.slice(0, 8).map(p => { const other = QF.filter(f => f !== p.field).sort(() => R() - .5).slice(0, 3), opts = [p.field, ...other].sort(() => R() - .5);
+      if (!ai) qs = ps.slice(0, 10).map(p => { const other = QF.filter(f => f !== p.field).sort(() => R() - .5).slice(0, 3), opts = [p.field, ...other].sort(() => R() - .5);
         return { type: "field", claim: p.title, options: opts.map(f => FIELDS[f][lang === "el" ? 1 : 0]), answer: opts.indexOf(p.field), title: p.title, url: p.url, venue: p.venue, date: p.date }; });
-      body = { date: d, ai, qs };
+      body = { date: d, round: r, last: r >= 19, ai, qs };
       if (ai) { if (mem.size > 20) mem.clear(); mem.set(k, body); }
     }
     res.setHeader("Cache-Control", body.ai ? "s-maxage=86400, stale-while-revalidate=3600" : "s-maxage=1800");
