@@ -252,6 +252,7 @@ main{min-width:0;padding-bottom:40px}
 .hl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
 .sc .bh{flex-wrap:wrap;row-gap:2px}.ssrc{font-size:11.5px;color:var(--mute);margin-left:auto}.gr{margin:10px 0 0;font-size:14px;font-weight:600}.snote{font-size:12px;margin:14px 2px}.skel.sm{height:90px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tag.buzz{background:color-mix(in srgb,#ff6600 14%,transparent);color:#c2410c;text-decoration:none;font-weight:600}.topintro{margin:4px 2px 0;color:var(--ink2);font-size:14px;line-height:1.5}.topsec .th2:first-child{margin-top:14px}
 .act.ex{color:var(--ok);font-weight:500}.act.ex.on{background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .bh .say{display:flex;align-items:center;gap:6px}.bh .say svg{width:16px;height:16px}.bh .say.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bh .say+.go{margin-left:0}
@@ -425,7 +426,7 @@ const TX={
   gRead:"How to read a paper",gReadT:"The question: what they set out to study. What they found: the main result. What we don't know yet: the limits, or where the result may not hold. We shorten the sentences and swap jargon for everyday words. The newest papers are marked \"New\". Tap a term or a label to see what it means, or \"In plain words\" for a simple explanation.",
   gBrief:"Daily brief",gBriefT:"For each science: the overall picture of the day, where it's heading (topics rising compared with the past month), what changes (key findings) and the limits we know.",
   gCare:"What to keep in mind",gCareT:"Everything is made automatically from the abstracts and Wikipedia, without AI. Greek is machine-translated. Indexes lag by 1–2 days. Always check the paper itself.",
-  related:"Related",relHead:"Related papers",noRel:"No related papers found yet.",citeApa:"Copy citation (APA)",citeBib:"Copy BibTeX",citeCopied:"Citation copied",progress:"Your reading",stToday:"Today",stWeek:"This week",stStreak:"Streak",stDays:n=>`${n} ${n===1?"day":"days"}`,stTip:"A paper counts as read when you spend a few seconds on it.",streakTip:n=>`${n}-day reading streak`,findOn:"Find it on",findTip:"Search for this paper on other sites: full text, the authors' profiles, related work.",terms:"Terms",noDef:"No explanation found for this term.",listen:"Listen",gGloss:"Labels on papers",
+  topIntro:"What got people talking: papers with the most votes and comments on Hacker News in the last two weeks, and this month's most cited papers.",hnHead:"💬 Being discussed now (Hacker News)",citedHead:"📚 Most cited this month (OpenAlex · Crossref)",hnPts:(p,c)=>`${p} votes · ${c} comments`,related:"Related",relHead:"Related papers",noRel:"No related papers found yet.",citeApa:"Copy citation (APA)",citeBib:"Copy BibTeX",citeCopied:"Citation copied",progress:"Your reading",stToday:"Today",stWeek:"This week",stStreak:"Streak",stDays:n=>`${n} ${n===1?"day":"days"}`,stTip:"A paper counts as read when you spend a few seconds on it.",streakTip:n=>`${n}-day reading streak`,findOn:"Find it on",findTip:"Search for this paper on other sites: full text, the authors' profiles, related work.",terms:"Terms",noDef:"No explanation found for this term.",listen:"Listen",gGloss:"Labels on papers",
   g_preprint:["Preprint","Shared before peer review. Results may change; treat as early evidence."],
   g_meta:["Meta-analysis","Pools the numbers from many earlier studies. Usually the strongest kind of evidence."],
   g_sysrev:["Systematic review","Collects all studies on a question with a fixed method, so nothing is cherry-picked."],
@@ -464,7 +465,7 @@ const TX={
   gRead:"Πώς διαβάζεις μια δημοσίευση",gReadT:"Το ερώτημα: τι εξετάζουν. Τι βρήκαν: το βασικό αποτέλεσμα. Τι δεν ξέρουμε ακόμα: τα όρια, ή πού μπορεί να μην ισχύει. Κόβουμε τις μεγάλες προτάσεις και αλλάζουμε την ορολογία με απλές λέξεις. Οι πιο νέες δημοσιεύσεις έχουν την ένδειξη «Νέο». Πάτα έναν όρο ή μια ετικέτα για να δεις τι σημαίνει, ή «Με απλά λόγια» για μια απλή εξήγηση.",
   gBrief:"Ημερήσια σύνοψη",gBriefT:"Για κάθε επιστήμη: η γενική εικόνα της ημέρας, πού πάμε (θέματα που ανεβαίνουν σε σχέση με τον τελευταίο μήνα), τι αλλάζει (βασικά ευρήματα) και τα όρια που ξέρουμε.",
   gCare:"Τι να προσέχεις",gCareT:"Όλα φτιάχνονται αυτόματα από τις περιλήψεις και το Wikipedia, χωρίς AI. Τα ελληνικά είναι αυτόματη μετάφραση. Οι βάσεις καθυστερούν 1–2 μέρες. Έλεγχε πάντα την ίδια τη δημοσίευση.",
-  related:"Σχετικά",relHead:"Σχετικές δημοσιεύσεις",noRel:"Δεν βρέθηκαν σχετικές δημοσιεύσεις ακόμα.",citeApa:"Αντιγραφή παραπομπής (APA)",citeBib:"Αντιγραφή BibTeX",citeCopied:"Η παραπομπή αντιγράφηκε",progress:"Η ανάγνωσή σου",stToday:"Σήμερα",stWeek:"Αυτή την εβδομάδα",stStreak:"Σερί",stDays:n=>`${n} ${n===1?"μέρα":"μέρες"}`,stTip:"Μια δημοσίευση μετράει ως διαβασμένη όταν μείνεις σε αυτή λίγα δευτερόλεπτα.",streakTip:n=>`${n} μέρες συνεχόμενης ανάγνωσης`,findOn:"Βρες το σε",findTip:"Ψάξε τη δημοσίευση σε άλλα sites: πλήρες κείμενο, προφίλ των συγγραφέων, σχετικές εργασίες.",terms:"Όροι",noDef:"Δεν βρέθηκε εξήγηση για αυτόν τον όρο.",listen:"Άκου",gGloss:"Οι ετικέτες στις δημοσιεύσεις",
+  topIntro:"Αυτά που ακούστηκαν: οι δημοσιεύσεις με τις περισσότερες ψήφους και σχόλια στο Hacker News τις τελευταίες δύο εβδομάδες, και οι πιο αναφερόμενες του μήνα.",hnHead:"💬 Συζητιούνται τώρα (Hacker News)",citedHead:"📚 Οι πιο αναφερόμενες του μήνα (OpenAlex · Crossref)",hnPts:(p,c)=>`${p} ψήφοι · ${c} σχόλια`,related:"Σχετικά",relHead:"Σχετικές δημοσιεύσεις",noRel:"Δεν βρέθηκαν σχετικές δημοσιεύσεις ακόμα.",citeApa:"Αντιγραφή παραπομπής (APA)",citeBib:"Αντιγραφή BibTeX",citeCopied:"Η παραπομπή αντιγράφηκε",progress:"Η ανάγνωσή σου",stToday:"Σήμερα",stWeek:"Αυτή την εβδομάδα",stStreak:"Σερί",stDays:n=>`${n} ${n===1?"μέρα":"μέρες"}`,stTip:"Μια δημοσίευση μετράει ως διαβασμένη όταν μείνεις σε αυτή λίγα δευτερόλεπτα.",streakTip:n=>`${n} μέρες συνεχόμενης ανάγνωσης`,findOn:"Βρες το σε",findTip:"Ψάξε τη δημοσίευση σε άλλα sites: πλήρες κείμενο, προφίλ των συγγραφέων, σχετικές εργασίες.",terms:"Όροι",noDef:"Δεν βρέθηκε εξήγηση για αυτόν τον όρο.",listen:"Άκου",gGloss:"Οι ετικέτες στις δημοσιεύσεις",
   g_preprint:["Προδημοσίευση","Δημοσιεύτηκε πριν την κρίση από ειδικούς. Τα αποτελέσματα μπορεί να αλλάξουν· είναι πρώιμη ένδειξη."],
   g_meta:["Μετα-ανάλυση","Συνδυάζει τα δεδομένα πολλών προηγούμενων μελετών. Συνήθως η ισχυρότερη μορφή τεκμηρίωσης."],
   g_sysrev:["Συστηματική ανασκόπηση","Συγκεντρώνει όλες τις μελέτες για ένα ερώτημα με σταθερή μέθοδο, ώστε να μη διαλέγονται μόνο οι βολικές."],
@@ -490,7 +491,8 @@ const t=k=>TX[L][k]??TX.en[k];
 const LOC=()=>L==="el"?"el-GR":"en-GB";
 
 // ---------- config ----------
-const SRC={openalex:{name:"OpenAlex",on:true},arxiv:{name:"arXiv",on:true},epmc:{name:"Europe PMC",on:true},rxiv:{name:"bioRxiv / medRxiv",on:true},crossref:{name:"Crossref",on:true},s2:{name:"Semantic Scholar",on:true},osf:{name:"OSF Preprints",on:true}};
+const SRC={openalex:{name:"OpenAlex",on:true},arxiv:{name:"arXiv",on:true},epmc:{name:"Europe PMC",on:true},rxiv:{name:"bioRxiv / medRxiv",on:true},crossref:{name:"Crossref",on:true},s2:{name:"Semantic Scholar",on:true},osf:{name:"OSF Preprints",on:true},hn:{name:"Hacker News",on:true,top:1},cited:{name:"OpenAlex · Crossref",on:true,top:1}};
+const TOPF={k:"top",n:"🔥 Top",el:"🔥 Τοπ",c:"#e11d48",top:1};
 // extra sources per field: words for Crossref, Semantic Scholar fields of study, OSF preprint servers
 const XF={all:{osf:["psyarxiv"]},ai:{cr:["machine learning","artificial intelligence","neural network","deep learning","large language model"],s2:"Computer Science"},econ:{cr:["economic","economics","finance","financial","monetary","inflation"],s2:"Economics,Business"},phys:{cr:["quantum","physics","particle","cosmology","gravitational"],s2:"Physics"},math:{cr:["mathematics","theorem","algebra","probability","geometry"],s2:"Mathematics"},med:{cr:["clinical","patients","disease","treatment","therapy"],s2:"Medicine"},bio:{cr:["genome","gene","cell","protein","species"],s2:"Biology"},neuro:{cr:["brain","neuron","neural","cognitive","neuroscience"],s2:"Psychology",osf:["psyarxiv"]},earth:{cr:["climate","ocean","atmosphere","earthquake","ecosystem"],s2:"Environmental Science,Geology",osf:["eartharxiv"]},soc:{cr:["society","social","political","education","inequality"],s2:"Sociology,Political Science,Education",osf:["socarxiv","psyarxiv"]},chem:{cr:["chemistry","chemical","catalyst","molecule","synthesis"],s2:"Chemistry,Materials Science"}};
 // field: label (en/el), color, OpenAlex field ids, arXiv categories, Europe PMC query, bio/medRxiv server+category
@@ -686,6 +688,32 @@ async function fromOSF(f){
   venue:OSFN[pv]||pv,date:(a.date_published||"").slice(0,10),url:d.links?.html,oa:true,preprint:true,topic:subj[0]||"",terms:[...subj,...(a.tags||[])].slice(0,6)})})
   .filter(i=>i.title&&i.abstract.length>150&&(!ws||hits(i,ws)))}
 const ADAPT={openalex:fromOpenAlex,arxiv:fromArxiv,epmc:fromEPMC,rxiv:fromRxiv,crossref:fromCrossref,s2:fromS2,osf:fromOSF};
+// ---------- Top: what got people talking ----------
+const HND=["arxiv.org","nature.com","science.org","biorxiv.org","medrxiv.org","doi.org","pnas.org","cell.com","thelancet.com","nejm.org","plos.org","springer.com","acm.org","wiley.com","frontiersin.org","pubmed.ncbi.nlm.nih.gov","openreview.net","sciencedirect.com","bmj.com","jamanetwork.com","royalsocietypublishing.org","iacr.org"];
+const paperDoi=u=>{let m=u.match(/nature\.com\/articles\/(s[\w-]+|nature\d+|ncomms\d+)/i);if(m)return"10.1038/"+m[1];
+ m=u.match(/10\.\d{4,9}\/[^\s?#&]+/);return m?decodeURIComponent(m[0]).replace(/\.(full|pdf|abstract)(\.pdf)?$|\/(full|abstract|pdf)$|v\d+$/i,""):null};
+const arxivId=u=>(u.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5})/)||[])[1];
+async function fromHN(){S.done.hn=1;const since=Math.floor(Date.now()/1e3)-14*864e2;
+ const res=await Promise.all(HND.map(d=>oaFetch(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(d)}&restrictSearchableAttributes=url&tags=story&numericFilters=${encodeURIComponent(`created_at_i>${since},points>20`)}&hitsPerPage=30&attributesToRetrieve=title,url,points,num_comments,objectID,created_at`).then(j=>j.hits||[]).catch(()=>[])));
+ const seen=new Set(),hits=res.flat().filter(h=>h.url&&!seen.has(h.objectID)&&seen.add(h.objectID)&&(arxivId(h.url)||paperDoi(h.url)||/openreview\.net\/forum|pubmed|iacr\.org\/\d{4}\//.test(h.url)))
+  .sort((a,b)=>b.points-a.points).slice(0,30);
+ if(!hits.length)return[];
+ const ax=[...new Set(hits.map(h=>arxivId(h.url)).filter(Boolean))],dois=[...new Set(hits.filter(h=>!arxivId(h.url)).map(h=>paperDoi(h.url)).filter(Boolean))];
+ const byAx={},byDoi={};
+ await Promise.all([
+  ax.length&&fetchT(proxy(`https://export.arxiv.org/api/query?id_list=${ax.join(",")}&max_results=${ax.length}`)).then(r=>r.text()).then(txt=>{const x=new DOMParser().parseFromString(txt,"text/xml"),g=(e,tg)=>e.getElementsByTagName(tg)[0]?.textContent?.trim()||"";
+   [...x.getElementsByTagName("entry")].forEach(e=>{const id=(g(e,"id").match(/abs\/(\d{4}\.\d{4,5})/)||[])[1];if(!id)return;const cat=e.getElementsByTagName("arxiv:primary_category")[0]?.getAttribute("term")||"";
+    byAx[id]=item({src:"arxiv",id:g(e,"id"),title:g(e,"title").replace(/\s+/g," "),abstract:g(e,"summary"),authors:[...e.getElementsByTagName("author")].map(a=>g(a,"name")),venue:"arXiv · "+cat,date:g(e,"published").slice(0,10),url:g(e,"id"),arxiv:id,oa:true,topic:cat,preprint:true,terms:ARX[cat]?[ARX[cat]]:[]})})}).catch(()=>{}),
+  dois.length&&oaFetch(`https://api.openalex.org/works?filter=doi:${dois.map(encodeURIComponent).join("|")}&per_page=50&mailto=synapse@example.com`).then(j=>(j.results||[]).forEach(w=>{byDoi[(w.doi||"").replace(/^https:\/\/doi\.org\//,"").toLowerCase()]=oaWork(w)})).catch(()=>{})]);
+ return hits.map(h=>{const a=arxivId(h.url),d=paperDoi(h.url);let it=a?byAx[a]:d?byDoi[d.toLowerCase()]:null;
+  if(!it)it=item({src:"hn",id:h.url,title:h.title,venue:new URL(h.url).hostname.replace(/^www\./,""),date:h.created_at.slice(0,10),url:h.url});
+  return{...it,src:it.src==="hn"?"hn":it.src,buzz:{pts:h.points,cm:h.num_comments,id:h.objectID},_sec:"hn"}})}
+async function fromCited(){S.done.cited=1;const A=day(30);
+ const [o,c]=await Promise.all([oaFetch(`https://api.openalex.org/works?filter=from_publication_date:${A},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review&sort=cited_by_count:desc&per_page=10&mailto=synapse@example.com`).then(j=>(j.results||[]).map(oaWork)).catch(()=>[]),
+  oaFetch(`https://api.crossref.org/works?filter=from-pub-date:${A},until-pub-date:${day(0)},has-abstract:true,type:journal-article&sort=is-referenced-by-count&order=desc&rows=10&select=DOI,title,abstract,author,container-title,published,subject,is-referenced-by-count,license,URL&mailto=synapse@example.com`)
+   .then(j=>(j.message?.items||[]).map(r=>{const dp=(r.published?.["date-parts"]||[[]])[0];return item({src:"crossref",id:"https://doi.org/"+r.DOI,title:untag((r.title||[])[0]),abstract:untag(r.abstract),authors:(r.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(" ")).filter(Boolean),venue:untag((r["container-title"]||[])[0])||"Crossref",date:dp.length===3?dp.map((n,k)=>k?String(n).padStart(2,"0"):n).join("-"):day(0),url:"https://doi.org/"+r.DOI,cites:r["is-referenced-by-count"],topic:(r.subject||[])[0]||"",terms:r.subject||[]})})).catch(()=>[])]);
+ return[...o,...c].filter(i=>i.title&&i.cites>0).sort((a,b)=>b.cites-a.cites).map(i=>({...i,_sec:"cited"}))}
+ADAPT.hn=fromHN;ADAPT.cited=fromCited;
 
 // ---------- dates ----------
 const dkey=d=>{const k=(d||"").slice(0,10);return k>day(0)?day(0):k};
@@ -796,7 +824,7 @@ async function shareCard(it){const d=digest(it.abstract);const[title,find,topic]
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="synapse.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
 // ---------- post card ----------
-const fieldColor=it=>(S.view==="feed"&&S.field.k!=="all"&&S.field.k!=="follow")?S.field.c:({openalex:"#2563eb",arxiv:"#b31b1b",epmc:"#0f766e",rxiv:"#c2410c",crossref:"#d97706",s2:"#1857b6",osf:"#3f8fbf"})[it.src]||"var(--acc)";
+const fieldColor=it=>(S.view==="feed"&&S.field.k!=="all"&&S.field.k!=="follow")?S.field.c:({openalex:"#2563eb",arxiv:"#b31b1b",epmc:"#0f766e",rxiv:"#c2410c",crossref:"#d97706",s2:"#1857b6",osf:"#3f8fbf",hn:"#ff6600"})[it.src]||"var(--acc)";
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);e.target._vis?.forEach(f=>f())}}),{rootMargin:"300px"});
 function post(it){
  const ev=evidence(it),terms=[...new Set((it.terms||[]).map(x=>x.trim()).filter(x=>x&&x.length<60))].slice(0,4);
@@ -804,7 +832,7 @@ function post(it){
  const au=it.authors.slice(0,3).join(", ")+(it.authors.length>3?` +${it.authors.length-3}`:"");
  const el=document.createElement("article");el.className="post";el.style.setProperty("--fc",fieldColor(it));
  el.innerHTML=`<div class="meta"><span class="dot"></span><span class="venue"></span><span>·</span><span>${esc(SRC[it.src].name)}</span><span>·</span><time>${esc(dAgo(dkey(it.date)))}</time>${!it.isNew&&dkey(it.date)>=day(1)?`<span class="tag fresh">${t("isNew")}</span>`:""}
-   ${it.oa?`<span class="tag oa">${t("oa")}</span>`:""}${it.orig?`<span class="tag" title="${esc(it.orig.title)}">${esc(t("fromLang")(langName(it.orig.lang)))}</span>`:""}${it.isNew?`<span class="tag new">${t("isNew")}</span>`:""}</div>
+   ${it.buzz?`<a class="tag buzz" href="https://news.ycombinator.com/item?id=${esc(it.buzz.id)}" target="_blank" rel="noopener">🔥 ${esc(t("hnPts")(it.buzz.pts,it.buzz.cm))}</a>`:""}${it.oa?`<span class="tag oa">${t("oa")}</span>`:""}${it.orig?`<span class="tag" title="${esc(it.orig.title)}">${esc(t("fromLang")(langName(it.orig.lang)))}</span>`:""}${it.isNew?`<span class="tag new">${t("isNew")}</span>`:""}</div>
   <div class="evs">${(lv=>lv?`<span class="lv" title="${t("lvlTip")}"><b>${"●".repeat(lv.k)}${"○".repeat(3-lv.k)}</b> ${t("lvl"+lv.k)} · ${lv.min}′</span>`:"")(level(it))}${ev.map(e=>`<button class="ev ev-${e.k}" data-g="${e.k}">${esc(e.label)}</button>`).join("")}</div>
   <h3 class="ttl"><a href="${esc(it.url)}" target="_blank" rel="noopener" data-x></a></h3>
   <div class="au">${esc(au)}${it.topic?` · <span data-x class="tp"></span>`:""}</div>
@@ -903,7 +931,7 @@ async function englishFirst(items){const xs=items.filter(i=>(i.lang&&i.lang!=="e
 const langName=c=>{try{return new Intl.DisplayNames([L],{type:"language"}).of(c)}catch{return c}};
 
 // ---------- feed engine ----------
-function active(){return Object.keys(SRC).filter(k=>SRC[k].on&&!S.done[k])}
+function active(){return Object.keys(SRC).filter(k=>SRC[k].on&&!S.done[k]&&!!SRC[k].top===!!S.field.top)}
 async function load(){
  if(S.loading||S.view!=="feed")return;const srcs=active();
  if(!srcs.length){$("#status").textContent=S.items.length?t("caught"):t("none");return}
@@ -922,6 +950,10 @@ async function load(){
  $("#status").textContent=active().length?"":(S.items.length?t("caught"):t("none"));
  if(!added&&active().length)load()}
 function show(batch){
+ if(S.field.top){const sec=batch[0]._sec;let box=$(`#feed .topsec[data-s="${sec}"]`);
+  if(!box){box=document.createElement("section");box.className="topsec";box.dataset.s=sec;box.innerHTML=`<h2 class="th2">${t(sec==="hn"?"hnHead":"citedHead")}</h2>`;
+   if(sec==="hn")$("#feed").prepend(box);else $("#feed").append(box)}
+  batch.forEach(i=>{S.items.push(i);const p=mark(post(i),i);p.style.marginTop="12px";box.append(p)});return}
  if(S.sort==="top"){batch.sort((a,b)=>(b.cites||0)-(a.cites||0));batch.forEach(i=>{S.items.push(i);$("#feed").append(mark(post(i),i))})}
  else{batch.sort((a,b)=>b.date.localeCompare(a.date));
   const touched=new Set();batch.forEach(i=>{S.items.push(i);const k=dkey(i.date);touched.add(k);section(k).querySelector(".dlist").append(mark(post(i),i))});
@@ -988,6 +1020,7 @@ function reset(){S.gen++;S.loading=false;S.items=[];S.loadedAt=Date.now();S.unse
  if(S.view!=="feed"){const o=Object.values(store(S.view==="saved"?"syn_saved":"syn_liked"));setHead(t(S.view));
   list(o);$("#status").textContent=o.length?"":t("empty");return}
  setHead(S.field.k==="all"?t("forYou"):fname(S.field),t("feedSub"));chips();guide();renderFresh();
+ if(S.field.top){const p=document.createElement("p");p.className="topintro";p.textContent=t("topIntro");$("#top").append(p)}
  if(S.field.oa&&S.field.k!=="all"&&S.field.k!=="follow"&&!S.q)briefCard(S.field,[day(1),day(2),day(3)],$("#top")).run();
  load()}
 function trends(){const top=Object.entries(S.topics).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -1175,7 +1208,7 @@ async function toEn(a){const g=a.filter(x=>/[\u0370-\u03ff\u1f00-\u1fff]/.test(x
  try{const body=new URLSearchParams();g.forEach(x=>body.append("q",x));
   let j=await(await fetchT("https://translate.googleapis.com/translate_a/t?client=gtx&sl=el&tl=en",{method:"POST",body},10000)).json();if(!Array.isArray(j))j=[j];
   const m={};g.forEach((x,i)=>{const v=Array.isArray(j[i])?j[i][0]:j[i];m[x]=typeof v==="string"&&v?v:x});return a.map(x=>m[x]||x)}catch{return a}}
-function chipList(){const fl=follows()||[],kf=kwField();const base=fl.length?[merged(fl),...FIELDS.filter(f=>f.k!=="all")]:FIELDS;return kf?[base[0],kf,...base.slice(1)]:base}
+function chipList(){const fl=follows()||[],kf=kwField();const base=fl.length?[merged(fl),...FIELDS.filter(f=>f.k!=="all")]:FIELDS;return kf?[base[0],kf,TOPF,...base.slice(1)]:[base[0],TOPF,...base.slice(1)]}
 // papers per field in the last 2 days (one OpenAlex group_by call, cached for 30 minutes)
 async function fieldCounts(){if(S.counts&&Date.now()-S.counts.t<18e5)return S.counts.c;
  const j=await oaGet(`https://api.openalex.org/works?filter=from_publication_date:${day(1)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review&group_by=primary_topic.field.id&mailto=synapse@example.com`);
@@ -1184,7 +1217,7 @@ const fcount=(f,c)=>f.oa?f.oa.split("|").reduce((a,x)=>a+(c[x]||0),0):Object.val
 function chips(){const ls=chipList();
  $("#chiph").textContent=t("fieldsHead");
  $("#chips").innerHTML=ls.map(f=>`<button class="chip${f.k===S.field.k?" on":""}" data-k="${f.k}" style="--fc:${f.c}"><b>${esc(fname(f))}</b><small data-c="${f.k}">${f.kw?esc((localStorage.syn_kw_raw||f.kw.join(", ")).slice(0,26)):""}</small></button>`).join("");
- fieldCounts().then(c=>ls.forEach(f=>{if(f.kw)return;const e=$(`#chips small[data-c="${f.k}"]`),n=fcount(f,c);if(e&&n)e.innerHTML=t("nNew")(n)})).catch(()=>{});
+ fieldCounts().then(c=>ls.forEach(f=>{if(f.kw||f.top)return;const e=$(`#chips small[data-c="${f.k}"]`),n=fcount(f,c);if(e&&n)e.innerHTML=t("nNew")(n)})).catch(()=>{});
  $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.field=ls.find(f=>f.k===b.dataset.k);reset()};
  $("#chips .on")?.scrollIntoView({block:"nearest",inline:"nearest"})}
 function openFollow(){const sel=new Set(follows()||[]);
@@ -1290,7 +1323,7 @@ $$(".langsw button").forEach(b=>b.onclick=()=>{if(L===b.dataset.lang)return;L=b.
 $$(".tab").forEach(x=>x.onclick=()=>{$$(".tab").forEach(y=>y.classList.toggle("on",y===x));S.sort=x.dataset.sort;reset()});
 $$("#win button").forEach(b=>b.onclick=()=>{$$("#win button").forEach(x=>x.classList.toggle("on",x===b));S.days=+b.dataset.d;if(S.view!=="feed")setView("feed");reset()});
 let qt;$$(".q").forEach(q=>q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=q.value.trim();$$(".q").forEach(o=>o!==q&&(o.value=q.value));if(S.view!=="feed")setView("feed");reset()},500)});
-$("#srcBox").innerHTML=Object.entries(SRC).map(([k,s])=>`<label><input type="checkbox" data-s="${k}" checked> ${s.name}</label>`).join("");
+$("#srcBox").innerHTML=Object.entries(SRC).filter(([k,s])=>!s.top).map(([k,s])=>`<label><input type="checkbox" data-s="${k}" checked> ${s.name}</label>`).join("");
 $$("#srcBox input").forEach(c=>c.onchange=()=>{SRC[c.dataset.s].on=c.checked;if(S.view==="feed")reset()});
 function setView(v){S.view=v;$$("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v))}
 $$("[data-view]").forEach(b=>b.onclick=()=>{const v=b.dataset.view;
