@@ -1,7 +1,7 @@
 // Weekly Top 5: the five papers people talked about most during one week (Monday to Sunday),
 // ranked by Hacker News votes, each explained in plain words by Gemini (one call per edition and
 // language). The answer is cached at the edge, so the whole app shares one result per week.
-const { gemini, getJSON, getText, abstractOf, clip } = require("./_gemini");
+const { gemini, getJSON, getText, abstractOf, clip, listOf, idxOf } = require("./_gemini");
 
 const HND = ["arxiv.org", "nature.com", "science.org", "biorxiv.org", "medrxiv.org", "doi.org", "pnas.org", "cell.com", "thelancet.com", "nejm.org", "plos.org", "springer.com", "acm.org", "wiley.com", "frontiersin.org", "pubmed.ncbi.nlm.nih.gov", "openreview.net", "sciencedirect.com", "bmj.com", "jamanetwork.com", "royalsocietypublishing.org", "iacr.org"];
 const paperDoi = u => { let m = u.match(/nature\.com\/articles\/(s[\w-]+|nature\d+|ncomms\d+)/i); if (m) return "10.1038/" + m[1];
@@ -59,11 +59,13 @@ module.exports = async (req, res) => {
     if (!body) {
       const items = await topWeek(ed);
       let ai = false;
+      console.log("weekly", iso(ed.sun), lang, items.length, "papers");
       if (items.length && process.env.GEMINI_API_KEY) {
         try {
           const j = await gemini(prompt(items, lang), process.env.GEMINI_API_KEY, { budget: 40000 });
-          (j.items || []).forEach((x, n) => { const p = items[Number.isInteger(x.i) ? x.i : n]; if (p) Object.assign(p, { plain: clip(x.title, 160), simple: clip(x.simple, 500), why: clip(x.why, 300) }); });
+          listOf(j, "items", "papers").forEach((x, n) => { const p = items[idxOf(x, n)]; if (p) Object.assign(p, { plain: clip(x.title, 160), simple: clip(x.simple, 500), why: clip(x.why, 300) }); });
           ai = items.some(p => p.simple);
+          if (!ai) console.log("weekly ai: unusable answer", JSON.stringify(j).slice(0, 400));
         } catch (e) { console.log("weekly ai", String(e)); }
       }
       items.forEach(p => { p.abstract = clip(p.abstract, 2500); });

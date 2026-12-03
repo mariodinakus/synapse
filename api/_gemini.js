@@ -52,6 +52,9 @@ const UA = { "User-Agent": "SYNAPSE (science feed; +https://synapse-pi-one-50.ve
 async function getJSON(u, ms = 12000) { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(u.split("?")[0] + " " + r.status); return r.json(); }
 async function getText(u, ms = 12000) { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(u.split("?")[0] + " " + r.status); return r.text(); }
 const abstractOf = inv => { if (!inv) return ""; const ws = []; for (const [k, v] of Object.entries(inv)) v.forEach(i => ws[i] = k); return ws.join(" "); };
+// the list in a JSON answer, whatever key the model put it under; and an item's index (0, "0", "#0")
+const listOf = (j, ...keys) => Array.isArray(j) ? j : (keys.map(k => j && j[k]).find(Array.isArray) || Object.values(j || {}).find(Array.isArray) || []);
+const idxOf = (x, n) => { const v = parseInt(String(x?.i ?? x?.index ?? x?.id ?? n).replace(/[^\d]/g, ""), 10); return Number.isFinite(v) ? v : n; };
 const clip = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 
-module.exports = { gemini, getJSON, getText, abstractOf, clip };
+module.exports = { gemini, getJSON, getText, abstractOf, clip, listOf, idxOf };

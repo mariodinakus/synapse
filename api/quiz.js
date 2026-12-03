@@ -1,7 +1,7 @@
 // Daily quiz "Real or fake finding?": real recent papers; Gemini writes each paper's true finding in
 // plain words and a believable false twist, and the server shows one of the two. One Gemini call per
 // day and language, cached at the edge. Without AI it falls back to "Which science is this paper from?".
-const { gemini, getJSON, abstractOf, clip } = require("./_gemini");
+const { gemini, getJSON, abstractOf, clip, listOf, idxOf } = require("./_gemini");
 
 // OpenAlex fields that make good questions for non-experts, with their names
 const FIELDS = {
@@ -38,9 +38,11 @@ module.exports = async (req, res) => {
       if (ps.length && process.env.GEMINI_API_KEY) {
         try {
           const g = await gemini(prompt(ps, lang), process.env.GEMINI_API_KEY, { budget: 40000 });
-          qs = (g.qs || []).filter(q => ps[q.i] && q.real && q.fake).slice(0, 8).map(q => { const p = ps[q.i], truth = R() < .5;
+          const raw = listOf(g, "qs", "questions", "items");
+          qs = raw.map((q, n) => ({ ...q, i: idxOf(q, n) })).filter(q => ps[q.i] && q.real && q.fake).slice(0, 8).map(q => { const p = ps[q.i], truth = R() < .5;
             return { type: "tf", claim: clip(truth ? q.real : q.fake, 300), truth, real: clip(q.real, 300), explain: clip(q.explain, 300), title: p.title, url: p.url, venue: p.venue, date: p.date }; });
           ai = qs.length >= 4;
+          if (!ai) console.log("quiz ai: unusable answer", JSON.stringify(g).slice(0, 400));
         } catch (e) { console.log("quiz ai", String(e)); }
       }
       if (!ai) qs = ps.slice(0, 8).map(p => { const other = QF.filter(f => f !== p.field).sort(() => R() - .5).slice(0, 3), opts = [p.field, ...other].sort(() => R() - .5);
