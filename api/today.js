@@ -18,19 +18,17 @@ async function onThisDay(mm, dd) {
   const seen = new Set();
   return rows.filter(r => r.year && r.text && !seen.has(r.text) && seen.add(r.text));
 }
-// the NASA API is often slow: fall back to reading the APOD web page itself
-async function apodPage() {
-  const h = await getText("https://apod.nasa.gov/apod/astropix.html", 8000), strip = x => String(x || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
-  const img = (h.match(/<IMG SRC="([^"]+)"/i) || [])[1], vid = (h.match(/<iframe[^>]+src="([^"]+)"/i) || [])[1];
-  const title = strip((h.match(/<center>\s*<b>([\s\S]*?)<\/b>/i) || [])[1]);
-  const text = strip((h.match(/Explanation:\s*<\/b>([\s\S]*?)<p>\s*<center>/i) || h.match(/Explanation:([\s\S]*?)<p>/i) || [])[1]);
-  if (!title || (!img && !vid)) throw new Error("apod page");
-  return { date: "", title, text: clip(text, 1400), img: img ? new URL(img, "https://apod.nasa.gov/apod/").href : "", video: vid || "", credit: "" };
+// NASA's picture of the day; its API is often slow, so the fallback is Wikimedia Commons' picture of the day
+async function potd(y, mm, dd) {
+  const j = await getJSON(`https://en.wikipedia.org/api/rest_v1/feed/featured/${y}/${mm}/${dd}`, 10000), im = j.image;
+  if (!im) throw new Error("no potd");
+  const strip = x => String(x || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return { src: "wiki", date: `${y}-${mm}-${dd}`, title: strip(im.title).replace(/^File:/, "").replace(/\.[a-z]+$/i, ""), text: clip(strip(im.description?.text), 1000), img: im.thumbnail?.source || im.image?.source || "", video: "", credit: clip(strip(im.artist?.text), 80), url: im.file_page || "" };
 }
-async function apod() {
-  const j = await getJSON(`https://api.nasa.gov/planetary/apod?api_key=${process.env.NASA_API_KEY || "DEMO_KEY"}&thumbs=true`, 7000).catch(() => null);
-  if (!j || (!j.url && !j.hdurl)) return apodPage();
-  return { date: j.date, title: j.title || "", text: clip(j.explanation, 1400), img: j.media_type === "image" ? (j.url || j.hdurl) : (j.thumbnail_url || ""), video: j.media_type === "video" ? j.url : "", credit: clip(j.copyright, 80) };
+async function apod(y, mm, dd) {
+  const j = await getJSON(`https://api.nasa.gov/planetary/apod?api_key=${process.env.NASA_API_KEY || "DEMO_KEY"}&thumbs=true`, 12000).catch(e => (console.log("apod api", String(e)), null));
+  if (!j || (!j.url && !j.hdurl)) return potd(y, mm, dd);
+  return { src: "nasa", url: "https://apod.nasa.gov/apod/astropix.html", date: j.date, title: j.title || "", text: clip(j.explanation, 1400), img: j.media_type === "image" ? (j.url || j.hdurl) : (j.thumbnail_url || ""), video: j.media_type === "video" ? j.url : "", credit: clip(j.copyright, 80) };
 }
 async function launches() {
   const j = await getJSON("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=8&hide_recent_previous=true", 10000);
@@ -46,7 +44,7 @@ module.exports = async (req, res) => {
   const now = new Date(), mm = String(now.getUTCMonth() + 1).padStart(2, "0"), dd = String(now.getUTCDate()).padStart(2, "0");
   const ck = `${now.toISOString().slice(0, 10)}|${lang}`;
   if (mem.has(ck)) { res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=3600"); return res.status(200).json(mem.get(ck)); }
-  const [otd, pic, lch] = await Promise.all([onThisDay(mm, dd).catch(e => (console.log("otd", String(e)), [])), apod().catch(e => (console.log("apod", String(e)), null)), launches().catch(e => (console.log("launches", String(e)), []))]);
+  const [otd, pic, lch] = await Promise.all([onThisDay(mm, dd).catch(e => (console.log("otd", String(e)), [])), apod(now.getUTCFullYear(), mm, dd).catch(e => (console.log("apod", String(e)), null)), launches().catch(e => (console.log("launches", String(e)), []))]);
   const cand = otd.filter(r => SCI.test(r.text + " " + r.desc)).slice(0, 40);
   const pool = cand.length >= 4 ? cand : otd.slice(0, 60);
   let body = { date: `${mm}-${dd}`, ai: false, onthisday: cand.slice(0, 5).map(r => ({ ...r, story: r.text })), apod: pic, launches: lch };
@@ -57,12 +55,12 @@ module.exports = async (req, res) => {
 A) Events that happened on this date (from Wikipedia):
 ${pool.map((r, i) => `#${i} ${r.year} [${r.kind}] ${r.text}${r.desc ? " (" + r.desc + ")" : ""}`).join("\n")}
 
-B) NASA astronomy picture of the day: ${pic ? `"${pic.title}": ${pic.text}` : "none"}
+B) Picture of the day: ${pic ? `"${pic.title}": ${pic.text}` : "none"}
 
 C) Upcoming rocket launches:
 ${lch.map((x, i) => `#${i} ${x.name} by ${x.agency}: ${x.about || x.mission}`).join("\n") || "none"}
 
-Pick the 5 most interesting events in science, medicine, technology, space or mathematics from A (skip wars, politics, sport, celebrities; births/deaths only of scientists, inventors, doctors). For each write a headline (max 9 words) and 1-2 sentences on why it mattered.
+Pick the 5 most interesting events in science, medicine, technology, space or mathematics from A (skip wars, politics, sport, celebrities; births/deaths only of scientists, inventors, doctors). For each write a headline (max 9 words) and 1-2 sentences on why it mattered. Copy names of people, places and things exactly as written (keep Latin spelling if unsure).
 Reply as JSON: {"onthisday":[{"i":0,"headline":"","story":""}],"apod":{"title":"","text":"2-3 short sentences: what we see and why it is interesting"},"launches":[{"i":0,"about":"1 short sentence: what this mission is for"}]}`, key, { budget: 35000, maxTokens: 3000 });
     const used = new Set();
     const picks = listOf(g, "onthisday").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => pool[i] && x.headline && !bad(x.headline, x.story || "") && !used.has(i) && used.add(i)).slice(0, 5)
