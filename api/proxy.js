@@ -1,7 +1,7 @@
 // Server-side proxy: for sources that don't allow browser CORS (arXiv, bioRxiv/medRxiv), and as a fallback for
 // OpenAlex / Europe PMC when the visitor's own free daily budget is used up. Responses are cached for 10 minutes.
 // Optional: set OPENALEX_API_KEY in the Vercel project (a free key from openalex.org/settings/api) for a larger budget.
-const ALLOWED = ["export.arxiv.org", "arxiv.org", "api.biorxiv.org", "api.openalex.org", "www.ebi.ac.uk"];
+const ALLOWED = ["export.arxiv.org", "arxiv.org", "api.biorxiv.org", "api.openalex.org", "www.ebi.ac.uk", "api.semanticscholar.org", "api.crossref.org", "api.osf.io", "chemrxiv.org", "doaj.org"];
 
 module.exports = async (req, res) => {
   try {
