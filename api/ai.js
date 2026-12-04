@@ -10,6 +10,8 @@ const clip = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 function prompt(task, p, lang) {
   const L = lang === "el" ? "Greek" : "English";
   const paper = `Title: ${p.title}\nJournal/server: ${p.venue}\nDate: ${p.date}\nAbstract: ${p.abstract}`;
+  if (task === "askpdf")
+    return `You help a reader understand a scientific paper. Answer the question in ${L}, in 2-6 short plain sentences, using only the full text below (it may be cut off). Mention the section or page when it helps. If the text does not answer it, say so honestly.\n\nTitle: ${p.title}\nFull text:\n${p.abstract}\n\nQuestion: ${p.q}\n\nReply as JSON: {"answer": "..."}`;
   if (task === "ask")
     return `You help a curious non-expert understand a scientific paper. Answer the reader's question in ${L}, in 2-5 short plain sentences, using only what the abstract below says. If the abstract does not answer it, say so honestly and say what would be needed to know. No jargon; explain any technical word you must use.\n\n${paper}\n\nQuestion: ${p.q}\n\nReply as JSON: {"answer": "..."}`;
   if (task === "levels")
@@ -31,9 +33,9 @@ module.exports = async (req, res) => {
   if (origin && !ALLOWED_ORIGIN.test(origin)) return res.status(403).json({ error: "origin" });
   try {
     const b = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const task = ["ask", "levels"].includes(b.task) ? b.task : "explain", lang = b.lang === "el" ? "el" : "en";
-    const p = { title: clip(b.title, 400), venue: clip(b.venue, 200), date: clip(b.date, 20), abstract: clip(b.abstract, 5000), q: clip(b.q, 300) };
-    if (!p.title || (!p.abstract && task === "explain") || (task === "ask" && !p.q)) return res.status(400).json({ error: "missing" });
+    const task = ["ask", "askpdf", "levels"].includes(b.task) ? b.task : "explain", lang = b.lang === "el" ? "el" : "en";
+    const p = { title: clip(b.title, 400), venue: clip(b.venue, 200), date: clip(b.date, 20), abstract: clip(b.abstract, b.task === "askpdf" ? 40000 : 5000), q: clip(b.q, 300) };
+    if (!p.title || (!p.abstract && task === "explain") || ((task === "ask" || task === "askpdf") && !p.q)) return res.status(400).json({ error: "missing" });
     const ck = JSON.stringify([task, lang, p.title, p.q]);
     if (cache.has(ck)) return res.status(200).json(cache.get(ck));
     const out = await gemini(prompt(task, p, lang), key);

@@ -1,7 +1,7 @@
 // Keeps the app shell available offline; all data requests go straight to the network.
 // When SYNAPSE is installed (Chrome: "Add to home screen") it also checks for new papers every few hours
 // in the background (Periodic Background Sync) and shows a notification, at most about twice a day.
-const C = "synapse-v2";
+const C = "synapse-v3";
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(["/", "/manifest.webmanifest", "/icon-192.png"]))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== "synapse-cfg").map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
@@ -34,7 +34,22 @@ async function check() {
   if (cfg.kw && cfg.kw.length) urls.push(base + bt + tail + "&search=" + encodeURIComponent(cfg.kw.map(k => `"${k}"`).join(" OR ")));
   let got = [];
   for (const u of urls) { try { got = got.concat((await (await fetch(u)).json()).results || []); } catch (e) {} }
+  // watched papers: new studies that cite them
+  const wt = cfg.wt || [], cit = [];
+  for (let i = 0; i < wt.length; i += 40) {
+    const ch = wt.slice(i, i + 40);
+    try {
+      const j = await (await fetch(`https://api.openalex.org/works?filter=cites:${ch.map(w => w.oa).join("|")},from_created_date:${day(14)}&sort=created_date:desc&per_page=25&select=id,doi,display_name,created_date,referenced_works&mailto=synapse@example.com`)).json();
+      (j.results || []).forEach(r => { const refs = new Set((r.referenced_works || []).map(u => u.split("/").pop())), w = ch.find(w => refs.has(w.oa) && (r.created_date || "") >= w.since); if (w) cit.push({ ...r, of: w.title }); });
+    } catch (e) {}
+  }
   const seen = new Set(cfg.seen || []), ids = new Set();
+  const cfresh = cit.filter(w => !seen.has(w.id) && !ids.has(w.id) && ids.add(w.id));
+  if (cfresh.length) {
+    cfresh.forEach(w => seen.add(w.id));
+    const gr = cfg.lang === "el";
+    await self.registration.showNotification(gr ? `🛰️ ${cfresh.length} νέα αναφορά σε μελέτη που παρακολουθείς` : `🛰️ ${cfresh.length} new citation${cfresh.length > 1 ? "s" : ""} of a paper you watch`, { body: `${cfresh[0].of}\n↩ ${cfresh[0].display_name}`, tag: "synapse-cites", icon: "/icon-192.png", badge: "/icon-192.png", data: { url: "/#notifs" } });
+  }
   const fresh = got.filter(w => w.display_name && !seen.has(w.doi || w.id) && !seen.has(w.id) && !ids.has(w.id) && ids.add(w.id));
   cfg.seen = [...seen, ...fresh.map(w => w.doi || w.id)].slice(-400);
   if (fresh.length) {

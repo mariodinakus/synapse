@@ -40,6 +40,21 @@ addEventListener("check", async (resolve, reject, args) => {
     if (cfg.kw && cfg.kw.length) urls.push(base + bt + "&search=" + encodeURIComponent(cfg.kw.map(k => '"' + k + '"').join(" OR ")));
     let results = [];
     for (const u of urls) { try { const j = await (await fetch(u)).json(); results = results.concat(j.results || []); } catch (e) {} }
+    const wt = cfg.wt || [], cit = [];
+    for (let i = 0; i < wt.length; i += 40) {
+      const ch = wt.slice(i, i + 40);
+      try {
+        const j = await (await fetch("https://api.openalex.org/works?filter=cites:" + ch.map(w => w.oa).join("|") + ",from_created_date:" + new Date(now - 14 * 864e5).toISOString().slice(0, 10) + "&sort=created_date:desc&per_page=25&select=id,title,created_date,referenced_works")).json();
+        (j.results || []).forEach(r => { const refs = (r.referenced_works || []).map(u => u.split("/").pop()); const w = ch.find(w => refs.indexOf(w.oa) >= 0 && (r.created_date || "") >= w.since); if (w) cit.push({ id: r.id, title: r.title, of: w.title }); });
+      } catch (e) {}
+    }
+    const seen0 = kv("seen", []);
+    const cf = cit.filter(c => seen0.indexOf(c.id) < 0);
+    if (cf.length) {
+      put("seen", seen0.concat(cf.map(c => c.id)).slice(-1200));
+      const g = cfg.lang === "el";
+      CapacitorNotifications.schedule([{ id: (Math.floor(now / 1000) + 7) % 2000000000, title: g ? "🛰️ Νέα αναφορά σε μελέτη που παρακολουθείς" : "🛰️ New citation of a paper you watch", body: cf[0].of + "\n↩ " + (g ? await el(cf[0].title) : cf[0].title), autoCancel: true }]);
+    }
     const seen = kv("seen", []), ids = {};
     const fresh = results.filter(w => w.title && seen.indexOf(w.id) < 0 && !ids[w.id] && (ids[w.id] = 1));
     put("seen", seen.concat(fresh.map(w => w.id)).slice(-1200));

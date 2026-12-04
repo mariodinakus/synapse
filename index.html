@@ -161,6 +161,14 @@ main{min-width:0;padding-bottom:40px}
 .sp{flex:1}
 .trn{font-size:12px;color:var(--mute);display:none;order:9;flex-basis:100%;text-align:right;padding:2px 8px 0}
 .acts{flex-wrap:wrap}.act span{white-space:nowrap}
+.ovl{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+.ovh{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}.ovh b.ot{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px var(--sans)}
+.ovh button,.ovh a{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:10px;padding:6px 10px;font:600 13px var(--sans);cursor:pointer;text-decoration:none}.ovh .pg{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.opages{flex:1;overflow:auto;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:12px;background:color-mix(in srgb,var(--ink) 6%,var(--bg))}.opg{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.25);border-radius:4px;flex:none}.opg canvas{display:block}
+.oask{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.oask input{flex:1;min-width:200px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card-solid);color:var(--ink)}.oask .ans{width:100%;margin:4px 0 0;line-height:1.55}
+.olo{padding:30px;text-align:center}.labinfo{padding:10px 14px 0;font:600 13px var(--sans);color:var(--mute)}.labinfo small{font-weight:400}
+.ltabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}.ltabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer}.ltabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.lext{margin-left:auto;align-self:center;font-size:13px;color:var(--mute)}
+.lbody{flex:1;display:flex}.lbody iframe{flex:1;border:0;width:100%;background:#fff}.lnote{margin:auto;max-width:460px;text-align:center;padding:24px;display:grid;gap:14px;line-height:1.55}
 .mx{display:contents}.mx[hidden]{display:none}.act.wt.on{color:var(--acc)}.tag.cof{border:0;cursor:pointer;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-weight:600}
 .wlist{display:grid;gap:6px;margin-top:8px;width:100%}.wlist div{display:flex;gap:8px;align-items:center;font-size:13px}.wlist span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wlist button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px}
 .post.tr .trn{display:inline}
@@ -1088,7 +1096,7 @@ function post(it){
   box.innerHTML=r?`<b></b><p></p>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${r.src||"Wikipedia"} ↗</a>`:""}`:`<span class="na">${t("noDef")}</span>`;
   if(r){box.querySelector("b").textContent=r.title;box.querySelector("p").textContent=r.text}};
  const rnb=el.querySelector(".rn");
- if(it.arxiv||repoIn(it.abstract))el._vis2=()=>codeOf(it).then(c=>{if(c){rnb.hidden=false;rnb.onclick=e=>{e.currentTarget.dataset.k2="rn";show("rn",async()=>({run:c}))}}});
+ if(it.arxiv||repoIn(it.abstract))el._vis2=()=>codeOf(it).then(c=>{if(c){rnb.hidden=false;rnb.onclick=()=>openLab(it)}});
  el.querySelector(".db").onclick=e=>{e.currentTarget.dataset.k2="db";show("db",()=>debateBox(it))};
  el.querySelector(".rl").onclick=e=>{e.currentTarget.dataset.k2="rl";show("rl",()=>related(it))};
  el.querySelector(".fd").onclick=e=>{e.currentTarget.dataset.k2="fd";const q=encodeURIComponent(it.orig?.title||it.title);
@@ -1239,7 +1247,7 @@ function reset(){S.gen++;S.loading=false;S.items=[];S.loadedAt=Date.now();S.unse
   const tb=document.createElement("button");tb.className="btn ghost sm";tb.textContent=t("notifTry");tb.onclick=testNotify;bar.append(tb);
   const W=Object.values(watches());if(W.length){const wl=document.createElement("div");wl.className="wlist";
    wl.innerHTML=`<b style="font-size:13px">🛰️ ${tx("Νήματα που παρακολουθείς","Papers you watch")} · ${W.length}</b>`+W.map(w=>`<div data-k="${esc(w.oa)}"><span></span><button title="${tx("Διακοπή","Stop")}">×</button></div>`).join("");
-   wl.querySelectorAll("[data-k]").forEach((r,i)=>{trInto(r.querySelector("span"),W[i].title);r.querySelector("button").onclick=()=>{const x=watches();delete x[W[i].oa];store("syn_watch",x);r.remove()}});bar.append(wl)}
+   wl.querySelectorAll("[data-k]").forEach((r,i)=>{trInto(r.querySelector("span"),W[i].title);r.querySelector("button").onclick=()=>{const x=watches();delete x[W[i].oa];store("syn_watch",x);r.remove();runnerCfg()}});bar.append(wl)}
   list(n);$("#status").textContent=n.length?"":t("noNotif");
   n.forEach(i=>i.isNew=false);store("syn_notifs",n);badge();return}
  if(S.view==="quiz")return quizView();
@@ -1438,7 +1446,7 @@ function pdfOf(it){const k=it.id;if(PDF[k])return PDF[k];
    if(w.open_access?.oa_url)return{url:w.open_access.oa_url,pdf:0}}catch{}
   return null})()}
 async function openPdf(it){const win=window.open("about:blank","_blank");toast(tx("Ψάχνω δωρεάν PDF…","Looking for a free PDF…"));
- const r=await pdfOf(it);if(r){if(win)win.location=r.url;else location.href=r.url;if(!r.pdf)toast(tx("Δεν βρέθηκε PDF· άνοιξα τη δωρεάν έκδοση της σελίδας","No PDF; opened the free version of the page"))}
+ const r=await pdfOf(it);if(r?.pdf){win?.close();return readPdf(it,r.url)}if(r){if(win)win.location=r.url;else location.href=r.url;if(!r.pdf)toast(tx("Δεν βρέθηκε PDF· άνοιξα τη δωρεάν έκδοση της σελίδας","No PDF; opened the free version of the page"))}
  else{win?.close();toast(tx("Δεν υπάρχει δωρεάν έκδοση αυτής της δημοσίευσης 😕","No free version of this paper 😕"))}}
 // a library of the free PDFs among the saved papers
 async function pdfLibrary(){const g=S.gen,o=Object.values(store("syn_saved"));if(!o.length)return;
@@ -1658,6 +1666,65 @@ function codeOf(it){if(CODE[it.id])return CODE[it.id];
   if(!repo&&ax){const u=`https://huggingface.co/api/papers/${ax}`;let r=null;try{r=await fetchT(u,{},8000)}catch{try{r=await fetchT(proxy(u),{},12000)}catch{}}
    if(r&&r.ok)try{const p=await r.json();repo=repoIn(p.githubRepo)||repoIn(p.summary)}catch{}}
   return repo?{repo,spaces:[]}:null})()}
+
+
+// ---------- in-app PDF reader (pdf.js, bytes streamed in ranges through /api/pdf) ----------
+let PDFJS=null;
+function pdfjs(){return PDFJS=PDFJS||new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+ s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(pdfjsLib)};s.onerror=()=>{PDFJS=null;no("cdn")};document.head.append(s)})}
+function overlay(cls){const ov=document.createElement("div");ov.className="ovl "+cls;document.body.append(ov);document.body.style.overflow="hidden";navPush("ovl");
+ ov._close=()=>{ov.remove();if(!$(".ovl"))document.body.style.overflow="";navPop("ovl")};return ov}
+async function readPdf(it,url){const ov=overlay("rdr");let scale=Math.min(1.4,(innerWidth-24)/620),doc=null,text=null;
+ ov.innerHTML=`<div class="ovh"><button class="ox" aria-label="Close">←</button><b class="ot"></b><span class="pg">…</span>
+  <button class="oz" data-z="-1">−</button><button class="oz" data-z="1">+</button><button class="oa">✨ ${tx("Ρώτα το PDF","Ask the PDF")}</button><a class="oo" href="${esc(url)}" target="_blank" rel="noopener" title="${tx("Άνοιγμα αλλού","Open elsewhere")}">↗</a></div>
+  <form class="oask" hidden><input maxlength="300" placeholder="${esc(tx("π.χ. Ποιο ήταν το δείγμα; Τι λένε τα συμπεράσματα;","e.g. What was the sample? What do the conclusions say?"))}"><button class="btn sm">${t("askGo")}</button><p class="ans" hidden></p></form>
+  <div class="opages"><p class="na olo">${tx("Ανοίγει το PDF…","Opening the PDF…")}</p></div>`;
+ ov.querySelector(".ot").textContent=it.title;ov.querySelector(".ox").onclick=ov._close;
+ const pages=ov.querySelector(".opages"),fail=()=>{ov._close();window.open(url,"_blank","noopener");toast(tx("Το PDF δεν ανοίγει εδώ· άνοιξε σε νέα καρτέλα","Couldn't open it here; opened in a new tab"))};
+ try{const[lib,info]=await Promise.all([pdfjs(),fetchT(`/api/pdf?info=1&url=${encodeURIComponent(url)}`,{},15000).then(r=>r.ok?r.json():null)]);
+  if(!info)return fail();const src=info.url||url;let task;
+  if(info.ranges&&info.total>0){const first=new Uint8Array(await(await fetchT(`/api/pdf?from=0&to=${Math.min(info.total,262144)-1}&url=${encodeURIComponent(src)}`,{},20000)).arrayBuffer());
+   const tr=new lib.PDFDataRangeTransport(info.total,first);
+   tr.requestDataRange=(b,e)=>fetchT(`/api/pdf?from=${b}&to=${e-1}&url=${encodeURIComponent(src)}`,{},30000).then(r=>r.arrayBuffer()).then(x=>tr.onDataRange(b,new Uint8Array(x)));
+   task=lib.getDocument({range:tr,rangeChunkSize:524288,disableAutoFetch:true,disableStream:true})}
+  else{const r=await fetchT(`/api/pdf?whole=1&url=${encodeURIComponent(src)}`,{},30000);if(!r.ok)return fail();task=lib.getDocument({data:new Uint8Array(await r.arrayBuffer())})}
+  doc=await task.promise}catch{return fail()}
+ if(!ov.isConnected)return;ach("reader");
+ const pg=ov.querySelector(".pg");const draw=()=>{pages.innerHTML="";const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting||e.target.dataset.d)return;e.target.dataset.d=1;
+   const p=await doc.getPage(+e.target.dataset.p),v=p.getViewport({scale}),c=e.target.querySelector("canvas"),dpr=Math.min(2,devicePixelRatio||1);
+   c.width=v.width*dpr;c.height=v.height*dpr;c.style.width=v.width+"px";c.style.height=v.height+"px";
+   await p.render({canvasContext:c.getContext("2d"),viewport:p.getViewport({scale:scale*dpr})}).promise}),{root:pages,rootMargin:"600px"});
+  const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)pg.textContent=`${e.target.dataset.p} / ${doc.numPages}`}),{root:pages,threshold:.4});
+  doc.getPage(1).then(p=>{const v=p.getViewport({scale});for(let i=1;i<=doc.numPages;i++){const d=document.createElement("div");d.className="opg";d.dataset.p=i;d.style.width=v.width+"px";d.style.height=v.height+"px";d.innerHTML="<canvas></canvas>";pages.append(d);io.observe(d);seen.observe(d)}})};
+ draw();ov.querySelectorAll(".oz").forEach(b=>b.onclick=()=>{scale=Math.max(.5,Math.min(3,scale+(+b.dataset.z)*.2));draw()});
+ const f=ov.querySelector(".oask");ov.querySelector(".oa").onclick=()=>{f.hidden=!f.hidden;if(!f.hidden)f.querySelector("input").focus()};
+ f.onsubmit=async e=>{e.preventDefault();const q=f.querySelector("input").value.trim();if(!q)return;const a=f.querySelector(".ans");a.hidden=false;a.textContent=tx("Το AI διαβάζει όλο το PDF…","The AI is reading the whole PDF…");
+  if(!text){const n=Math.min(doc.numPages,30),parts=[];for(let i=1;i<=n;i++){try{const c=await(await doc.getPage(i)).getTextContent();parts.push(`[p.${i}] `+c.items.map(x=>x.str).join(" "))}catch{}}text=parts.join("\n").slice(0,40000)}
+  const j=await aiCall({task:"askpdf",title:it.title,abstract:text,q});a.textContent=j?.answer||t("askFail")}}
+
+// ---------- code lab: demo, code browser and a live run, inside SYNAPSE ----------
+const hfSub=id=>id.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+async function labOf(it,c){const L2={repo:c?.repo||null,spaces:[...(c?.spaces||[])],lang:""};const ax=(it.arxiv||"").replace(/v\d+$/,"");
+ if(ax)try{const u=`https://huggingface.co/api/arxiv/${ax}/repos`;const j=await(await fetchT(proxy(u),{},10000)).json();(j.spaces||[]).slice(0,4).forEach(s=>L2.spaces.includes(s.id)||L2.spaces.push(s.id))}catch{}
+ if(L2.repo?.host==="github.com")try{const j=await(await fetchT(`https://api.github.com/repos/${L2.repo.o}/${L2.repo.r}`,{},8000)).json();L2.lang=j.language||"";L2.desc=j.description||"";L2.stars=j.stargazers_count}catch{}
+ return L2}
+async function openLab(it){const c=await codeOf(it),ov=overlay("lab");ov.innerHTML=`<div class="ovh"><button class="ox" aria-label="Close">←</button><b class="ot"></b></div><p class="na olo">${t("loading")}</p>`;
+ ov.querySelector(".ot").textContent=it.title;ov.querySelector(".ox").onclick=ov._close;
+ const L2=await labOf(it,c);if(!ov.isConnected)return;const r=L2.repo,gh=r?.host==="github.com",path=r?`${r.o}/${r.r}`:"",js=/^(JavaScript|TypeScript|HTML|Vue|Svelte|CSS)$/.test(L2.lang),py=/Python|Jupyter/.test(L2.lang);
+ const tabs=[...L2.spaces.map(s=>({n:"🎮 Demo · "+s.split("/").pop(),src:`https://${hfSub(s)}.hf.space`,ext:`https://huggingface.co/spaces/${s}`})),
+  ...(gh?[{n:"📂 "+tx("Κώδικας","Code"),src:`https://github1s.com/${path}`,ext:`https://github.com/${path}`}]:[]),
+  ...(gh&&js?[{n:"▶ "+tx("Τρέξε τώρα","Run now"),src:`https://stackblitz.com/github/${path}?embed=1&view=preview`,ext:`https://stackblitz.com/github/${path}`}]:[]),
+  ...(r&&!js?[{n:"▶ "+tx("Τρέξε (Jupyter)","Run (Jupyter)"),src:null,ext:gh?`https://mybinder.org/v2/gh/${path}/HEAD`:`https://mybinder.org/v2/gl/${encodeURIComponent(path)}/HEAD`,
+     note:tx("Το Binder στήνει δωρεάν έναν υπολογιστή με τον κώδικα της μελέτης (1–3 λεπτά την πρώτη φορά). Ανοίγει σε νέα καρτέλα.","Binder builds a free computer with the study's code (1–3 minutes the first time). Opens in a new tab.")},
+    ...(gh&&py?[{n:"🧪 Colab",src:null,ext:`https://colab.research.google.com/github/${path}`,note:tx("Άνοιξε τα notebooks του repo στο Google Colab, με δωρεάν GPU.","Open the repo's notebooks in Google Colab, with a free GPU.")}]:[])]:[])];
+ if(!tabs.length){ov.querySelector(".olo").textContent=tx("Δεν βρέθηκε κώδικας ή demo για αυτή τη μελέτη.","No code or demo found for this study.");return}
+ ov.querySelector(".olo").outerHTML=`<div class="labinfo"></div><div class="ltabs">${tabs.map((x,i)=>`<button data-i="${i}"></button>`).join("")}<a class="lext" target="_blank" rel="noopener">↗ ${tx("Νέα καρτέλα","New tab")}</a></div><div class="lbody"></div>`;
+ if(r){const li=ov.querySelector(".labinfo");li.textContent=`${r.host}/${path}${L2.lang?" · "+L2.lang:""}${L2.stars!=null?" · ★ "+fmt(L2.stars):""}`;if(L2.desc){const s=document.createElement("small");li.append(document.createElement("br"),s);trInto(s,L2.desc)}}
+ const body=ov.querySelector(".lbody"),ext=ov.querySelector(".lext");
+ const pick=i=>{const x=tabs[i];ov.querySelectorAll(".ltabs button").forEach((b,j)=>b.classList.toggle("on",i===j));ext.href=x.ext;
+  body.innerHTML=x.src?`<iframe src="${esc(x.src)}" allow="clipboard-read; clipboard-write; fullscreen; camera; microphone" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals"></iframe>`:`<div class="lnote"><p></p><a class="btn" href="${esc(x.ext)}" target="_blank" rel="noopener">${esc(x.n)} ↗</a></div>`;
+  if(!x.src)body.querySelector("p").textContent=x.note};
+ ov.querySelectorAll(".ltabs button").forEach((b,i)=>{b.textContent=tabs[i].n;b.onclick=()=>pick(i)});pick(0);ach("lab")}
 
 // ---------- Greece: papers with authors from Greek institutions ----------
 const GRF={k:"gr",n:"🇬🇷 Greece",el:"🇬🇷 Ελλάδα",c:"#1d4ed8",only:["openalex"],oaf:()=>"authorships.institutions.country_code:gr"+(S.inst?",authorships.institutions.lineage:"+S.inst:"")};
@@ -1912,8 +1979,8 @@ async function podcast(btn,P,param){ach("pod");const ss=window.speechSynthesis;i
 const CAP=(()=>{try{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.nativePromise?c:null}catch{return null}})();
 const RUN="app.synapse.science.check";
 const BR=(m,o)=>CAP?CAP.nativePromise("CapacitorBackgroundRunner",m,o||{}):Promise.reject("web");
-function runnerCfg(){swCfg();if(!CAP)return;const fl=follows()||[],kw=kws();
- BR("dispatchEvent",{label:RUN,event:"config",details:{on:(fl.length>0||kw.length>0||AUS().length>0)&&localStorage.syn_push==="1",oa:fl.length?merged(fl).oa:"",kw,au:AUS().map(a=>a.id),lang:L,issn:BT()?TOPJ.join("|"):""}}).catch(()=>{})}
+function runnerCfg(){swCfg();if(!CAP)return;const fl=follows()||[],kw=kws(),wt=Object.values(watches()).map(w=>({oa:w.oa,title:w.title,since:w.since}));
+ BR("dispatchEvent",{label:RUN,event:"config",details:{on:(fl.length>0||kw.length>0||AUS().length>0||wt.length>0)&&localStorage.syn_push==="1",oa:fl.length?merged(fl).oa:"",kw,au:AUS().map(a=>a.id),wt,lang:L,issn:BT()?TOPJ.join("|"):""}}).catch(()=>{})}
 async function pushState(){if(CAP){try{const r=await BR("checkPermissions");return r.notifications==="granted"?(localStorage.syn_push==="1"?"on":"off"):r.notifications==="denied"?"blocked":"off"}catch{return"na"}}
  if(!("Notification" in window))return"na";return Notification.permission==="granted"?"on":Notification.permission==="denied"?"blocked":"off"}
 async function askPush(){if(CAP){try{const r=await BR("requestPermissions",{apis:["notifications"]});if(r.notifications==="granted")localStorage.syn_push="1"}catch{}runnerCfg()}
@@ -1924,8 +1991,8 @@ async function sysNotify(title,body){const o={body,tag:"synapse",icon:"/icon-192
  try{const n=new Notification(title,o);n.onclick=()=>{window.focus();setView("notifs");reset()};return true}catch{return false}}
 // installed web app (Chrome): the service worker checks for new papers every few hours even when SYNAPSE is closed
 async function swCfg(){try{const r=await navigator.serviceWorker?.ready;if(!r)return;const fl=follows()||[],kw=kws(),au=AUS().map(a=>a.id);
-  const on=(fl.length||kw.length||au.length)&&"Notification" in window&&Notification.permission==="granted";
-  const c=await caches.open("synapse-cfg"),old=await c.match("/__cfg").then(x=>x?x.json():{}).catch(()=>({}));await c.put("/__cfg",new Response(JSON.stringify({last:old.last||0,on:!!on,oa:fl.length?merged(fl).oa:"",kw,au,lang:L,issn:BT()?TOPJ.join("|"):"",seen:JSON.parse(localStorage.syn_seen||"[]").slice(-400)})));
+  const wt=Object.values(watches()).map(w=>({oa:w.oa,title:w.title,since:w.since})),on=(fl.length||kw.length||au.length||wt.length)&&"Notification" in window&&Notification.permission==="granted";
+  const c=await caches.open("synapse-cfg"),old=await c.match("/__cfg").then(x=>x?x.json():{}).catch(()=>({}));await c.put("/__cfg",new Response(JSON.stringify({last:old.last||0,on:!!on,oa:fl.length?merged(fl).oa:"",kw,au,lang:L,wt,issn:BT()?TOPJ.join("|"):"",seen:JSON.parse(localStorage.syn_seen||"[]").slice(-400)})));
   if(on&&r.periodicSync)try{const st=await navigator.permissions.query({name:"periodic-background-sync"});if(st.state==="granted")await r.periodicSync.register("synapse-check",{minInterval:4*36e5})}catch{}}catch{}}
 async function testNotify(){const st=await pushState();if(st==="off"){await askPush()}
  const ti=t("notifTest"),bd=t("notifTestBody");
@@ -1939,9 +2006,9 @@ const watched=it=>Object.values(watches()).some(w=>w.id===it.id);
 async function oaId(it){const m=String(it.id||"").match(/openalex\.org\/(W\d+)/i);if(m)return m[1];
  const doi=String(it.id||it.url||"").match(/10\.\d{4,9}\/[^\s?#]+/);const key=doi?"doi:"+doi[0]:it.arxiv?"doi:10.48550/arXiv."+it.arxiv.replace(/v\d+$/,""):null;if(!key)return null;
  try{return((await oaFetch(`https://api.openalex.org/works/${key}?select=id&mailto=synapse@example.com`)).id||"").split("/").pop()||null}catch{return null}}
-async function toggleWatch(it){const w=watches(),k=Object.keys(w).find(k=>w[k].id===it.id);if(k){delete w[k];store("syn_watch",w);return false}
+async function toggleWatch(it){const w=watches(),k=Object.keys(w).find(k=>w[k].id===it.id);if(k){delete w[k];store("syn_watch",w);runnerCfg();return false}
  const oa=await oaId(it);if(!oa){toast(tx("Δεν βρέθηκε στο OpenAlex για παρακολούθηση","Not found in OpenAlex, can't watch it"));return false}
- w[oa]={oa,id:it.id,title:it.title,url:it.url,since:day(0)};store("syn_watch",w);return true}
+ w[oa]={oa,id:it.id,title:it.title,url:it.url,since:day(0)};store("syn_watch",w);runnerCfg();return true}
 const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
 function badge(){const n=notifs().filter(i=>i.isNew).length;$$(".cnt").forEach(c=>{c.textContent=n>99?"99+":n;c.style.display=n?"block":"none"});document.title=(n?`(${n}) `:"")+"SYNAPSE"}
 async function poll(announce=true){const fl=follows()||[],kw=kws(),aus=AUS(),W=Object.values(watches());if((!fl.length&&!kw.length&&!aus.length&&!W.length)||S.polling)return;S.polling=1;localStorage.syn_lastpoll=Date.now();
@@ -2005,6 +2072,7 @@ function navPop(tag){try{if(history.state?.syn===tag){S.navSkip=1;history.back()
 function openModal(sel){$(sel).classList.add("on");navPush("modal")}
 function closeModal(){$$(".modal.on").forEach(m=>m.classList.remove("on"));navPop("modal")}
 addEventListener("popstate",()=>{if(S.navSkip){S.navSkip=0;return}
+ const ol=[...$$(".ovl")].pop();if(ol){ol._close?.();return}
  const ov=$("#story");if(ov.classList.contains("on")){ov.classList.remove("on");document.body.style.overflow="";return}
  const m=$$(".modal.on");if(m.length){m.forEach(x=>x.classList.remove("on"));return}
  if(S.view!=="feed"){setView("feed");reset();scrollTo({top:0})}});
