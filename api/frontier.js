@@ -37,7 +37,7 @@ async function one(p) {
   const now = [day(90), day(0)], ago = [day(455), day(365)];
   const rec = await count(p.q, ...now), old = await count(p.q, ...ago), wall = await count(`(${p.q}) AND (${WALL})`, ...now);
   // added today: papers newly indexed in OpenAlex in the last day (any publication date), and how many of those name a wall
-  const cnt2 = q => oa(`${A}&filter=title_and_abstract.search:${encodeURIComponent(q)},from_created_date:${day(1)}`).then(j => j.meta?.count || 0).catch(() => null);
+  const cnt2 = q => oa(`${A}&filter=title_and_abstract.search:${encodeURIComponent(q)},from_publication_date:${day(2)},to_publication_date:${day(0)}`).then(j => j.meta?.count || 0).catch(() => null);
   const newToday = await cnt2(p.q), newWalls = await cnt2(`(${p.q}) AND (${WALL})`);
   const [top] = await Promise.all([
     oa(`https://api.openalex.org/works?mailto=synapse@example.com&per_page=8&sort=cited_by_count:desc&select=id,doi,display_name,abstract_inverted_index,publication_date,cited_by_count,primary_location&filter=title_and_abstract.search:${encodeURIComponent(`(${p.q}) AND (${WALL})`)},from_publication_date:${day(120)},to_publication_date:${day(0)},has_abstract:true`, 15000).then(j => j.results || []).catch(() => []),
