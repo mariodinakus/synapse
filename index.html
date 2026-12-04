@@ -1724,7 +1724,7 @@ async function openLab(it){const c=await codeOf(it),ov=overlay("lab");ov.innerHT
  const pick=i=>{const x=tabs[i];ov.querySelectorAll(".ltabs button").forEach((b,j)=>b.classList.toggle("on",i===j));ext.href=x.ext;
   body.innerHTML=x.src?`<iframe src="${esc(x.src)}" allow="clipboard-read; clipboard-write; fullscreen; camera; microphone" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals"></iframe>`:`<div class="lnote"><p></p><a class="btn" href="${esc(x.ext)}" target="_blank" rel="noopener">${esc(x.n)} ↗</a></div>`;
   if(!x.src)body.querySelector("p").textContent=x.note};
- ov.querySelectorAll(".ltabs button").forEach((b,i)=>{b.textContent=tabs[i].n;b.onclick=()=>pick(i)});pick(0);ach("lab")}
+ ov.querySelectorAll(".ltabs button").forEach((b,i)=>{b.textContent=tabs[i].n;b.onclick=()=>pick(i)});pick(Math.max(0,tabs.findIndex(x=>/📂/.test(x.n))));ach("lab")}
 
 // ---------- Greece: papers with authors from Greek institutions ----------
 const GRF={k:"gr",n:"🇬🇷 Greece",el:"🇬🇷 Ελλάδα",c:"#1d4ed8",only:["openalex"],oaf:()=>"authorships.institutions.country_code:gr"+(S.inst?",authorships.institutions.lineage:"+S.inst:"")};
