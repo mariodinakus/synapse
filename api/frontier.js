@@ -23,9 +23,13 @@ const P = [
   { k: "climate", el: "Σημεία καμπής του κλίματος", en: "Climate tipping points", q: '"tipping point" OR "tipping points" OR "climate sensitivity"', g: "energy" },
 ];
 const WALL = '"open problem" OR "open question" OR "remains unclear" OR "remains unknown" OR "poorly understood" OR "remains elusive" OR "fundamental limit" OR "fundamental limitation" OR "unsolved" OR "not yet understood" OR "remains a challenge" OR "major challenge"';
+const KEY = process.env.OPENALEX_API_KEY ? "&api_key=" + process.env.OPENALEX_API_KEY : "";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function oa(u) { for (let i = 0; i < 3; i++) { try { return await getJSON(u + KEY, 15000); } catch (e) { if (i === 2) throw e; await sleep(800 * (i + 1)); } } }
+let lastErr = "";
 const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const A = "https://api.openalex.org/works?mailto=synapse@example.com&per_page=1&select=id";
-const count = (q, from, to, extra = "") => getJSON(`${A}&filter=title_and_abstract.search:${encodeURIComponent(q)},from_publication_date:${from},to_publication_date:${to}${extra}`, 15000).then(j => j.meta?.count || 0);
+const count = (q, from, to, extra = "") => oa(`${A}&filter=title_and_abstract.search:${encodeURIComponent(q)},from_publication_date:${from},to_publication_date:${to}${extra}`, 15000).then(j => j.meta?.count || 0);
 const sentence = (abs, re) => (abs.match(/[^.!?]+[.!?]/g) || []).map(s => s.trim()).find(s => re.test(s)) || "";
 const WRE = /open (problem|question)|remains? (unclear|unknown|elusive|a challenge)|poorly understood|fundamental limit|unsolved|not yet understood|major challenge/i;
 
@@ -34,7 +38,7 @@ async function one(p) {
   const [rec, old, wall, top] = await Promise.all([
     count(p.q, ...now), count(p.q, ...ago),
     count(`(${p.q}) AND (${WALL})`, ...now),
-    getJSON(`https://api.openalex.org/works?mailto=synapse@example.com&per_page=8&sort=cited_by_count:desc&select=id,doi,display_name,abstract_inverted_index,publication_date,cited_by_count,primary_location&filter=title_and_abstract.search:${encodeURIComponent(`(${p.q}) AND (${WALL})`)},from_publication_date:${day(120)},to_publication_date:${day(0)},has_abstract:true`, 15000).then(j => j.results || []).catch(() => []),
+    oa(`https://api.openalex.org/works?mailto=synapse@example.com&per_page=8&sort=cited_by_count:desc&select=id,doi,display_name,abstract_inverted_index,publication_date,cited_by_count,primary_location&filter=title_and_abstract.search:${encodeURIComponent(`(${p.q}) AND (${WALL})`)},from_publication_date:${day(120)},to_publication_date:${day(0)},has_abstract:true`, 15000).then(j => j.results || []).catch(() => []),
   ]);
   const growth = old ? rec / old - 1 : 0, share = rec ? wall / rec : 0;
   const mom = Math.max(0, Math.min(1, 0.5 + growth));            // 0 = halved, .5 = flat, 1 = doubled
@@ -48,9 +52,9 @@ async function one(p) {
 module.exports = async (req, res) => {
   try {
     const out = [];
-    for (let i = 0; i < P.length; i += 4) out.push(...await Promise.all(P.slice(i, i + 4).map(p => one(p).catch(() => null))));
+    for (let i = 0; i < P.length; i += 4) out.push(...await Promise.all(P.slice(i, i + 4).map(p => one(p).catch(e => { lastErr = String(e.message || e); return null; }))));
     const ok = out.filter(Boolean);
-    if (!ok.length) return res.status(502).json({ error: "openalex" });
+    if (!ok.length) return res.status(502).json({ error: "openalex", detail: lastErr });
     const index = Math.round(ok.reduce((s, x) => s + x.pressure, 0) / ok.length);
     res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");
     res.status(200).json({ updated: new Date().toISOString(), index, problems: ok.sort((a, b) => b.pressure - a.pressure) });
