@@ -13,7 +13,7 @@ const P = [
   { k: "brain", el: "Όρια της ανθρώπινης σκέψης και μνήμης", en: "Limits of human thinking and memory", q: '"working memory capacity" OR "cognitive limits" OR "bounded rationality" OR "cognitive capacity"', g: "mind" },
   { k: "agi", el: "Τεχνητή γενική νοημοσύνη και τα όριά της", en: "General AI and its limits", q: '"artificial general intelligence" OR "reasoning limits" OR "scaling laws" OR "AI alignment"', g: "mind" },
   { k: "pnp", el: "Όρια του υπολογισμού (P vs NP, πολυπλοκότητα)", en: "Limits of computation (P vs NP, complexity)", q: '"P versus NP" OR "P vs NP" OR "computational complexity" OR "NP-hard"', g: "math" },
-  { k: "riemann", el: "Άλυτα μαθηματικά (Riemann κ.ά.)", en: "Unsolved maths (Riemann and others)", q: '"Riemann hypothesis" OR "open conjecture" OR "unsolved problem" OR "Collatz"', g: "math" },
+  { k: "riemann", el: "Άλυτα μαθηματικά (Riemann κ.ά.)", en: "Unsolved maths (Riemann and others)", q: '"Riemann hypothesis" OR "Collatz conjecture" OR "Goldbach conjecture" OR "twin prime" OR "Navier-Stokes existence"', g: "math" },
   { k: "qg", el: "Κβαντική βαρύτητα: ένωση κβαντικής και σχετικότητας", en: "Quantum gravity: uniting quantum and relativity", q: '"quantum gravity" OR "string theory" OR "loop quantum gravity"', g: "cosmos" },
   { k: "dark", el: "Σκοτεινή ύλη και σκοτεινή ενέργεια", en: "Dark matter and dark energy", q: '"dark matter" OR "dark energy" OR "Hubble tension"', g: "cosmos" },
   { k: "life", el: "Η προέλευση της ζωής", en: "The origin of life", q: '"origin of life" OR "abiogenesis" OR "RNA world"', g: "life" },
