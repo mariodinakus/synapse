@@ -161,6 +161,8 @@ main{min-width:0;padding-bottom:40px}
 .sp{flex:1}
 .trn{font-size:12px;color:var(--mute);display:none;order:9;flex-basis:100%;text-align:right;padding:2px 8px 0}
 .acts{flex-wrap:wrap}.act span{white-space:nowrap}
+.mx{display:contents}.mx[hidden]{display:none}.act.wt.on{color:var(--acc)}.tag.cof{border:0;cursor:pointer;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-weight:600}
+.wlist{display:grid;gap:6px;margin-top:8px;width:100%}.wlist div{display:flex;gap:8px;align-items:center;font-size:13px}.wlist span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wlist button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px}
 .post.tr .trn{display:inline}
 .trn button{border:0;background:none;color:var(--acc);cursor:pointer;font-size:12px;padding:0 0 0 4px}
 
@@ -711,7 +713,11 @@ async function flushTr(){const q=TQ.splice(0);const uniq=[...new Set(q.map(x=>x[
   const body=new URLSearchParams();c.forEach(s=>body.append("q",s));
   const r=await fetchT("https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=el",{method:"POST",body},12000);
   let j=await r.json();if(!Array.isArray(j))j=[j];
-  c.forEach((s,i)=>{const v=Array.isArray(j[i])?j[i][0]:j[i];if(typeof v==="string"&&v)TC[s]=v})}catch{}}));
+  c.forEach((s,i)=>{const v=Array.isArray(j[i])?j[i][0]:j[i];if(typeof v==="string"&&v)TC[s]=v})}catch{}
+  for(let k=0;k<2&&c.some(s=>!TC[s]);k++){await new Promise(z=>setTimeout(z,1200*(k+1)));const m=c.filter(s=>!TC[s]);try{
+   const body=new URLSearchParams();m.forEach(s=>body.append("q",s));
+   let j=await(await fetchT("https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=el",{method:"POST",body},12000)).json();if(!Array.isArray(j))j=[j];
+   m.forEach((s,i)=>{const v=Array.isArray(j[i])?j[i][0]:j[i];if(typeof v==="string"&&v)TC[s]=v})}catch{}}}));
  q.forEach(([s,res])=>res(TC[s]||s));
  clearTimeout(tcT);tcT=setTimeout(()=>{const e=Object.entries(TC);if(e.length>700)TC=Object.fromEntries(e.slice(-500));
   try{localStorage.syn_tr=JSON.stringify(Object.fromEntries(Object.entries(TC).filter(([k])=>k.length<700)))}catch{}},800)}
@@ -732,7 +738,7 @@ const JUNK=/https?:\/\/|www\.|project (page|website)|\b(code|data(set)?|benchmar
 const LEADIN=/^(as such|here|herein|in this (paper|study|work|article|review)|to this end|interestingly|notably|importantly|moreover|furthermore|in addition|additionally|overall|finally|thus|therefore|taken together|collectively|in summary|in conclusion|altogether|specifically|in particular)\s*,?\s+/i;
 const IMPLIC=/\b(point to|motivate|pave the way|open(s)? (up )?(the door|new avenues)|implications?|future (work|research|directions))\b/i;
 // structured abstracts ("OBJECTIVE: … RESULTS: … CONCLUSIONS: …"): group sentences by heading
-const SECK=[["x",/registration|funding|trial number|keywords|copyright|conflict|disclosure/i],["l",/limitation/i],["c",/conclusion|interpretation|significance|implication|discussion|summary/i],
+const SECK=[["x",/originality|registration|funding|trial number|keywords|copyright|conflict|disclosure/i],["l",/limitation/i],["c",/conclusion|interpretation|significance|implication|discussion|summary/i],
  ["m",/method|design|setting|participant|intervention|measure|population|material|procedure|data source|approach/i],["r",/result|finding|outcome/i],
  ["q",/background|objective|aim|purpose|introduction|context|rationale|importance|question|goal/i]];
 function sections(a){const re=/(?:^|(?<=[.!?:]\s))([A-Z][A-Za-z]*(?:[ ,&/-]+[A-Za-z]+){0,5})\s*:\s+/g,hits=[];let m;
@@ -751,7 +757,7 @@ function scoreF(s,i,n){let v=0;if(STRONG.test(s))v+=3;if(FIND.test(s))v+=1;if(/\
  if(/^(however|although|but)\b/i.test(s))v-=1.5;if(/\b(further|also|additionally)\b/i.test(s))v-=1;if(IMPLIC.test(s))v-=1;
  if(QUEST.test(s))v-=2;if(JUNK.test(s))v-=6;if(s.length>320)v-=1;return v+i/Math.max(n,1)*.6}
 function best(arr){let b=null,bv=-1e9;arr.forEach((x,i)=>{const v=scoreF(x,i,arr.length);if(v>bv){bv=v;b=x}});return bv>0?b:null}
-function digest(a){a=(a||"").replace(/^\s*abstract[\s:.]+/i,"").trim();if(!a)return{};
+function digest(a){a=(a||"").replace(/^\s*abstract[\s:.]+/i,"").replace(/(^|[.!?]\s+)(Purpose|Design\/methodology\/approach|Methodology|Findings|Research limitations\/implications|Practical implications|Social implications|Originality\/value|Originality)\s*[:.\u2013-]?\s+(?=[A-Z])/g,"$1$2: ").trim();if(!a)return{};
  const ok=x=>x&&!JUNK.test(x),sec=sections(a);let lead,f,l;
  if(sec){const q=(sec.q||[]).filter(ok),c=(sec.c||[]).filter(ok),r=(sec.r||[]).filter(ok);
   lead=q.find(x=>QUEST.test(x))||q.slice(-1)[0]||(sec.m||[]).filter(ok)[0];
@@ -978,7 +984,6 @@ function figure(it){const k=it.id;return FC[k]=FC[k]||(async()=>{
  if(it.pmcid){try{const x=await(await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/${it.pmcid}/fullTextXML`)).text();
   const g=new DOMParser().parseFromString(x,"text/xml").querySelector("fig graphic");const href=g&&(g.getAttribute("xlink:href")||g.getAttributeNS("http://www.w3.org/1999/xlink","href"));
   if(href)return{src:`https://europepmc.org/articles/${it.pmcid}/bin/${href.replace(/\.(tiff?|gif|png|jpe?g)$/i,"")}.jpg`,cap:t("figPaper")}}catch{}}
- const term=(it.terms||[])[0]||it.topic;if(term){const th=await wthumb(term);if(th)return{src:th,cap:t("figTopic"),topic:1}}
  return null})()}
 function showFigure(el,it){figure(it).then(f=>{if(!f||el.querySelector(".fig"))return;const fg=document.createElement("figure");fg.className="fig"+(f.topic?" topic":"");
  fg.innerHTML=`<img loading="lazy" alt=""><figcaption></figcaption>`;const im=fg.querySelector("img");im.onerror=()=>fg.remove();im.src=f.src;fg.querySelector("figcaption").textContent=f.cap;
@@ -1012,7 +1017,7 @@ async function shareCard(it){ach("share");toast(t("loading"));const d=digest(it.
 const fieldColor=it=>(S.view==="feed"&&S.field.k!=="all"&&S.field.k!=="follow")?S.field.c:({openalex:"#2563eb",arxiv:"#b31b1b",epmc:"#0f766e",rxiv:"#c2410c",crossref:"#d97706",s2:"#1857b6",osf:"#3f8fbf",hn:"#ff6600"})[it.src]||"var(--acc)";
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);e.target._vis?.forEach(f=>f())}}),{rootMargin:"300px"});
 function post(it){
- const ev=evidence(it),terms=[...new Set((it.terms||[]).map(x=>x.trim()).filter(x=>x&&x.length<60))].slice(0,4);
+ const ev=evidence(it),terms=[...new Set((it.terms||[]).map(x=>x.trim()).filter(x=>x&&x.length<60&&!/[()]/.test(x)))].slice(0,4);
  const d=digest(it.abstract),sv=store("syn_saved"),lk=store("syn_liked");
  const au=it.authors.slice(0,3).map((n,i)=>`<button class="aun" data-a="${i}">${esc(n)}</button>`).join(", ")+(it.authors.length>3?` +${it.authors.length-3}`:"");
  const el=document.createElement("article");el.className="post";el.style.setProperty("--fc",fieldColor(it));
@@ -1023,8 +1028,8 @@ function post(it){
   <div class="au">${au}${it.topic?` · <span data-x class="tp"></span>`:""}</div>
   ${d.lead?`<dl class="sum">
    <div class="r q"><dt>${t("question")}</dt><dd data-x data-k="lead"></dd></div>
-   <div class="r f"><dt>${t("found")}</dt><dd ${d.f?'data-x data-k="f"':""}>${d.f?"":`<span class="na">${t("noFound")}</span>`}</dd></div>
-   <div class="r l"><dt>${t("limits")}</dt><dd ${d.l?'data-x data-k="l"':""}>${d.l?"":`<span class="na">${t("noLim")}</span>`}</dd></div>
+   ${d.f?`<div class="r f"><dt>${t("found")}</dt><dd data-x data-k="f"></dd></div>`:""}
+   ${d.l?`<div class="r l"><dt>${t("limits")}</dt><dd data-x data-k="l"></dd></div>`:""}
   </dl>`:`<dl class="sum"><div class="r q"><dt>${t("question")}</dt><dd><span class="na">${t("noAbs")}</span></dd></div></dl>`}
   ${terms.length?`<div class="terms"><span class="tl">${t("terms")}</span>${terms.map((x,i)=>`<button class="term" data-i="${i}"></button>`).join("")}</div>`:""}
   <div class="tbox" hidden></div>
@@ -1032,7 +1037,7 @@ function post(it){
   <div class="acts">
    <button class="act ex" title="${t("simple")}">${ico("bulb")}<span>${t("simple")}</span></button>
    ${it.abstract?`<button class="act ab">${ico("text")}<span>${t("abstract")}</span></button>`:""}
-   ${it.cites!=null?`<span class="act cit" title="${esc(t("citations")(it.cites)+": "+t("g_cites")[1])}">${ico("cite")}<span>${fmt(it.cites)}</span></span>`:""}
+   ${it.cites?`<span class="act cit" title="${esc(t("citations")(it.cites)+": "+t("g_cites")[1])}">${ico("cite")}<span>${fmt(it.cites)}</span></span>`:""}
    <span class="sp"></span>
    <span class="trn">${t("translated")}<button class="tt"></button></span>
    <button class="act lk${lk[it.id]?" on":""}" title="${t("like")}" aria-label="${t("like")}">${ico("heart")}</button>
@@ -1041,10 +1046,14 @@ function post(it){
    <button class="act rn" title="${t("runHead")}" hidden>▶<span>${t("run")}</span></button>
    <button class="act rl" title="${t("relHead")}">${ico("link")}<span>${t("related")}</span></button>
    <button class="act db" title="${t("dbHead")}">⚖️<span>${t("dbShort")}</span></button>
+   <button class="act wt${watched(it)?" on":""}" title="${tx("Παρακολούθησε: ειδοποίηση όταν νέες μελέτες την αναφέρουν","Watch: get notified when new studies cite it")}">🛰️<span>${tx("Νήμα","Watch")}</span></button>
+   <button class="act more" title="${tx("Περισσότερα","More")}" aria-label="${tx("Περισσότερα","More")}">⋯</button>
+   <span class="mx" hidden>
    <button class="act pdf" title="${tx("Δωρεάν PDF","Free PDF")}">📄<span>PDF</span></button>
    <button class="act fd" title="${t("findOn")}" aria-label="${t("findOn")}">${ico("search")}</button>
    <button class="act im" title="${t("card")}" aria-label="${t("card")}">${ico("image")}</button>
    <button class="act sh" title="${t("share")}" aria-label="${t("share")}">${ico("share")}</button>
+   </span>
   </div>`;
  el.querySelector(".venue").textContent=it.venue;
  // explainers: term chips (Wikipedia) and study-type badges (built-in glossary) open in one inline box
@@ -1106,6 +1115,10 @@ function post(it){
  el.querySelector(".sv").onclick=e=>{tog("syn_saved")(e);if(store("syn_saved")[it.id])actToast(t("savedTo"),t("toCol"),()=>colSheet(it));else unCol(it.id)};
  el.querySelector(".cl")?.addEventListener("click",()=>colSheet(it));
  el.querySelectorAll(".aun").forEach(b=>b.onclick=()=>authorSheet(it.authors[+b.dataset.a],it,(it.authIds||[])[+b.dataset.a]));
+ el.querySelector(".more").onclick=e=>{const m=el.querySelector(".mx");m.hidden=!m.hidden;e.currentTarget.classList.toggle("on",!m.hidden)};
+ el.querySelector(".wt").onclick=async e=>{const b=e.currentTarget,on=await toggleWatch(it);b.classList.toggle("on",on);
+  toast(on?tx("🛰️ Θα σε ειδοποιήσω όταν νέες μελέτες την αναφέρουν","🛰️ You'll be notified when new studies cite it"):tx("Σταμάτησε η παρακολούθηση","Stopped watching"))};
+ if(it.citesOf){const m=el.querySelector(".meta"),c=document.createElement("button");c.className="tag cof";c.textContent="↩ "+tx("Αναφέρει: ","Cites: ")+clipS(it.citesOf.title,70);c.title=it.citesOf.title;c.onclick=()=>{if(it.citesOf.url)open(it.citesOf.url,"_blank","noopener")};m.append(c)}
  el.querySelector(".im").onclick=()=>shareCard(it);el.querySelector(".pdf").onclick=()=>openPdf(it);
  el.querySelector(".sh").onclick=async()=>{try{if(navigator.share)await navigator.share({title:it.title,url:it.url});else{await navigator.clipboard.writeText(it.title+" "+it.url);toast(t("copied"))}}catch{}};
  return el}
@@ -1219,10 +1232,14 @@ function reset(){S.gen++;S.loading=false;S.items=[];S.loadedAt=Date.now();S.unse
  if(S.view==="trends")return trendsView();
  if(S.view==="notifs"){setHead(t("notifs"));const n=notifs();
   const bar=document.createElement("div");bar.className="nbar";
-  bar.innerHTML=`<span>${t("notifBar")}</span><button class="btn ghost sm">${t("check")}</button>`;
-  pushState().then(st=>{if(st!=="off")return;const pb=document.createElement("button");pb.className="btn sm";pb.textContent=t("alerts");pb.onclick=async()=>{await askPush();reset()};bar.append(pb)});
+  const lp=+localStorage.syn_lastpoll||0;
+  bar.innerHTML=`<span class="nbt">${t("notifBar")}</span><button class="btn ghost sm">${t("check")}</button>`;
+  pushState().then(st=>{if(st==="on")bar.querySelector(".nbt").textContent=tx("🔔 Ενεργές","🔔 On")+(lp?` · ${tx("τελευταίος έλεγχος","last check")} ${new Date(lp).toLocaleTimeString(L==="el"?"el":"en",{hour:"2-digit",minute:"2-digit"})}`:"");if(st!=="off")return;const pb=document.createElement("button");pb.className="btn sm";pb.textContent=t("alerts");pb.onclick=async()=>{await askPush();reset()};bar.append(pb)});
   $("#feed").append(bar);bar.querySelector("button").onclick=async()=>{await poll(true);reset()};
   const tb=document.createElement("button");tb.className="btn ghost sm";tb.textContent=t("notifTry");tb.onclick=testNotify;bar.append(tb);
+  const W=Object.values(watches());if(W.length){const wl=document.createElement("div");wl.className="wlist";
+   wl.innerHTML=`<b style="font-size:13px">🛰️ ${tx("Νήματα που παρακολουθείς","Papers you watch")} · ${W.length}</b>`+W.map(w=>`<div data-k="${esc(w.oa)}"><span></span><button title="${tx("Διακοπή","Stop")}">×</button></div>`).join("");
+   wl.querySelectorAll("[data-k]").forEach((r,i)=>{trInto(r.querySelector("span"),W[i].title);r.querySelector("button").onclick=()=>{const x=watches();delete x[W[i].oa];store("syn_watch",x);r.remove()}});bar.append(wl)}
   list(n);$("#status").textContent=n.length?"":t("noNotif");
   n.forEach(i=>i.isNew=false);store("syn_notifs",n);badge();return}
  if(S.view==="quiz")return quizView();
@@ -1239,11 +1256,12 @@ function reset(){S.gen++;S.loading=false;S.items=[];S.loadedAt=Date.now();S.unse
  if(S.field.k==="sci"&&!AUS().length)return;
  if(S.field.oa&&S.field.k!=="all"&&S.field.k!=="follow"&&!S.q)briefCard(S.field,[day(1),day(2),day(3)],$("#top")).run();
  load()}
+const ARXN={"quant-ph":"Quantum physics","hep-th":"High-energy physics (theory)","hep-ph":"High-energy physics (phenomenology)","hep-ex":"High-energy physics (experiment)","hep-lat":"Lattice field theory","gr-qc":"General relativity & quantum cosmology","astro-ph":"Astrophysics","astro-ph.CO":"Cosmology","astro-ph.GA":"Galaxies","astro-ph.HE":"High-energy astrophysics","astro-ph.SR":"Stars","astro-ph.EP":"Planets","astro-ph.IM":"Astronomy instruments","cond-mat":"Condensed matter","cond-mat.mes-hall":"Mesoscale & nanoscale physics","cond-mat.mtrl-sci":"Materials science","cond-mat.str-el":"Strongly correlated electrons","cond-mat.supr-con":"Superconductivity","cond-mat.stat-mech":"Statistical mechanics","cond-mat.soft":"Soft matter","math-ph":"Mathematical physics","nucl-th":"Nuclear theory","nucl-ex":"Nuclear experiment","physics":"Physics","cs":"Computer science","cs.AI":"Artificial intelligence","cs.LG":"Machine learning","cs.CL":"Language models & NLP","cs.CV":"Computer vision","cs.RO":"Robotics","cs.CR":"Cybersecurity","cs.HC":"Human–computer interaction","cs.SE":"Software engineering","cs.DS":"Algorithms","cs.NE":"Neural & evolutionary computing","cs.IR":"Information retrieval","cs.DC":"Distributed computing","cs.NI":"Networking","math":"Mathematics","stat":"Statistics","stat.ML":"Machine learning (statistics)","stat.ME":"Statistical methods","econ":"Economics","q-fin":"Quantitative finance","q-bio":"Quantitative biology","eess":"Electrical engineering","nlin":"Nonlinear sciences"};
 function trends(){const top=Object.entries(S.topics).sort((a,b)=>b[1]-a[1]).slice(0,8);
  const box=$("#trend");
  if(!top.length){box.innerHTML=`<div class="trd"><small>${t(S.loading?"loading":"noTopics")}</small></div>`;return}
  box.innerHTML=top.map(([k,n])=>`<div class="trd" data-t="${esc(k)}"><b></b><small>${esc(t("trendIn")(n))}</small></div>`).join("");
- $$("#trend .trd").forEach((e,i)=>{trInto(e.querySelector("b"),top[i][0]);e.onclick=()=>{$$(".q").forEach(q=>q.value=e.dataset.t);S.q=e.dataset.t;setView("feed");reset();scrollTo({top:0})}})}
+ $$("#trend .trd").forEach((e,i)=>{const k=top[i][0],a=ARXN[k]||ARXN[k.split(".")[0]];trInto(e.querySelector("b"),a||k);if(a)e.title=k;e.onclick=()=>{$$(".q").forEach(q=>q.value=e.dataset.t);S.q=e.dataset.t;setView("feed");reset();scrollTo({top:0})}})}
 
 // ---------- daily brief ----------
 const BC={};
@@ -1915,14 +1933,26 @@ async function testNotify(){const st=await pushState();if(st==="off"){await askP
  if(!(await sysNotify(ti,bd)))toast(t("pushBlocked"))}
 const TOPJ=["0028-0836","1476-4687","0036-8075","1095-9203","0092-8674","0140-6736","0028-4793","0027-8424","1078-8956","2375-2548","0098-7484","0959-8138","1745-2473","1758-678X","2397-3366","1061-4036","1097-6256","0031-9007","2397-3374","0896-6273","1470-2045","1087-0156","1748-3387","1476-1122","1755-4330","2058-7546","1752-0894","2520-1158","2522-5839"];
 const BT=()=>localStorage.syn_bt==="1",btF=()=>BT()?",primary_location.source.issn:"+TOPJ.join("|"):"";
+// ---------- watch a paper: notify when new studies cite it (OpenAlex "cites:" filter) ----------
+const watches=()=>{try{return JSON.parse(localStorage.syn_watch||"{}")}catch{return{}}};
+const watched=it=>Object.values(watches()).some(w=>w.id===it.id);
+async function oaId(it){const m=String(it.id||"").match(/openalex\.org\/(W\d+)/i);if(m)return m[1];
+ const doi=String(it.id||it.url||"").match(/10\.\d{4,9}\/[^\s?#]+/);const key=doi?"doi:"+doi[0]:it.arxiv?"doi:10.48550/arXiv."+it.arxiv.replace(/v\d+$/,""):null;if(!key)return null;
+ try{return((await oaFetch(`https://api.openalex.org/works/${key}?select=id&mailto=synapse@example.com`)).id||"").split("/").pop()||null}catch{return null}}
+async function toggleWatch(it){const w=watches(),k=Object.keys(w).find(k=>w[k].id===it.id);if(k){delete w[k];store("syn_watch",w);return false}
+ const oa=await oaId(it);if(!oa){toast(tx("Δεν βρέθηκε στο OpenAlex για παρακολούθηση","Not found in OpenAlex, can't watch it"));return false}
+ w[oa]={oa,id:it.id,title:it.title,url:it.url,since:day(0)};store("syn_watch",w);return true}
 const notifs=()=>{try{return JSON.parse(localStorage.syn_notifs||"[]")}catch{return[]}};
 function badge(){const n=notifs().filter(i=>i.isNew).length;$$(".cnt").forEach(c=>{c.textContent=n>99?"99+":n;c.style.display=n?"block":"none"});document.title=(n?`(${n}) `:"")+"SYNAPSE"}
-async function poll(announce=true){const fl=follows()||[],kw=kws(),aus=AUS();if((!fl.length&&!kw.length&&!aus.length)||S.polling)return;S.polling=1;
+async function poll(announce=true){const fl=follows()||[],kw=kws(),aus=AUS(),W=Object.values(watches());if((!fl.length&&!kw.length&&!aus.length&&!W.length)||S.polling)return;S.polling=1;localStorage.syn_lastpoll=Date.now();
  const base=`https://api.openalex.org/works?filter=from_publication_date:${day(3)},to_publication_date:${day(0)},has_abstract:true,type:article|preprint|review`,tail="&sort=publication_date:desc&per_page=25&mailto=synapse@example.com",urls=[];
  if(fl.length){const f=merged(fl);if(f.oa)urls.push(base+`,primary_topic.field.id:${f.oa.split("|").map(x=>"fields/"+x).join("|")}`+btF()+tail)}
  if(aus.length)urls.push(base+",authorships.author.id:"+aus.map(a=>a.id).join("|")+tail);
  if(kw.length)urls.push(base+btF()+tail+"&search="+encodeURIComponent(kw.map(k=>`"${k}"`).join(" OR ")));
  const got=[];for(const u of urls){try{got.push(...((await oaFetch(u)).results||[]).map(oaWork))}catch{}}
+ for(let i=0;i<W.length;i+=40){const ch=W.slice(i,i+40);try{
+  const j=await oaFetch(`https://api.openalex.org/works?filter=cites:${ch.map(w=>w.oa).join("|")},from_created_date:${day(30)}&sort=created_date:desc&per_page=50&select=id,created_date,doi,display_name,abstract_inverted_index,authorships,primary_location,publication_date,open_access,cited_by_count,primary_topic,type,referenced_works,language,keywords&mailto=synapse@example.com`);
+  (j.results||[]).forEach(r=>{const x=oaWork(r),refs=new Set((r.referenced_works||[]).map(u=>u.split("/").pop())),w=ch.find(w=>refs.has(w.oa)&&(r.created_date||"")>=w.since);if(w){x.citesOf={title:w.title,url:w.url};got.unshift(x)}})}catch{}}
  S.polling=0;
  let seen;try{seen=new Set(JSON.parse(localStorage.syn_seen||"[]"))}catch{seen=new Set()}
  const first=!seen.size,fresh=got.filter(i=>i.title&&!seen.has(i.id));
