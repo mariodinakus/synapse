@@ -25,7 +25,7 @@ const P = [
 const WALL = '"open problem" OR "open question" OR "remains unclear" OR "remains unknown" OR "poorly understood" OR "remains elusive" OR "fundamental limit" OR "fundamental limitation" OR "unsolved" OR "not yet understood" OR "remains a challenge" OR "major challenge"';
 const KEY = process.env.OPENALEX_API_KEY ? "&api_key=" + process.env.OPENALEX_API_KEY : "";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function oa(u) { for (let i = 0; i < 3; i++) { try { return await getJSON(u + KEY, 15000); } catch (e) { if (i === 2) throw e; await sleep(800 * (i + 1)); } } }
+async function oa(u) { for (let i = 0; i < 4; i++) { try { return await getJSON(u + KEY, 15000); } catch (e) { if (i === 3) throw e; await sleep(1200 * (i + 1)); } } }
 let lastErr = "";
 const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const A = "https://api.openalex.org/works?mailto=synapse@example.com&per_page=1&select=id";
@@ -35,9 +35,8 @@ const WRE = /open (problem|question)|remains? (unclear|unknown|elusive|a challen
 
 async function one(p) {
   const now = [day(90), day(0)], ago = [day(455), day(365)];
-  const [rec, old, wall, top] = await Promise.all([
-    count(p.q, ...now), count(p.q, ...ago),
-    count(`(${p.q}) AND (${WALL})`, ...now),
+  const rec = await count(p.q, ...now), old = await count(p.q, ...ago), wall = await count(`(${p.q}) AND (${WALL})`, ...now);
+  const [top] = await Promise.all([
     oa(`https://api.openalex.org/works?mailto=synapse@example.com&per_page=8&sort=cited_by_count:desc&select=id,doi,display_name,abstract_inverted_index,publication_date,cited_by_count,primary_location&filter=title_and_abstract.search:${encodeURIComponent(`(${p.q}) AND (${WALL})`)},from_publication_date:${day(120)},to_publication_date:${day(0)},has_abstract:true`, 15000).then(j => j.results || []).catch(() => []),
   ]);
   const growth = old ? rec / old - 1 : 0, share = rec ? wall / rec : 0;
@@ -52,7 +51,7 @@ async function one(p) {
 module.exports = async (req, res) => {
   try {
     const out = [];
-    for (let i = 0; i < P.length; i += 2) { if (i) await sleep(400); out.push(...await Promise.all(P.slice(i, i + 2).map(p => one(p).catch(e => { lastErr = String(e.message || e); return null; })))); }
+    for (let i = 0; i < P.length; i += 2) { if (i) await sleep(900); out.push(...await Promise.all(P.slice(i, i + 2).map(p => one(p).catch(e => { lastErr = String(e.message || e); return null; })))); }
     const ok = out.filter(Boolean);
     if (!ok.length) return res.status(502).json({ error: "openalex", detail: lastErr });
     const index = Math.round(ok.reduce((s, x) => s + x.pressure, 0) / ok.length);
