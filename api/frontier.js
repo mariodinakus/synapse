@@ -31,7 +31,7 @@ const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const A = "https://api.openalex.org/works?mailto=synapse@example.com&per_page=1&select=id";
 const count = (q, from, to, extra = "") => oa(`${A}&filter=title_and_abstract.search:${encodeURIComponent(q)},from_publication_date:${from},to_publication_date:${to}${extra}`, 15000).then(j => j.meta?.count || 0);
 const sentence = (abs, re) => (abs.match(/[^.!?]+[.!?]/g) || []).map(s => s.trim()).find(s => re.test(s)) || "";
-const WRE = /open (problem|question)|remains? (unclear|unknown|elusive|a challenge)|poorly understood|fundamental limit|unsolved|not yet understood|major challenge/i;
+const WRE = /open (problem|question)|remains? (unclear|unknown|elusive|a challenge|challenging|limited)|poorly understood|fundamental(ly)? limit|unsolved|not yet (understood|known)|challeng|limitation|unclear|unknown|elusive/i;
 
 async function one(p) {
   const now = [day(90), day(0)], ago = [day(455), day(365)];
@@ -52,7 +52,7 @@ async function one(p) {
 module.exports = async (req, res) => {
   try {
     const out = [];
-    for (let i = 0; i < P.length; i += 4) out.push(...await Promise.all(P.slice(i, i + 4).map(p => one(p).catch(e => { lastErr = String(e.message || e); return null; }))));
+    for (let i = 0; i < P.length; i += 2) { if (i) await sleep(400); out.push(...await Promise.all(P.slice(i, i + 2).map(p => one(p).catch(e => { lastErr = String(e.message || e); return null; })))); }
     const ok = out.filter(Boolean);
     if (!ok.length) return res.status(502).json({ error: "openalex", detail: lastErr });
     const index = Math.round(ok.reduce((s, x) => s + x.pressure, 0) / ok.length);

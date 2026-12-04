@@ -1,0 +1,1 @@
+{ "functions": { "api/frontier.js": { "maxDuration": 60 } } }
