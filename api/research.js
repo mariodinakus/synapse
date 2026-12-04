@@ -42,13 +42,20 @@ async function check(q, k, key, L) {
 async function debate(t, a, k, key, L) {
   const { query } = k ? { query: k } : await toQuery(t + ". " + clip(a, 500), key, "It is a paper; search for other studies on the same question.");
   const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const ps = (await search(query, 30)).filter(x => norm(x.title) !== norm(t)).slice(0, 16);
+  let ps = (await search(query, 30)).filter(x => norm(x.title) !== norm(t));
+  if (ps.length < 6) { // niche paper: widen the search with the title's own words
+    const tq = t.replace(/[^\p{L}\p{N}\s-]/gu, " ").split(/\s+/).filter(w => w.length > 3).slice(0, 6).join(" ");
+    const more = tq ? await search(tq, 25).catch(() => []) : [];
+    const have = new Set(ps.map(x => x.url));
+    ps = ps.concat(more.filter(x => !have.has(x.url) && norm(x.title) !== norm(t)));
+  }
+  ps = ps.slice(0, 16);
   if (!ps.length) return { mode: "debate", query, summary: "", items: [] };
-  const g = await gemini(`This paper:\nTitle: ${t}\nAbstract: ${clip(a, 1200)}\n\nOther studies on a similar question:\n\n${list(ps)}\n\nWhich of these studies AGREE with the paper's main finding and which DISAGREE or find something different? Ignore studies on a different question. Write in ${L}, plain words.\nReply as JSON: {"summary":"2-3 sentences: is the field in agreement or is there a real debate, and why results may differ (different people, methods, doses…)","items":[{"i":0,"stance":"agrees|disagrees|mixed","note":"1 short sentence: what this study found"}]} with at most 8 items, disagreeing ones first.`, key, { budget: 40000, full: true, maxTokens: 4096 });
+  const g = await gemini(`This paper:\nTitle: ${t}\nAbstract: ${clip(a, 1200)}\n\nOther studies on a similar question:\n\n${list(ps)}\n\nWhich of these studies AGREE with the paper's main finding and which DISAGREE or find something different? If few study exactly the same question, still include the closest ones (same topic, method or setting) with stance "related", so the reader always sees the research around this paper. Write in ${L}, plain words.\nReply as JSON: {"summary":"2-3 sentences: is the field in agreement or is there a real debate, and why results may differ (different people, methods, doses…)","items":[{"i":0,"stance":"agrees|disagrees|mixed|related","note":"1 short sentence: what this study found"}]} with at most 8 items, disagreeing ones first.`, key, { budget: 40000, full: true, maxTokens: 4096 });
   const used = new Set();
   return {
     mode: "debate", query, summary: clip(g.summary, 800),
-    items: listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && !bad(x.note || "") && !used.has(i) && used.add(i) && /agree|disagree|mixed/.test(x.stance || "")).slice(0, 8).map(({ x, i }) => ({ ...pub(ps[i]), stance: x.stance, note: clip(x.note, 300) })),
+    items: listOf(g, "items").map((x, n) => ({ x, i: idxOf(x, n) })).filter(({ x, i }) => ps[i] && !bad(x.note || "") && !used.has(i) && used.add(i) && /agree|disagree|mixed|related/.test(x.stance || "")).slice(0, 8).map(({ x, i }) => ({ ...pub(ps[i]), stance: x.stance, note: clip(x.note, 300) })),
   };
 }
 
