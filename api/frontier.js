@@ -36,6 +36,9 @@ const WRE = /open (problem|question)|remains? (unclear|unknown|elusive|a challen
 async function one(p) {
   const now = [day(90), day(0)], ago = [day(455), day(365)];
   const rec = await count(p.q, ...now), old = await count(p.q, ...ago), wall = await count(`(${p.q}) AND (${WALL})`, ...now);
+  // added today: papers newly indexed in OpenAlex in the last day (any publication date), and how many of those name a wall
+  const cnt2 = q => oa(`${A}&filter=title_and_abstract.search:${encodeURIComponent(q)},from_created_date:${day(1)}`).then(j => j.meta?.count || 0).catch(() => null);
+  const newToday = await cnt2(p.q), newWalls = await cnt2(`(${p.q}) AND (${WALL})`);
   const [top] = await Promise.all([
     oa(`https://api.openalex.org/works?mailto=synapse@example.com&per_page=8&sort=cited_by_count:desc&select=id,doi,display_name,abstract_inverted_index,publication_date,cited_by_count,primary_location&filter=title_and_abstract.search:${encodeURIComponent(`(${p.q}) AND (${WALL})`)},from_publication_date:${day(120)},to_publication_date:${day(0)},has_abstract:true`, 15000).then(j => j.results || []).catch(() => []),
   ]);
@@ -45,7 +48,7 @@ async function one(p) {
   const pressure = Math.round(100 * (0.6 * ws + 0.4 * mom));
   const walls = top.map(w => ({ title: w.display_name, url: w.doi || w.id, venue: w.primary_location?.source?.display_name || "", date: w.publication_date, cites: w.cited_by_count || 0, limit: clip(sentence(abstractOf(w.abstract_inverted_index), WRE), 320) }))
     .filter(x => x.limit).slice(0, 2);
-  return { k: p.k, g: p.g, el: p.el, en: p.en, recent: rec, yearAgo: old, growth: +growth.toFixed(3), wallShare: +share.toFixed(3), pressure, walls };
+  return { k: p.k, g: p.g, el: p.el, en: p.en, recent: rec, yearAgo: old, growth: +growth.toFixed(3), wallShare: +share.toFixed(3), pressure, newToday, newWalls, walls };
 }
 
 module.exports = async (req, res) => {
@@ -55,7 +58,7 @@ module.exports = async (req, res) => {
     const ok = out.filter(Boolean);
     if (!ok.length) return res.status(502).json({ error: "openalex", detail: lastErr });
     const index = Math.round(ok.reduce((s, x) => s + x.pressure, 0) / ok.length);
-    res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");
+    res.setHeader("Cache-Control", "s-maxage=10800, stale-while-revalidate=43200");
     res.status(200).json({ updated: new Date().toISOString(), index, problems: ok.sort((a, b) => b.pressure - a.pressure) });
   } catch (e) { res.status(502).json({ error: String(e.message || e) }); }
 };
