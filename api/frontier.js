@@ -53,8 +53,9 @@ async function one(p) {
 
 module.exports = async (req, res) => {
   try {
+    const part = Math.max(0, Math.min(2, +(req.query.part || 0))), PP = req.query.part == null ? P : P.slice(part * 4, part * 4 + 4);
     const out = [];
-    for (let i = 0; i < P.length; i += 2) { if (i) await sleep(900); out.push(...await Promise.all(P.slice(i, i + 2).map(p => one(p).catch(e => { lastErr = String(e.message || e); return null; })))); }
+    for (let i = 0; i < PP.length; i += 2) { if (i) await sleep(900); out.push(...await Promise.all(PP.slice(i, i + 2).map(p => one(p).catch(e => { lastErr = String(e.message || e); return null; })))); }
     const ok = out.filter(Boolean);
     if (!ok.length) return res.status(502).json({ error: "openalex", detail: lastErr });
     const index = Math.round(ok.reduce((s, x) => s + x.pressure, 0) / ok.length);

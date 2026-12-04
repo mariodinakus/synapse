@@ -1401,7 +1401,8 @@ function todayCard(host){const g=S.gen,c=xcard(host,"🗓️",tx("Σαν σήμ�
   bb.querySelectorAll(".lch li").forEach(li=>{const x=j.launches[+li.dataset.i],p=li.querySelector("p");if(x.about_l)p.textContent=x.about_l;else if(x.about)trInto(p,x.about);else p.remove()})})}
 // the edge of knowledge: a live index of how hard research pushes against open problems (/api/frontier, OpenAlex)
 function liveCard(host){const g=S.gen,c=xcard(host,"🧠",tx("Στα όρια της γνώσης","At the edge of knowledge"),"OpenAlex · live"),bb=c.querySelector(".bb");
- fetchT("/api/frontier",{},60000).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(g!==S.gen)return;
+ Promise.all([0,1,2].map(i=>fetchT(`/api/frontier?part=${i}`,{},65000).then(r=>r.ok?r.json():null).catch(()=>null))).then(rs=>{const ps=rs.flatMap(r=>r?.problems||[]).sort((a,b)=>b.pressure-a.pressure);
+  return ps.length?{index:Math.round(ps.reduce((s,x)=>s+x.pressure,0)/ps.length),problems:ps}:null}).then(j=>{if(g!==S.gen)return;
   if(!j?.problems?.length){bb.innerHTML=`<p class="bempty">${t("none")}</p>`;return}
   let H={};try{H=JSON.parse(localStorage.syn_frontier||"{}")}catch{}const today=day(0),prevK=Object.keys(H).filter(k=>k<today).sort().pop(),prev=prevK?H[prevK]:null;
   H[today]={i:j.index,p:Object.fromEntries(j.problems.map(p=>[p.k,p.pressure]))};try{localStorage.syn_frontier=JSON.stringify(Object.fromEntries(Object.entries(H).sort().slice(-30)))}catch{}
